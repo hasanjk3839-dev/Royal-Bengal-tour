@@ -6,16 +6,16 @@
   <title>Royal Bengal tour — Admin</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0c0722; color: #f5f3ff; padding: 14px; }
+    body { margin: 0; background: #09051a; color: #f5f3ff; padding: 14px; }
     .wrap { max-width: 560px; margin: 0 auto; }
     .topbar {
-      background: #1a1040; border: 1px solid #35237a; border-radius: 16px;
+      background: #170f38; border: 1px solid #332078; border-radius: 16px;
       padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
     }
     .topbar h1 { margin: 0; font-size: 18px; }
     .topbar small { color: #b8aee6; display: block; margin-top: 2px; }
     .btn {
-      background: #2c1d69; color: #fff; border: 1px solid #4c35a8; border-radius: 10px;
+      background: #2b1a6e; color: #fff; border: 1px solid #4c35a8; border-radius: 10px;
       padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px;
     }
     .btn-green { background: #16a34a; border-color: #22c55e; }
@@ -23,43 +23,44 @@
     .btn-red { background: #dc2626; border-color: #ef4444; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .tile {
-      background: #1a1040; border: 1px solid #332175; border-radius: 16px;
+      background: #1a1046; border: 1px solid #35217d; border-radius: 16px;
       padding: 18px 12px; text-align: center; cursor: pointer; color: #fff; font-weight: 700;
       font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
-    .tile:hover { border-color: #7c5cff; background: #25175c; }
+    .tile:hover { border-color: #7c5cff; background: #251763; }
     .tile.wide { grid-column: span 2; }
     .icon { font-size: 24px; line-height: 1; }
     .card {
-      background: #1a1040; border: 1px solid #35237a; border-radius: 16px;
+      background: #170f38; border: 1px solid #332078; border-radius: 16px;
       padding: 16px; margin-top: 14px;
     }
-    .card h2, .card h3 { margin: 0 0 10px; color: #ddd6fe; font-size: 16px; }
+    .card h2, .card h3 { margin: 0 0 10px; color: #e2dcff; font-size: 16px; }
     label { display: block; font-size: 12px; color: #c4b5fd; margin-top: 10px; }
     input, textarea, select {
       width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #3c2985; background: #10092d; color: #fff; font-size: 14px;
+      border: 1px solid #3d288a; background: #0f082b; color: #fff; font-size: 14px;
     }
     input[type="range"] { padding: 0; accent-color: #3b82f6; }
     .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 90px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .preview-box {
-      height: 120px; border-radius: 12px; border: 1px dashed #4c35a8; background: #10092d;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; margin-top: 10px;
+      height: 120px; border-radius: 12px; border: 1px dashed #4c35a8; background: #0f082b;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; margin-top: 10px;
     }
     .logo-chip {
-      width: 56px; height: 56px; border-radius: 12px; border: 1px solid #4c35a8; background: #10092d;
+      width: 52px; height: 52px; border-radius: 12px; border: 1px solid #4c35a8; background: #0f082b;
       display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
     }
-    .logo-chip img { width: 100%; height: 100%; object-fit: cover; }
+    .logo-chip img { width: 100%; height: 100%; object-fit: contain; }
     .item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #10092d; border: 1px solid #332175; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 13px;
+      background: #0f082b; border: 1px solid #332078; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 13px;
     }
     .msg { color: #4ade80; font-size: 13px; margin-top: 10px; min-height: 18px; }
     .hidden { display: none; }
-    .login-box { max-width: 420px; margin: 48px auto; background: #1a1040; border: 1px solid #35237a; border-radius: 16px; padding: 22px; }
+    .login-box { max-width: 420px; margin: 48px auto; background: #170f38; border: 1px solid #332078; border-radius: 16px; padding: 22px; }
+    @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -111,6 +112,7 @@
         <input id="quickBalance" type="number" placeholder="0" value="0" style="max-width:110px;" />
         <button class="btn btn-green" style="max-width:110px;" onclick="quickSaveBalance()">+ Save</button>
       </div>
+      <div id="quickUserList" style="margin-top:10px;"></div>
       <div class="msg" id="quickMsg"></div>
     </div>
   </div>
@@ -120,12 +122,11 @@
     <div class="topbar">
       <div>
         <h1>App Settings</h1>
-        <small>Admin/Staff Password, App Name & Logo Adjust</small>
+        <small>Main/Staff Password, App Name & Logo Adjust</small>
       </div>
       <button class="btn" onclick="backToDashboard()">← Back</button>
     </div>
 
-    <!-- 1. App Name -->
     <div class="card">
       <h3>1. App Name (Admin Only)</h3>
       <div class="row">
@@ -136,14 +137,16 @@
       <div class="msg" id="msgName"></div>
     </div>
 
-    <!-- 2. Logo Gallery + Adjust Sliders -->
     <div class="card">
       <h3>2. App Logo & Mode Logo Adjust</h3>
       <div class="two-col">
         <div>
           <label>App Logo (Gallery)</label>
           <input type="file" accept="image/*" onchange="onPickLogo('app', this)" />
-          <div class="preview-box"><img id="prevAppLogo" alt="" style="display:none;object-fit:contain;" /><span id="emptyAppLogo" style="color:#94a3b8;font-size:12px;">No App Logo</span></div>
+          <div class="preview-box">
+            <img id="prevAppLogo" alt="" style="display:none;object-fit:contain;" />
+            <span id="emptyAppLogo" style="color:#94a3b8;font-size:12px;">No App Logo</span>
+          </div>
           <label>Size: <span id="vAppSize">56</span>px</label>
           <input id="sAppSize" type="range" min="24" max="110" value="56" oninput="syncLogoSliders()" />
           <label>Pos X: <span id="vAppX">0</span>px</label>
@@ -161,7 +164,10 @@
             <option value="LONE_WOLF">LONE WOLF</option>
             <option value="LUDO">LUDO</option>
           </select>
-          <div class="preview-box"><img id="prevModeLogo" alt="" style="display:none;object-fit:contain;" /><span id="emptyModeLogo" style="color:#94a3b8;font-size:12px;">No Mode Logo</span></div>
+          <div class="preview-box">
+            <img id="prevModeLogo" alt="" style="display:none;object-fit:contain;" />
+            <span id="emptyModeLogo" style="color:#94a3b8;font-size:12px;">No Mode Logo</span>
+          </div>
           <label>Size: <span id="vModeSize">56</span>px</label>
           <input id="sModeSize" type="range" min="24" max="110" value="56" oninput="syncLogoSliders()" />
           <label>Pos X: <span id="vModeX">0</span>px</label>
@@ -178,7 +184,6 @@
       <div class="msg" id="msgLogo"></div>
     </div>
 
-    <!-- 3. Password Change (Main Admin & Staff Admin) -->
     <div class="card">
       <h3>3. Password Change (Main Admin & Staff Panel)</h3>
       <label>Main Admin Panel New Password</label>
@@ -202,7 +207,7 @@
   </div>
 
   <script>
-    const DB_KEY = 'rbt_admin_db_v2';
+    const DB_KEY = 'rbt_admin_db_v3';
     const defaultDB = {
       adminPass: '1234',
       staffPass: '5678',
@@ -244,7 +249,13 @@
         matches: { ...defaultDB.matches, ...(r.matches || {}) }
       };
     }
-    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); applyBranding(); refreshCounts(); }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      applyBranding();
+      refreshCounts();
+      renderQuickUsers();
+    }
 
     function doLogin() {
       const p = loginPass.value.trim();
@@ -257,14 +268,18 @@
       loggedRole.textContent = `Logged in as: ${currentRole} (${currentRole.toLowerCase()})`;
       applyBranding();
       refreshCounts();
+      renderQuickUsers();
     }
+
     function doLogout() { location.reload(); }
 
     function applyBranding() {
       const db = loadDB();
       dashTitle.textContent = `${db.appName} — Admin`;
       if (db.appLogo) {
-        dashLogoChip.innerHTML = `<img src="${db.appLogo}" style="width:${db.appLogoStyle.size}px;height:${db.appLogoStyle.size}px;transform:translate(${db.appLogoStyle.x}px,${db.appLogoStyle.y}px);object-fit:contain;" />`;
+        dashLogoChip.innerHTML = `<img src="${db.appLogo}" style="width:${db.appLogoStyle.size}px;height:${db.appLogoStyle.size}px;transform:translate(${db.appLogoStyle.x}px,${db.appLogoStyle.y}px);" />`;
+      } else {
+        dashLogoChip.innerHTML = `<span style="font-size:11px;color:#94a3b8;">RBT</span>`;
       }
     }
 
@@ -277,11 +292,23 @@
       cSlide.textContent = db.sliders.length;
     }
 
+    function renderQuickUsers() {
+      const db = loadDB();
+      if (!db.users.length) {
+        quickUserList.innerHTML = `<div class="item" style="color:#94a3b8;">কোনো ইউজার নেই</div>`;
+        return;
+      }
+      quickUserList.innerHTML = db.users.map(u =>
+        `<div class="item"><span>${esc(u.id)}</span><strong>৳${u.balance || 0}</strong></div>`
+      ).join('');
+    }
+
     function hideAllScreens() {
       dashboardScreen.classList.add('hidden');
       appSettingsScreen.classList.add('hidden');
       sectionScreen.classList.add('hidden');
     }
+
     function backToDashboard() { hideAllScreens(); dashboardScreen.classList.remove('hidden'); }
 
     function openAppSettingsScreen() {
@@ -342,6 +369,7 @@
       saveDB(db);
       msgName.textContent = 'App Name সেভ হয়েছে!';
     }
+
     function resetAppName() {
       const db = loadDB();
       db.appName = 'Royal Bengal tour';
