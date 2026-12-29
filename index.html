@@ -12,21 +12,23 @@
     .app{width:100%;max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:84px;position:relative}
     .topbar,.subhead{background:var(--card);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:25;border-bottom:1px solid var(--border)}
     .brand{display:flex;align-items:center;gap:10px}
-    .logo{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#d7f268,#7cd957);display:grid;place-items:center;font-weight:800;color:#1b2e05}
+    .logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#d7f268,#7cd957);display:grid;place-items:center;font-weight:800;color:#1b2e05;overflow:hidden;flex-shrink:0}
+    .logo img{width:100%;height:100%;object-fit:contain}
     .icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:15px;position:relative}
     .badge-dot{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:999px}
     .wallet-pill{background:var(--soft);color:var(--orange);border:1px solid #fed7aa;padding:6px 11px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px}
     .screen{display:none;padding:14px}.screen.active{display:block}
     .banner{border-radius:18px;padding:20px;color:#fff;background:linear-gradient(135deg,#1d2939,#ff6b2c 120%);box-shadow:var(--shadow);margin-bottom:12px}
-    .banner h2{font-size:25px;line-height:1.18;margin-bottom:6px}.banner p{font-size:12px;opacity:.92;margin-bottom:12px}
+    .banner h2{font-size:24px;line-height:1.18;margin-bottom:6px}.banner p{font-size:12px;opacity:.92;margin-bottom:12px}
     .banner-btn{background:#fff;color:var(--orange2);border:none;padding:8px 14px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer}
     .ticker{background:var(--soft);border:1px solid #fed7aa;color:var(--orange2);border-radius:12px;padding:10px 12px;font-size:12px;font-weight:600;margin-bottom:14px}
     .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
     .pill-orange{background:var(--soft);color:var(--orange);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}
     .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .mode-card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);cursor:pointer}
-    .mode-thumb{height:102px;padding:10px;color:#fff;font-weight:800;font-size:11px;display:flex;align-items:flex-start}
-    .tag-dark{background:rgba(0,0,0,.62);padding:4px 9px;border-radius:999px}
+    .mode-thumb{height:102px;padding:10px;color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .tag-dark{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.62);padding:4px 9px;border-radius:999px}
+    .mode-thumb img{max-width:72%;max-height:72%;object-fit:contain}
     .mode-body{padding:11px}.mode-body p{font-size:11px;color:var(--muted);margin:3px 0 8px}
     .mode-foot{display:flex;justify-content:space-between;color:var(--orange);font-weight:700;font-size:12px;border-top:1px solid var(--border);padding-top:8px}
     .card{background:var(--card);border-radius:16px;padding:15px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:12px}
@@ -41,7 +43,6 @@
     .bal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .btn-w{background:#fff;color:var(--orange2);border:none;border-radius:12px;padding:11px;font-weight:800;cursor:pointer}
     .btn-o{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.85);border-radius:12px;padding:11px;font-weight:800;cursor:pointer}
-    .sec-title{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.7px;margin:14px 2px 8px;text-transform:uppercase}
     .menu-card{background:var(--card);border-radius:18px;border:1px solid var(--border);overflow:hidden}
     .menu-row{width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;color:var(--text);cursor:pointer;text-align:left}
     .menu-row:last-child{border-bottom:none}
@@ -49,57 +50,80 @@
     .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);padding:4px;border-radius:14px;border:1px solid var(--border);margin-top:10px}
     .seg button{border:none;background:none;padding:9px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer}
     .seg button.active{background:var(--card);color:var(--orange)}
-    .tabs-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-    .tab-pill{padding:9px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-size:12px;cursor:pointer}
-    .tab-pill.active{border-color:var(--orange);color:var(--orange);background:var(--soft)}
     .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
     .chip{white-space:nowrap;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
     .chip.active{background:#182230;color:#fff;border-color:#182230}
     .field{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:11px;margin-bottom:10px;font-size:14px;background:var(--bg);color:var(--text)}
-    .btn{background:var(--orange);color:#fff;border:none;padding:10px 14px;border-radius:11px;font-weight:700;cursor:pointer}
-    .btn-g{background:var(--green);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn{background:var(--orange);color:#fff;border:none;padding:11px 14px;border-radius:11px;font-weight:700;cursor:pointer}
+    .btn-g{background:var(--green);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
     .btn-s{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
     .match-card{background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:12px}
-    .match-banner{height:76px;background:linear-gradient(135deg,#0f766e,#1d4ed8);padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:12px;font-weight:700}
+    .match-banner{height:64px;background:linear-gradient(135deg,#0f766e,#1d4ed8);padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;color:#fff;font-size:12px;font-weight:700}
     .stats3-box{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
     .stat-cell{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center}
     .stat-cell small{display:block;font-size:10px;color:var(--muted);font-weight:700}
-    .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:12px 0 16px}
-    .pod-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 8px;text-align:center}
-    .pod-card.first{border:2px solid var(--orange);background:var(--soft);padding:16px 8px}
-    .pod-ava{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-weight:800;border:2px solid var(--orange);background:var(--card)}
-    .rank-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px 14px;margin-bottom:8px}
     .tx-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
     .tx-row:last-child{border-bottom:none}
-    .txn-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:7px;font-size:11px;margin-top:4px;cursor:pointer}
     .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 10px;z-index:35}
     .nav-item{border:none;background:none;font-size:10px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
     .nav-item.active{color:var(--orange)}
     .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center;z-index:70}.modal-bg.active{display:flex}
     .modal{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px;border:1px solid var(--border);max-height:88vh;overflow-y:auto}
-    .pay-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-    .pay-box{border:none;border-radius:15px;padding:12px;color:#fff;text-align:left;cursor:pointer}
-    .pay-logo{background:#fff;color:#182230;border-radius:11px;height:56px;display:grid;place-items:center;font-weight:900;font-size:18px;margin-bottom:8px}
-    .pay-chip{display:inline-block;background:#fff;color:#182230;font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;margin-top:6px}
-    .amt-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-    .amt-btn{border:1.5px solid #e2136e;background:var(--card);color:#e2136e;font-weight:800;padding:6px 12px;border-radius:999px;cursor:pointer}
-    .amt-btn.on{background:#e2136e;color:#fff}
-    .recv-box{background:#fff1f2;border:1px solid #fecdd3;border-radius:13px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+    .auth-wrap{max-width:440px;margin:32px auto;padding:16px}
+    .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+    .auth-tabs button{padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;cursor:pointer}
+    .auth-tabs button.active{background:var(--orange);color:#fff;border-color:var(--orange)}
     .guide-box{background:var(--bg);border:1px solid var(--border);border-radius:13px;padding:12px;font-size:12px;line-height:1.65;margin-top:10px}
     .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#182230;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;display:none;z-index:90}.toast.show{display:block}
     .empty{text-align:center;color:var(--muted);padding:26px 14px}
   </style>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="apple-touch-icon" href="./launchericon-192x192.png">
 </head>
 <body>
-  <div class="app">
+  <!-- Auth Gate (Login / Register) -->
+  <div class="auth-wrap" id="authScreen">
+    <div class="card">
+      <div class="brand" style="margin-bottom:14px">
+        <div class="logo" id="authLogo">FF</div>
+        <div>
+          <h2 id="authTitle" style="font-size:18px">Royal Bengal tour</h2>
+          <small style="color:var(--muted)">অ্যাকাউন্টে লগইন বা রেজিস্ট্রেশন করুন</small>
+        </div>
+      </div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Login</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <div id="loginForm">
+        <label style="font-size:12px;color:var(--muted)">Email / Phone / UID</label>
+        <input class="field" id="loginId" placeholder="যেমন: 017xxxxxxxx বা email@example.com" />
+        <label style="font-size:12px;color:var(--muted)">Password</label>
+        <input class="field" id="loginPass" type="password" placeholder="পাসওয়ার্ড দিন" />
+        <button class="btn" style="width:100%" onclick="handleLogin()">Login</button>
+      </div>
+
+      <div id="registerForm" style="display:none">
+        <label style="font-size:12px;color:var(--muted)">Full Name</label>
+        <input class="field" id="regName" placeholder="আপনার নাম" />
+        <label style="font-size:12px;color:var(--muted)">Phone / Email</label>
+        <input class="field" id="regContact" placeholder="017xxxxxxxx বা email" />
+        <label style="font-size:12px;color:var(--muted)">Free Fire UID</label>
+        <input class="field" id="regUid" placeholder="যেমন: 123456789" />
+        <label style="font-size:12px;color:var(--muted)">Password</label>
+        <input class="field" id="regPass" type="password" placeholder="কমপক্ষে ৪ অক্ষর" />
+        <button class="btn-g" style="width:100%" onclick="handleRegister()">Create Account</button>
+      </div>
+      <div id="authMsg" style="color:var(--red);font-size:12px;margin-top:10px;min-height:18px"></div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app" id="mainApp" style="display:none">
     <header class="topbar" id="mainHeader">
       <div class="brand">
-        <div class="logo">FF</div>
+        <div class="logo" id="topLogo">FF</div>
         <div>
-          <h3 style="font-size:16px">Royal Bengal tour</h3>
+          <h3 id="topAppName" style="font-size:16px">Royal Bengal tour</h3>
           <small id="subInfo" style="color:var(--muted);font-size:11px">0 matches available</small>
         </div>
       </div>
@@ -128,7 +152,6 @@
     <section class="screen" id="myProfileScreen"></section>
     <section class="screen" id="walletScreen"></section>
     <section class="screen" id="txScreen"></section>
-    <section class="screen" id="leaderboardScreen"></section>
     <section class="screen" id="rulesScreen"></section>
     <section class="screen" id="detailsScreen"></section>
 
@@ -144,231 +167,340 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY='ff_arena_complete_v1';
-    const MODES=[
-      {id:'BR MATCH',sub:'Bermuda · Full Map',badge:'FULL MAP',bg:'linear-gradient(135deg,#0f766e,#10b981)'},
-      {id:'CLASH SQUAD',sub:'CS 4V4 Bermuda',badge:'4v4',bg:'linear-gradient(135deg,#1d4ed8,#7c3aed)'},
-      {id:'LONE WOLF',sub:'2v2 Iron Cage',badge:'2v2',bg:'linear-gradient(135deg,#b45309,#ef4444)'},
-      {id:'CS 1v1 2v2',sub:'CS 2V2 Bermuda',badge:'2v2',bg:'linear-gradient(135deg,#be123c,#f97316)'},
-      {id:'LW HEADSHOT',sub:'Headshot Only',badge:'HEADSHOT',bg:'linear-gradient(135deg,#1e293b,#3b82f6)'},
-      {id:'CS HEADSHOT',sub:'Headshot Only',badge:'HEADSHOT',bg:'linear-gradient(135deg,#4338ca,#ec4899)'}
+    const SHARED_KEY = 'rbt_shared_sync_v1';
+    const SESSION_KEY = 'rbt_logged_user_id';
+    const MODES = [
+      { id:'BR MATCH', key:'BR', sub:'Bermuda · Full Map', badge:'FULL MAP', bg:'linear-gradient(135deg,#0f766e,#10b981)' },
+      { id:'CS 4VS4 MATCH', key:'CS', sub:'CS 4V4 Bermuda', badge:'4v4', bg:'linear-gradient(135deg,#1d4ed8,#7c3aed)' },
+      { id:'LONE WOLF', key:'LONE_WOLF', sub:'2v2 Iron Cage', badge:'2v2', bg:'linear-gradient(135deg,#b45309,#ef4444)' },
+      { id:'LUDO REGULAR', key:'LUDO', sub:'Classic Ludo', badge:'LUDO', bg:'linear-gradient(135deg,#be123c,#f97316)' }
     ];
-    const defaultRules=()=>{const o={};MODES.forEach(m=>o[m.id]=`• ${m.id} ম্যাচের নিয়মাবলি ভালোভাবে পড়ে জয়েন করুন।\n• ম্যাচ শুরুর ৩-৪ মিনিট আগে Room ID ও Password দেওয়া হবে।\n• হ্যাক বা ব্ল্যাক-লিস্ট আইডি ব্যবহার করলে ব্যান করা হবে।`);return o;};
-    const emptyDB=()=>({user:{name:'Player',uid:'345560',email:'',phone:'',password:'123456'},deposit:0,winning:0,kills:0,won:0,theme:'auto',app:{tickerText:'',telegramUrl:'',youtubeUrl:''},matches:[],joined:[],transactions:[],pendingTrx:[],notifications:[],rules:defaultRules(),rulesUpdated:new Date().toISOString().slice(0,10),players:[]});
-    let db=JSON.parse(localStorage.getItem(STORAGE_KEY))||emptyDB();
-    db.pendingTrx=db.pendingTrx||[];
-    db.app=db.app||{};
-    let historyStack=['home'],curMode='BR MATCH',myTab='upcoming',txTab='add',rulesMode='BR MATCH';
-    const totalBal=()=>Number(db.deposit||0)+Number(db.winning||0);
-    const toast=msg=>{const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)};
-    const copyText=txt=>{navigator.clipboard?.writeText(String(txt));toast('কপি হয়েছে')};
-    const nowStr=()=>{const d=new Date();return{date:d.toISOString().slice(0,10),time:d.toTimeString().slice(0,8)}};
-    const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    function applyTheme(){const dark=db.theme==='dark'||(db.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark',dark)}
-    function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));document.getElementById('topBal').textContent=totalBal();document.getElementById('subInfo').textContent=`${db.matches.length} matches available`;document.getElementById('notifBadge').textContent=db.notifications.length;applyTheme()}
-    function openModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modalBg').classList.add('active')}
-    function closeModal(){document.getElementById('modalBg').classList.remove('active')}
 
-    function openScreen(name,extra=null,push=true){
-      const map={home:['homeScreen',false],matches:['matchesScreen',true],myMatches:['myMatchesScreen',false],results:['resultsScreen',false],profile:['profileScreen',false],myProfile:['myProfileScreen',true],wallet:['walletScreen',true],tx:['txScreen',true],leaderboard:['leaderboardScreen',true],rules:['rulesScreen',true],details:['detailsScreen',true]};
-      const [id,isSub]=map[name]||['homeScreen',false];
-      if(push&&historyStack[historyStack.length-1]!==name)historyStack.push(name);
-      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      document.getElementById('mainHeader').style.display=isSub?'none':'flex';
-      document.getElementById('subHeader').style.display=isSub?'flex':'none';
-      document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
-      if(name==='home')renderHome();
-      if(name==='matches'){curMode=extra||curMode;setSub(curMode,'আপনার যোগ করা ম্যাচ');renderMatches()}
-      if(name==='myMatches')renderMyMatches();
-      if(name==='results')renderResults();
-      if(name==='profile')renderProfile();
-      if(name==='myProfile'){setSub('My Profile','BASIC DETAILS & PASSWORD');renderMyProfile()}
-      if(name==='wallet'){setSub('My Wallet','DEPOSIT & WINNING',`<button class="btn-s" onclick="openScreen('tx')">History</button>`);renderWallet()}
-      if(name==='tx'){setSub('Recent Transactions','AUTO ACCOUNT LOG');renderTx()}
-      if(name==='leaderboard'){setSub('Top Players','All-time prize leaders',`<span class="pill-orange">🏆 Top 20</span>`);renderLeaderboard()}
-      if(name==='rules'){setSub('Match Rules','Fair play & guidelines');renderRules()}
-      if(name==='details'){setSub(`MATCH #${extra}`,curMode);renderDetails(extra)}
+    const defaultShared = () => ({
+      appName: 'Royal Bengal tour',
+      appLogo: '',
+      appLogoStyle: { size: 42, x: 0, y: 0 },
+      modeLogos: {
+        BR: { img: '', size: 56, x: 0, y: 0 },
+        CS: { img: '', size: 56, x: 0, y: 0 },
+        LONE_WOLF: { img: '', size: 56, x: 0, y: 0 },
+        LUDO: { img: '', size: 56, x: 0, y: 0 }
+      },
+      payments: { bkash: '', nagad: '', rocket: '' },
+      rules: '• নিয়মাবলি মেনে খেলুন।\n• ম্যাচ শুরুর আগে Room ID ও Password দেওয়া হবে।',
+      users: [],
+      addMoneyReq: [],
+      withdrawReq: [],
+      bannedIds: [],
+      uploads: [],
+      sliders: [],
+      matches: { 'CS 4VS4 MATCH': [], 'BR MATCH': [], 'CS MATCH': [], 'LONE WOLF': [], 'LUDO REGULAR': [], 'FREE MATCH': [] },
+      joinedByUser: {},
+      txByUser: {},
+      notifications: []
+    });
+
+    function loadShared() {
+      const raw = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}');
+      const d = defaultShared();
+      return {
+        ...d, ...raw,
+        appLogoStyle: { ...d.appLogoStyle, ...(raw.appLogoStyle || {}) },
+        modeLogos: { ...d.modeLogos, ...(raw.modeLogos || {}) },
+        payments: { ...d.payments, ...(raw.payments || {}) },
+        matches: { ...d.matches, ...(raw.matches || {}) },
+        joinedByUser: raw.joinedByUser || {},
+        txByUser: raw.txByUser || {}
+      };
     }
-    function setSub(t,d,r=''){document.getElementById('subTitle').textContent=t;document.getElementById('subDesc').textContent=d;document.getElementById('subRight').innerHTML=r}
-    function goBack(){historyStack.pop();openScreen(historyStack[historyStack.length-1]||'home',null,false)}
+    function saveShared(s) { localStorage.setItem(SHARED_KEY, JSON.stringify(s)); syncUI(); }
 
-    function renderHome(){
-      const appCfg=db.app||{};
-      const ytRaw=(appCfg.youtubeUrl||'').trim();
-      const ytId=(ytRaw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/)||[])[1]||'';
-      const tgUrl=(appCfg.telegramUrl||'').trim();
-      const tkText=appCfg.tickerText||'অফিশিয়াল আপডেট ও টুর্নামেন্ট নোটিশের জন্য যুক্ত থাকুন।';
-      document.getElementById('homeScreen').innerHTML=`
-        <div class="banner">
-          <h2>টুর্নামেন্ট<br/>খেলবেন?</h2>
-          <p>আসল টুর্নামেন্ট অ্যাপে স্বাগতম। আপনার যোগ করা ম্যাচগুলো নিচে দেখাবে।</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="banner-btn" onclick="openScreen('matches','BR MATCH')">▶ JOIN NOW</button>
-            ${ytId?`<button class="banner-btn" onclick="openYtModal('${ytId}')">🎬 YouTube Video</button>`:''}
-          </div>
-        </div>
-        <div class="ticker" style="cursor:${tgUrl?'pointer':'default'}" onclick="${tgUrl?`window.open('${esc(tgUrl)}','_blank')`:''}">📢 ${esc(tkText)}${tgUrl?' → Telegram':''}</div>
-        <div class="section-head">
-          <div><small style="color:var(--orange);font-weight:800;font-size:10px">FREE FIRE ARENA</small><h3>Choose Your Mode</h3></div>
-          <span class="pill-orange">${db.matches.length} matches</span>
-        </div>
-        <div class="mode-grid">${MODES.map(m=>{const c=db.matches.filter(x=>x.mode===m.id).length;return`<div class="mode-card" onclick="openScreen('matches','${m.id}')"><div class="mode-thumb" style="background:${m.bg}"><span class="tag-dark">${m.badge}</span></div><div class="mode-body"><h4>${m.id}</h4><p>${m.sub}</p><div class="mode-foot"><span>${c} matches</span><span>→</span></div></div></div>`}).join('')}</div>`;
+    let historyStack = ['home'], curMode = 'BR MATCH', themeMode = 'auto';
+    const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const toast = msg => { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); };
+
+    function getCurrentUser(s) {
+      const id = localStorage.getItem(SESSION_KEY);
+      if (!id) return null;
+      return (s.users || []).find(u => u.id === id) || null;
     }
 
-    function renderMatches(){
-      const el=document.getElementById('matchesScreen'),list=db.matches.filter(m=>m.mode===curMode&&m.status!=='completed');
-      if(!list.length){
-        el.innerHTML=`<div class="card empty">এই মোডে কোনো সক্রিয় ম্যাচ নেই।<br/><br/><button class="btn" onclick="openScreen('home')">হোমে ফিরুন</button></div>`;
+    function switchAuthTab(tab) {
+      document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+      document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+      document.getElementById('loginForm').style.display = tab==='login' ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = tab==='register' ? 'block' : 'none';
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    function handleRegister() {
+      const name = regName.value.trim();
+      const contact = regContact.value.trim();
+      const uid = regUid.value.trim() || String(Math.floor(100000 + Math.random()*900000));
+      const pass = regPass.value.trim();
+      if (!name || !contact || pass.length < 4) { authMsg.textContent = 'সব তথ্য দিন (পাসওয়ার্ড কমপক্ষে ৪ অক্ষর)।'; return; }
+      const s = loadShared();
+      if (s.bannedIds.includes(contact) || s.bannedIds.includes(uid)) { authMsg.textContent = 'এই আইডি ব্যান করা হয়েছে।'; return; }
+      if (s.users.some(u => u.contact === contact || u.id === uid)) { authMsg.textContent = 'এই অ্যাকাউন্ট আগে থেকেই আছে, লগইন করুন।'; return; }
+      const user = { id: uid, name, contact, pass, balance: 0, kills: 0, won: 0 };
+      s.users.push(user);
+      saveShared(s);
+      localStorage.setItem(SESSION_KEY, user.id);
+      toast('রেজিস্ট্রেশন সফল!');
+      syncUI();
+    }
+
+    function handleLogin() {
+      const idInput = loginId.value.trim();
+      const pass = loginPass.value.trim();
+      const s = loadShared();
+      if (s.bannedIds.includes(idInput)) { authMsg.textContent = 'এই আইডি ব্যান করা হয়েছে।'; return; }
+      const user = s.users.find(u => (u.id === idInput || u.contact === idInput) && u.pass === pass);
+      if (!user) { authMsg.textContent = 'ভুল আইডি/ইমেইল বা পাসওয়ার্ড।'; return; }
+      localStorage.setItem(SESSION_KEY, user.id);
+      toast('লগইন সফল!');
+      syncUI();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      syncUI();
+    }
+
+    function applyBranding(s) {
+      const renderLogoHtml = () => s.appLogo
+        ? `<img src="${s.appLogo}" style="width:${s.appLogoStyle.size}px;height:${s.appLogoStyle.size}px;transform:translate(${s.appLogoStyle.x}px,${s.appLogoStyle.y}px);" />`
+        : 'FF';
+      topLogo.innerHTML = renderLogoHtml();
+      authLogo.innerHTML = renderLogoHtml();
+      topAppName.textContent = s.appName || 'Royal Bengal tour';
+      authTitle.textContent = s.appName || 'Royal Bengal tour';
+      document.title = s.appName || 'Royal Bengal tour';
+      const dark = themeMode==='dark' || (themeMode==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.body.classList.toggle('dark', dark);
+    }
+
+    function syncUI() {
+      const s = loadShared();
+      applyBranding(s);
+      const user = getCurrentUser(s);
+      if (!user || s.bannedIds.includes(user.id) || s.bannedIds.includes(user.contact)) {
+        authScreen.style.display = 'block';
+        mainApp.style.display = 'none';
+        if (user) authMsg.textContent = 'আপনার অ্যাকাউন্ট ব্যান করা হয়েছে।';
         return;
       }
-      el.innerHTML=list.map(m=>`
+      authScreen.style.display = 'none';
+      mainApp.style.display = 'block';
+      const totalMatches = Object.values(s.matches || {}).reduce((a,b)=>a+(b||[]).length,0);
+      subInfo.textContent = `${totalMatches} matches available`;
+      notifBadge.textContent = (s.notifications || []).length;
+      topBal.textContent = Number(user.balance || 0);
+      const activeScreen = historyStack[historyStack.length-1] || 'home';
+      openScreen(activeScreen, curMode, false);
+    }
+
+    function openScreen(name, extra=null, push=true) {
+      const map = {
+        home:['homeScreen',false], matches:['matchesScreen',true], myMatches:['myMatchesScreen',false],
+        results:['resultsScreen',false], profile:['profileScreen',false], myProfile:['myProfileScreen',true],
+        wallet:['walletScreen',true], tx:['txScreen',true], rules:['rulesScreen',true], details:['detailsScreen',true]
+      };
+      const [id, isSub] = map[name] || ['homeScreen',false];
+      if (push && historyStack[historyStack.length-1] !== name) historyStack.push(name);
+      document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      mainHeader.style.display = isSub ? 'none' : 'flex';
+      subHeader.style.display = isSub ? 'flex' : 'none';
+      document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+      const s = loadShared();
+      if (name==='home') renderHome(s);
+      if (name==='matches') { curMode = extra || curMode; setSub(curMode, 'অ্যাডমিন প্যানেল থেকে যুক্ত ম্যাচ'); renderMatches(s); }
+      if (name==='myMatches') renderMyMatches(s);
+      if (name==='results') renderResults(s);
+      if (name==='profile') renderProfile(s);
+      if (name==='myProfile') { setSub('My Profile','BASIC DETAILS'); renderMyProfile(s); }
+      if (name==='wallet') { setSub('My Wallet','LIVE BALANCE',`<button class="btn-s" onclick="openScreen('tx')">History</button>`); renderWallet(s); }
+      if (name==='tx') { setSub('Transactions','ACCOUNT LOG'); renderTx(s); }
+      if (name==='rules') { setSub('Match Rules','ADMIN RULES'); renderRules(s); }
+      if (name==='details') { setSub('Match Details', curMode); renderDetails(s, extra); }
+    }
+    function setSub(t,d,r=''){ subTitle.textContent=t; subDesc.textContent=d; subRight.innerHTML=r; }
+    function goBack(){ historyStack.pop(); openScreen(historyStack[historyStack.length-1]||'home',null,false); }
+
+    function renderHome(s) {
+      const totalMatches = Object.values(s.matches || {}).reduce((a,b)=>a+(b||[]).length,0);
+      const ticker = (s.sliders && s.sliders[0]) ? `ফিচার্ড আপডেট: ${s.sliders[0]}` : 'অফিশিয়াল টুর্নামেন্ট আপডেটের জন্য যুক্ত থাকুন।';
+      homeScreen.innerHTML = `
+        <div class="banner">
+          <h2>${esc(s.appName)}<br/>টুর্নামেন্ট</h2>
+          <p>অ্যাডমিন প্যানেলের সব লোগো, রুলস ও ম্যাচ লাইভ সিঙ্ক হচ্ছে।</p>
+          <button class="banner-btn" onclick="openScreen('matches','BR MATCH')">▶ JOIN NOW</button>
+        </div>
+        <div class="ticker">📢 ${esc(ticker)}</div>
+        <div class="section-head">
+          <div><small style="color:var(--orange);font-weight:800;font-size:10px">ARENA MODES</small><h3>Choose Your Mode</h3></div>
+          <span class="pill-orange">${totalMatches} matches</span>
+        </div>
+        <div class="mode-grid">${MODES.map(m=>{
+          const count = (s.matches[m.id] || []).length;
+          const ml = s.modeLogos[m.key] || {};
+          const logoImg = ml.img ? `<img src="${ml.img}" style="width:${ml.size||56}px;height:${ml.size||56}px;transform:translate(${ml.x||0}px,${ml.y||0}px);" />` : '';
+          return `<div class="mode-card" onclick="openScreen('matches','${m.id}')">
+            <div class="mode-thumb" style="background:${m.bg}"><span class="tag-dark">${m.badge}</span>${logoImg}</div>
+            <div class="mode-body"><h4>${m.id}</h4><p>${m.sub}</p><div class="mode-foot"><span>${count} matches</span><span>→</span></div></div>
+          </div>`;
+        }).join('')}</div>`;
+    }
+
+    function renderMatches(s) {
+      const list = s.matches[curMode] || [];
+      if (!list.length) {
+        matchesScreen.innerHTML = `<div class="card empty">এই মোডে কোনো ম্যাচ নেই।<br/><br/><button class="btn" onclick="openScreen('home')">হোমে ফিরুন</button></div>`;
+        return;
+      }
+      matchesScreen.innerHTML = list.map((title, idx) => `
         <div class="match-card">
-          <div class="match-banner"><span>${esc(m.mode)}</span><span>Entry: ৳${m.entry||0}</span></div>
+          <div class="match-banner"><span>${esc(curMode)}</span><span>#${idx+1}</span></div>
           <div class="card" style="margin:0;border-radius:0;box-shadow:none;border:none">
-            <h4>${esc(m.title||'Match')}</h4>
+            <h4>${esc(title)}</h4>
             <div class="stats3-box">
-              <div class="stat-cell"><small>PRIZE</small><strong>৳${m.prize||0}</strong></div>
-              <div class="stat-cell"><small>PER KILL</small><strong>৳${m.perKill||0}</strong></div>
-              <div class="stat-cell"><small>SLOTS</small><strong>${m.joinedCount||0}/${m.slots||48}</strong></div>
+              <div class="stat-cell"><small>MODE</small><strong>${esc(curMode)}</strong></div>
+              <div class="stat-cell"><small>STATUS</small><strong>OPEN</strong></div>
+              <div class="stat-cell"><small>SLOT</small><strong>ACTIVE</strong></div>
             </div>
-            <div style="display:flex;gap:8px">
-              <button class="btn" style="flex:1" onclick="joinMatch('${m.id}')">Join Match</button>
-              <button class="btn-s" onclick="openScreen('details','${m.id}')">Details</button>
-            </div>
+            <button class="btn" style="width:100%" onclick="joinMatch('${esc(curMode)}','${esc(title)}')">Join Match</button>
           </div>
         </div>`).join('');
     }
 
-    function joinMatch(id){
-      const m=db.matches.find(x=>x.id===id); if(!m) return;
-      const fee=Number(m.entry||0);
-      if(totalBal()<fee){toast('পর্যাপ্ত ব্যালেন্স নেই');return;}
-      if(db.joined.includes(id)){toast('আপনি ইতিমধ্যে জয়েন করেছেন');return;}
-      if(db.deposit>=fee) db.deposit-=fee; else {const rem=fee-db.deposit; db.deposit=0; db.winning=Math.max(0,db.winning-rem);}
-      m.joinedCount=(m.joinedCount||0)+1;
-      db.joined.push(id);
-      const t=nowStr();
-      db.transactions.unshift({id:'TXN'+Date.now(),type:'join',title:`Joined ${m.title||m.mode}`,amount:-fee,status:'Completed',...t});
-      save(); renderMatches(); toast('ম্যাচে জয়েন সফল হয়েছে!');
+    function joinMatch(mode, title) {
+      const s = loadShared();
+      const user = getCurrentUser(s);
+      if (!user) return;
+      s.joinedByUser[user.id] = s.joinedByUser[user.id] || [];
+      s.joinedByUser[user.id].push({ mode, title, time: new Date().toLocaleString() });
+      s.txByUser[user.id] = s.txByUser[user.id] || [];
+      s.txByUser[user.id].unshift({ title: `Joined: ${title}`, amount: 0, time: new Date().toLocaleString() });
+      saveShared(s);
+      toast('ম্যাচে জয়েন হয়েছে!');
     }
 
-    function renderMyMatches(){
-      const list=db.matches.filter(m=>db.joined.includes(m.id));
-      document.getElementById('myMatchesScreen').innerHTML=`<div class="card"><h3>My Matches (${list.length})</h3>${list.length?list.map(m=>`<div class="tx-row"><div><strong>${esc(m.title||m.mode)}</strong><br/><small style="color:var(--muted)">${esc(m.mode)}</small></div><button class="btn-s" onclick="openScreen('details','${m.id}')">Room</button></div>`).join(''):'<div class="empty">আপনি এখনো কোনো ম্যাচে জয়েন করেননি।</div>'}</div>`;
+    function renderMyMatches(s) {
+      const user = getCurrentUser(s);
+      const list = (s.joinedByUser[user.id] || []);
+      myMatchesScreen.innerHTML = `<div class="card"><h3>My Matches (${list.length})</h3>${list.length ? list.map(m=>`<div class="tx-row"><div><strong>${esc(m.title)}</strong><br/><small style="color:var(--muted)">${esc(m.mode)} · ${esc(m.time)}</small></div></div>`).join('') : '<div class="empty">কোনো জয়েন করা ম্যাচ নেই।</div>'}</div>`;
     }
 
-    function renderResults(){
-      const list=db.matches.filter(m=>m.status==='completed');
-      document.getElementById('resultsScreen').innerHTML=`<div class="card"><h3>Results</h3>${list.length?list.map(m=>`<div class="tx-row"><div><strong>${esc(m.title||m.mode)}</strong><br/><small style="color:var(--muted)">Prize: ৳${m.prize||0}</small></div><span>Completed</span></div>`).join(''):'<div class="empty">এখনো কোনো রেজাল্ট প্রকাশিত হয়নি।</div>'}</div>`;
+    function renderResults(s) {
+      resultsScreen.innerHTML = `<div class="card"><h3>Uploads & Results</h3>${(s.uploads||[]).length ? s.uploads.map(u=>`<div class="tx-row"><span style="overflow:hidden;text-overflow:ellipsis">${esc(u)}</span></div>`).join('') : '<div class="empty">এখনো কোনো রেজাল্ট নেই।</div>'}</div>`;
     }
 
-    function renderDetails(id){
-      const m=db.matches.find(x=>x.id===id);
-      document.getElementById('detailsScreen').innerHTML=m?`<div class="card"><h3>${esc(m.title||m.mode)}</h3><p style="margin:8px 0;color:var(--muted)">Mode: ${esc(m.mode)} · Entry: ৳${m.entry||0} · Prize: ৳${m.prize||0}</p><div class="guide-box">Room ID: <strong>${esc(m.roomId||'শীঘ্রই দেওয়া হবে')}</strong><br/>Password: <strong>${esc(m.roomPass||'শীঘ্রই দেওয়া হবে')}</strong></div></div>`:'<div class="card empty">ম্যাচ পাওয়া যায়নি।</div>';
-    }
-
-    function renderProfile(){
-      document.getElementById('profileScreen').innerHTML=`
+    function renderProfile(s) {
+      const user = getCurrentUser(s);
+      profileScreen.innerHTML = `
         <div class="card">
           <div class="prof-top">
-            <div class="avatar">${esc((db.user.name||'P')[0].toUpperCase())}</div>
+            <div class="avatar">${esc((user.name||'P')[0].toUpperCase())}</div>
             <div>
-              <h3>${esc(db.user.name||'Player')}</h3>
-              <div class="id-chip" onclick="copyText(db.user.uid)">UID: ${esc(db.user.uid)} 📋</div>
+              <h3>${esc(user.name)}</h3>
+              <div class="id-chip" onclick="navigator.clipboard?.writeText('${esc(user.id)}');toast('UID কপি হয়েছে')">UID: ${esc(user.id)} 📋</div>
             </div>
           </div>
           <div class="stats3">
-            <div><strong>৳${totalBal()}</strong><small>BALANCE</small></div>
-            <div><strong>${db.kills||0}</strong><small>KILLS</small></div>
-            <div><strong>${db.won||0}</strong><small>WON</small></div>
+            <div><strong>৳${user.balance||0}</strong><small>BALANCE</small></div>
+            <div><strong>${user.kills||0}</strong><small>KILLS</small></div>
+            <div><strong>${user.won||0}</strong><small>WON</small></div>
           </div>
         </div>
         <div class="menu-card">
           <button class="menu-row" onclick="openScreen('myProfile')"><div class="menu-left"><span class="m-ico" style="background:var(--soft)">👤</span><span>My Profile</span></div><span>→</span></button>
           <button class="menu-row" onclick="openScreen('wallet')"><div class="menu-left"><span class="m-ico" style="background:var(--soft)">💰</span><span>My Wallet</span></div><span>→</span></button>
-          <button class="menu-row" onclick="openScreen('leaderboard')"><div class="menu-left"><span class="m-ico" style="background:var(--soft)">🏆</span><span>Top Players</span></div><span>→</span></button>
           <button class="menu-row" onclick="openScreen('rules')"><div class="menu-left"><span class="m-ico" style="background:var(--soft)">📜</span><span>Match Rules</span></div><span>→</span></button>
           <button class="menu-row" onclick="window.location.href='./admin.html'"><div class="menu-left"><span class="m-ico" style="background:var(--soft)">🛠️</span><span>Admin Panel</span></div><span>→</span></button>
+          <button class="menu-row" onclick="handleLogout()"><div class="menu-left"><span class="m-ico" style="background:var(--soft)">🚪</span><span style="color:var(--red)">Logout</span></div><span>→</span></button>
         </div>
         <div class="card" style="margin-top:12px">
           <small style="color:var(--muted);font-weight:700">THEME</small>
           <div class="seg">
-            <button class="${db.theme==='light'?'active':''}" onclick="db.theme='light';save();renderProfile()">Light</button>
-            <button class="${db.theme==='dark'?'active':''}" onclick="db.theme='dark';save();renderProfile()">Dark</button>
-            <button class="${db.theme==='auto'?'active':''}" onclick="db.theme='auto';save();renderProfile()">Auto</button>
+            <button class="${themeMode==='light'?'active':''}" onclick="themeMode='light';syncUI()">Light</button>
+            <button class="${themeMode==='dark'?'active':''}" onclick="themeMode='dark';syncUI()">Dark</button>
+            <button class="${themeMode==='auto'?'active':''}" onclick="themeMode='auto';syncUI()">Auto</button>
           </div>
         </div>`;
     }
 
-    function renderMyProfile(){
-      document.getElementById('myProfileScreen').innerHTML=`<div class="card"><label>Name</label><input class="field" id="pName" value="${esc(db.user.name)}"/><label>UID</label><input class="field" id="pUid" value="${esc(db.user.uid)}"/><button class="btn" onclick="db.user.name=pName.value.trim()||'Player';db.user.uid=pUid.value.trim()||'345560';save();toast('সেভ হয়েছে')">Save Profile</button></div>`;
+    function renderMyProfile(s) {
+      const user = getCurrentUser(s);
+      myProfileScreen.innerHTML = `<div class="card"><label>Name</label><input class="field" id="epName" value="${esc(user.name)}"/><label>Contact</label><input class="field" id="epContact" value="${esc(user.contact)}"/><button class="btn" onclick="saveProfileEdit()">Save</button></div>`;
+    }
+    function saveProfileEdit() {
+      const s = loadShared();
+      const user = getCurrentUser(s);
+      user.name = epName.value.trim() || user.name;
+      user.contact = epContact.value.trim() || user.contact;
+      saveShared(s);
+      toast('প্রোফাইল আপডেট হয়েছে');
     }
 
-    function renderWallet(){
-      document.getElementById('walletScreen').innerHTML=`
+    function renderWallet(s) {
+      const user = getCurrentUser(s);
+      walletScreen.innerHTML = `
         <div class="bal-card">
-          <small>TOTAL BALANCE</small>
-          <h2 style="font-size:30px;margin:4px 0">৳${totalBal()}</h2>
-          <div class="bal-boxes">
-            <div class="bal-box"><small>Deposit</small><strong>৳${db.deposit||0}</strong></div>
-            <div class="bal-box"><small>Winning</small><strong>৳${db.winning||0}</strong></div>
-          </div>
-          <div class="bal-actions">
+          <small>LIVE BALANCE</small>
+          <h2 style="font-size:30px;margin:4px 0">৳${user.balance||0}</h2>
+          <div class="bal-actions" style="margin-top:14px">
             <button class="btn-w" onclick="openAddMoneyFlow()">+ Add Money</button>
             <button class="btn-o" onclick="openWithdrawModal()">Withdraw</button>
           </div>
-        </div>`;
+        </div>
+        <div class="card"><h4>Payment Numbers</h4><p style="font-size:13px;margin-top:8px">bKash: <strong>${esc(s.payments.bkash||'N/A')}</strong><br/>Nagad: <strong>${esc(s.payments.nagad||'N/A')}</strong><br/>Rocket: <strong>${esc(s.payments.rocket||'N/A')}</strong></p></div>`;
     }
 
-    function openAddMoneyFlow(){
-      openModal(`<h3>Add Money</h3><p style="font-size:12px;color:var(--muted);margin:6px 0 10px">টাকার পরিমাণ লিখে রিকোয়েস্ট পাঠান</p><input class="field" id="addAmt" type="number" placeholder="Amount (e.g. 100)"/><input class="field" id="addTxn" placeholder="Transaction ID"/><button class="btn-g" style="width:100%" onclick="submitAddMoney()">Submit Request</button>`);
+    function openAddMoneyFlow() {
+      modalBox.innerHTML = `<h3>Add Money</h3><input class="field" id="amAmt" type="number" placeholder="Amount"/><input class="field" id="amTxn" placeholder="Transaction ID"/><button class="btn-g" style="width:100%" onclick="submitAddMoney()">Send Request</button>`;
+      modalBg.classList.add('active');
     }
-    function submitAddMoney(){
-      const amt=Number(document.getElementById('addAmt').value||0);
-      const txn=document.getElementById('addTxn').value.trim();
-      if(amt<=0){toast('সঠিক পরিমাণ দিন');return;}
-      const t=nowStr();
-      db.pendingTrx.unshift({id:'REQ'+Date.now(),type:'add',amount:amt,txn,status:'Pending',...t});
-      db.transactions.unshift({id:'TXN'+Date.now(),type:'add',title:'Add Money Request',amount:amt,txn,status:'Pending',...t});
-      save(); closeModal(); toast('রিকোয়েস্ট জমা হয়েছে');
-    }
-
-    function openWithdrawModal(){
-      openModal(`<h3>Withdraw</h3><input class="field" id="wdAmt" type="number" placeholder="Amount"/><input class="field" id="wdNum" placeholder="bKash / Nagad Number"/><button class="btn" style="width:100%" onclick="submitWithdraw()">Request Withdraw</button>`);
-    }
-    function submitWithdraw(){
-      const amt=Number(document.getElementById('wdAmt').value||0);
-      const num=document.getElementById('wdNum').value.trim();
-      if(amt<=0||amt>Number(db.winning||0)){toast('উইথড্র ব্যালেন্স যথেষ্ট নয়');return;}
-      db.winning-=amt;
-      const t=nowStr();
-      db.transactions.unshift({id:'TXN'+Date.now(),type:'withdraw',title:`Withdraw (${num||'N/A'})`,amount:-amt,status:'Pending',...t});
-      save(); closeModal(); toast('উইথড্র রিকোয়েস্ট পাঠানো হয়েছে');
+    function submitAddMoney() {
+      const s = loadShared(); const user = getCurrentUser(s);
+      const amt = Number(amAmt.value||0); if (!amt) return;
+      s.addMoneyReq.push({ uid: user.id, amt, txn: amTxn.value.trim() });
+      s.txByUser[user.id] = s.txByUser[user.id] || [];
+      s.txByUser[user.id].unshift({ title: `Add Money Req (${amTxn.value.trim()||'N/A'})`, amount: amt, time: new Date().toLocaleString() });
+      saveShared(s); closeModal(); toast('রিকোয়েস্ট অ্যাডমিনে গেছে');
     }
 
-    function renderTx(){
-      document.getElementById('txScreen').innerHTML=`<div class="card"><h3>Transactions</h3>${db.transactions.length?db.transactions.map(x=>`<div class="tx-row"><div><strong>${esc(x.title)}</strong><br/><small style="color:var(--muted)">${esc(x.date||'')} · ${esc(x.status||'')}</small></div><strong>৳${x.amount}</strong></div>`).join(''):'<div class="empty">কোনো লেনদেন নেই।</div>'}</div>`;
+    function openWithdrawModal() {
+      modalBox.innerHTML = `<h3>Withdraw</h3><input class="field" id="wdAmt" type="number" placeholder="Amount"/><button class="btn" style="width:100%" onclick="submitWithdraw()">Send Request</button>`;
+      modalBg.classList.add('active');
+    }
+    function submitWithdraw() {
+      const s = loadShared(); const user = getCurrentUser(s);
+      const amt = Number(wdAmt.value||0); if (!amt) return;
+      s.withdrawReq.push({ uid: user.id, amt });
+      saveShared(s); closeModal(); toast('উইথড্র রিকোয়েস্ট গেছে');
     }
 
-    function renderLeaderboard(){
-      document.getElementById('leaderboardScreen').innerHTML=`<div class="card"><h3>Top Players</h3><div class="empty">এখনো কোনো লিডারবোর্ড ডেটা নেই।</div></div>`;
+    function renderTx(s) {
+      const user = getCurrentUser(s);
+      const list = s.txByUser[user.id] || [];
+      txScreen.innerHTML = `<div class="card"><h3>Transactions</h3>${list.length ? list.map(x=>`<div class="tx-row"><div><strong>${esc(x.title)}</strong><br/><small style="color:var(--muted)">${esc(x.time)}</small></div><strong>৳${x.amount}</strong></div>`).join('') : '<div class="empty">কোনো লেনদেন নেই।</div>'}</div>`;
     }
 
-    function renderRules(){
-      document.getElementById('rulesScreen').innerHTML=`<div class="chips">${MODES.map(m=>`<button class="chip ${rulesMode===m.id?'active':''}" onclick="rulesMode='${m.id}';renderRules()">${m.id}</button>`).join('')}</div><div class="card"><pre style="white-space:pre-wrap;font-size:13px;line-height:1.6">${esc(db.rules[rulesMode]||'')}</pre></div>`;
+    function renderRules(s) {
+      rulesScreen.innerHTML = `<div class="card"><pre style="white-space:pre-wrap;font-size:13px;line-height:1.6">${esc(s.rules||'')}</pre></div>`;
     }
 
-    function openNotif(){
-      openModal(`<h3>Notifications</h3>${db.notifications.length?db.notifications.map(n=>`<div class="tx-row"><span>${esc(n)}</span></div>`).join(''):'<div class="empty">কোনো নোটিফিকেশন নেই।</div>'}`);
+    function openNotif() {
+      const s = loadShared();
+      modalBox.innerHTML = `<h3>Notifications</h3>${(s.notifications||[]).length ? s.notifications.map(n=>`<div class="tx-row"><span>${esc(n)}</span></div>`).join('') : '<div class="empty">কোনো নোটিফিকেশন নেই।</div>'}`;
+      modalBg.classList.add('active');
     }
+    function closeModal(){ modalBg.classList.remove('active'); }
 
-    function openYtModal(id){
-      openModal(`<h3>YouTube Video</h3><div style="margin-top:10px;aspect-ratio:16/9"><iframe width="100%" height="100%" src="https://www.youtube.com/embed/${encodeURIComponent(id)}" allowfullscreen style="border:0;border-radius:12px"></iframe></div>`);
-    }
-
-    save();
-    openScreen('home',null,false);
+    window.addEventListener('storage', syncUI);
+    window.addEventListener('focus', syncUI);
+    syncUI();
   </script>
 </body>
 </html>
