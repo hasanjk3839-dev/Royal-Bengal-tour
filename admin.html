@@ -1,462 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Admin Panel - Royal Bengal Tour</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Royal Bengal tour</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #09051a; color: #f5f3ff; padding: 14px; }
-    .wrap { max-width: 560px; margin: 0 auto; }
-    .topbar { background: #170f38; border: 1px solid #332078; border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .topbar h1 { margin: 0; font-size: 18px; }
-    .topbar small { color: #b8aee6; display: block; margin-top: 2px; }
-    .btn { background: #2b1a6e; color: #fff; border: 1px solid #4c35a8; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px; }
-    .btn-green { background: #16a34a; border-color: #22c55e; }
-    .btn-blue { background: #2563eb; border-color: #3b82f6; }
-    .btn-red { background: #dc2626; border-color: #ef4444; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .tile { background: #1a1046; border: 1px solid #35217d; border-radius: 16px; padding: 18px 12px; text-align: center; cursor: pointer; color: #fff; font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .tile.wide { grid-column: span 2; }
-    .card { background: #170f38; border: 1px solid #332078; border-radius: 16px; padding: 16px; margin-top: 14px; }
-    .card h2, .card h3 { margin: 0 0 10px; color: #e2dcff; font-size: 16px; }
-    label { display: block; font-size: 12px; color: #c4b5fd; margin-top: 10px; }
-    input, textarea, select { width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid #3d288a; background: #0f082b; color: #fff; font-size: 14px; }
-    input[type="range"] { padding: 0; accent-color: #3b82f6; }
-    .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-    .row > * { flex: 1; min-width: 90px; }
-    .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0f082b; border: 1px solid #332078; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 13px; }
-    .msg { color: #4ade80; font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .err { color: #f87171; }
-    .hidden { display: none; }
-    .login-box { max-width: 420px; margin: 48px auto; background: #170f38; border: 1px solid #332078; border-radius: 16px; padding: 22px; }
-    .logo-chip { width: 50px; height: 50px; border-radius: 50%; border: 1px solid #4c35a8; background: #0f082b; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-    .logo-chip img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* Cropper Stage */
-    .crop-stage {
-      position: relative; width: 100%; height: 240px; border-radius: 14px;
-      background: #070412; border: 1px solid #3d288a; overflow: hidden;
-      margin-top: 10px; touch-action: none; user-select: none;
-    }
-    .crop-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .crop-mask {
-      position: absolute; inset: 0; pointer-events: none;
-      display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle 86px at center, transparent 85px, rgba(0,0,0,0.68) 86px);
-    }
-    .crop-mask.rect {
-      background: none;
-      box-shadow: inset 0 0 0 9999px rgba(0,0,0,0.62);
-    }
-    .crop-ring {
-      width: 172px; height: 172px; border-radius: 50%;
-      border: 2.5px solid #38bdf8; box-shadow: 0 0 0 1px rgba(255,255,255,.35);
-      pointer-events: none; position: relative;
-    }
-    .crop-ring.rect { width: 220px; height: 120px; border-radius: 16px; }
-    .crop-hint {
-      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-      background: rgba(15,23,42,.82); color: #e2e8f0; font-size: 11px;
-      padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap;
-    }
+    body{font-family:system-ui,-apple-system,sans-serif;background:#f4f5f7;color:#182230;margin:0;padding:16px}
+    .wrap{max-width:720px;margin:0 auto}
+    .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:14px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .field{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;margin-bottom:10px;box-sizing:border-box}
+    .btn{background:#ff6b2c;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn-g{background:#16b364;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+    .btn-r{background:#dc2626;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+    .req{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:10px;background:#fafafa}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   </style>
 </head>
 <body>
-  <div class="login-box" id="loginScreen">
-    <h1 style="margin:0 0 6px;font-size:20px;">Royal Bengal tour — Admin</h1>
-    <p style="margin:0 0 14px;color:#b8aee6;font-size:13px;">Admin বা Staff PIN দিয়ে লগইন করুন</p>
-    <label>Password / PIN</label>
-    <input id="loginPass" type="password" placeholder="Default Admin: 1234 | Staff: 5678" />
-    <button class="btn btn-green" style="width:100%;margin-top:14px;" onclick="doLogin()">Unlock / Login</button>
-    <button class="btn" style="width:100%;margin-top:8px;" onclick="location.href='./'">Back to App</button>
-    <div class="msg err" id="loginMsg"></div>
-  </div>
-
-  <div class="wrap hidden" id="dashboardScreen">
-    <div class="topbar">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div class="logo-chip" id="dashLogoChip"><span style="font-size:11px;color:#94a3b8;">RBT</span></div>
-        <div>
-          <h1 id="dashTitle">Royal Bengal tour — Admin</h1>
-          <small id="loggedRole">Logged in as: Admin</small>
-        </div>
+  <div class="wrap">
+    <div class="card top">
+      <div>
+        <h2 style="margin:0">Royal Bengal tour — Admin</h2>
+        <small id="alertInfo" style="color:#ea580c;font-weight:700">Pending Requests: 0</small>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn" onclick="location.href='./'">App</button>
-        <button class="btn" onclick="doLogout()">Logout</button>
-      </div>
-    </div>
-
-    <div class="grid">
-      <button class="tile" onclick="openSectionScreen('users')">👥 TOTAL USERS (<span id="cUsers">0</span>)</button>
-      <button class="tile" onclick="openSectionScreen('addMoney')">💵 ADD MONEY (<span id="cAdd">0</span>)</button>
-      <button class="tile" onclick="openSectionScreen('withdraw')">💸 WITHDRAW (<span id="cWd">0</span>)</button>
-      <button class="tile" onclick="openSectionScreen('payments')">📱 PAYMENT NUMBERS</button>
-      <button class="tile" onclick="openAppSettingsScreen()">⚙️ APP SETTINGS</button>
-      <button class="tile" onclick="openSectionScreen('rules')">🔑 ALL RULES</button>
-      <button class="tile" onclick="openSectionScreen('upload')">☁️ IMAGE UPLOAD (<span id="cImg">0</span>)</button>
-      <button class="tile" onclick="openSectionScreen('slider')">🖼️ IMAGE SLIDER (<span id="cSlide">0</span>)</button>
-      <button class="tile" onclick="openSectionScreen('match','CS 4VS4 MATCH')">🎮 CS 4VS4 MATCH</button>
-      <button class="tile" onclick="openSectionScreen('match','BR MATCH')">🎮 BR MATCH</button>
-      <button class="tile" onclick="openSectionScreen('match','LONE WOLF')">🎮 LONE WOLF</button>
-      <button class="tile" onclick="openSectionScreen('match','LUDO REGULAR')">🎮 LUDO REGULAR</button>
-      <button class="tile wide" onclick="openSectionScreen('passId')">🔒 PASSWORD & ID (BAN/UNBAN)</button>
+      <a href="./index.html" style="text-decoration:none;background:#182230;color:#fff;padding:9px 14px;border-radius:10px;font-weight:700">← User App</a>
     </div>
 
     <div class="card">
-      <h2>EDIT USERS & BALANCE</h2>
+      <h3 style="margin-top:0">Pending Add Money (Edit & Approve)</h3>
+      <div id="reqBox"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Payment Numbers & Match Add</h3>
       <div class="row">
-        <input id="quickUser" placeholder="User Mobile / ID" />
-        <input id="quickBalance" type="number" placeholder="0" value="0" style="max-width:110px;" />
-        <button class="btn btn-green" style="max-width:110px;" onclick="quickSaveBalance()">+ Save</button>
+        <div><label>bKash</label><input class="field" id="pBkash" /></div>
+        <div><label>Nagad</label><input class="field" id="pNagad" /></div>
       </div>
-      <div id="quickUserList" style="margin-top:10px;"></div>
-      <div class="msg" id="quickMsg"></div>
-    </div>
-  </div>
-
-  <div class="wrap hidden" id="appSettingsScreen">
-    <div class="topbar">
-      <div><h1>App Settings</h1><small>Touch Zoom & Crop Logo</small></div>
-      <button class="btn" onclick="backToDashboard()">← Back</button>
-    </div>
-
-    <div class="card">
-      <h3>1. App Name (Admin Only)</h3>
+      <label>Rocket</label><input class="field" id="pRocket" />
+      <button class="btn" onclick="savePayments()">Save Numbers</button>
+      <hr style="margin:14px 0;border:none;border-top:1px solid #e5e7eb" />
       <div class="row">
-        <input id="setAppName" placeholder="Royal Bengal tour" />
-        <button class="btn btn-blue" style="flex:0 0 auto;" onclick="saveAppName()">Save Name</button>
-        <button class="btn" style="flex:0 0 auto;" onclick="resetAppName()">Reset</button>
+        <select class="field" id="mMode">
+          <option>BR MATCH</option><option>CS 4VS4 MATCH</option><option>LONE WOLF</option><option>LUDO REGULAR</option>
+        </select>
+        <input class="field" id="mTitle" placeholder="নতুন ম্যাচের নাম" />
       </div>
-      <div class="msg" id="msgName"></div>
+      <button class="btn" onclick="addMatch()">Add Match</button>
     </div>
 
     <div class="card">
-      <h3>2. App Logo (সীমাবদ্ধ বৃত্তাকার সাইজ)</h3>
-      <input type="file" id="appLogoFile" accept="image/*" class="hidden" onchange="loadCropImage('app', this)" />
-      <div class="crop-stage" id="appStage">
-        <canvas class="crop-canvas" id="appCanvas"></canvas>
-        <div class="crop-mask"><div class="crop-ring"></div></div>
-        <div class="crop-hint">হাত দিয়ে টানুন · নিচে জুম সীমাবদ্ধ</div>
-      </div>
-      <label>Zoom (App Logo সীমা: <span id="appZoomVal">1.0</span>x)</label>
-      <input type="range" id="appZoom" min="1" max="2.5" step="0.05" value="1" oninput="onSliderZoom('app', this.value)" />
-      <div class="row">
-        <button class="btn btn-blue" onclick="appLogoFile.click()">Pick App Logo</button>
-        <button class="btn btn-green" onclick="saveCroppedLogo('app')">Save App Logo</button>
-        <button class="btn btn-red" onclick="resetLogo('app')">Reset</button>
-      </div>
-      <div class="msg" id="msgAppLogo"></div>
+      <h3 style="margin-top:0">Users</h3>
+      <div id="usersBox"></div>
     </div>
-
-    <div class="card">
-      <h3>3. Mode Logo (সীমাবদ্ধ কার্ড সাইজ)</h3>
-      <select id="modeSelect" onchange="switchModeCrop()">
-        <option value="BR">BR Mode</option>
-        <option value="CS">CS Mode</option>
-        <option value="LONE_WOLF">LONE WOLF Mode</option>
-        <option value="LUDO">LUDO Mode</option>
-      </select>
-      <input type="file" id="modeLogoFile" accept="image/*" class="hidden" onchange="loadCropImage('mode', this)" />
-      <div class="crop-stage" id="modeStage">
-        <canvas class="crop-canvas" id="modeCanvas"></canvas>
-        <div class="crop-mask rect"><div class="crop-ring rect"></div></div>
-        <div class="crop-hint">ফ্রেমের ভেতরে যা থাকবে সেটাই অ্যাপে যাবে</div>
-      </div>
-      <label>Zoom (Mode Logo সীমা: <span id="modeZoomVal">1.0</span>x)</label>
-      <input type="range" id="modeZoom" min="1" max="2.5" step="0.05" value="1" oninput="onSliderZoom('mode', this.value)" />
-      <div class="row">
-        <button class="btn btn-blue" onclick="modeLogoFile.click()">Pick Mode Logo</button>
-        <button class="btn btn-green" onclick="saveCroppedLogo('mode')">Save Mode Logo</button>
-        <button class="btn btn-red" onclick="resetLogo('mode')">Reset</button>
-      </div>
-      <div class="msg" id="msgModeLogo"></div>
-    </div>
-
-    <div class="card">
-      <h3>4. Password Change</h3>
-      <label>Main Admin New PIN</label>
-      <input id="newMainAdminPass" type="password" placeholder="নতুন Admin PIN" />
-      <button class="btn btn-green" style="width:100%;margin-top:8px;" onclick="savePassword('admin')">Update Admin PIN</button>
-      <label>Staff New PIN</label>
-      <input id="newStaffAdminPass" type="password" placeholder="নতুন Staff PIN" />
-      <button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="savePassword('staff')">Update Staff PIN</button>
-      <div class="msg" id="msgPass"></div>
-    </div>
-  </div>
-
-  <div class="wrap hidden" id="sectionScreen">
-    <div class="topbar">
-      <h1 id="sectionTitle">Section</h1>
-      <button class="btn" onclick="backToDashboard()">← Back</button>
-    </div>
-    <div class="card" id="sectionBody"></div>
   </div>
 
   <script>
-    const DB_KEY = 'rbt_admin_db_v5';
-    const SHARED_KEY = 'rbt_shared_sync_v1';
-    const defaultDB = {
-      adminPass: '1234', staffPass: '5678', appName: 'Royal Bengal tour',
-      appLogo: '', modeLogos: { BR:'', CS:'', LONE_WOLF:'', LUDO:'' },
-      payments: { bkash:'', nagad:'', rocket:'' }, rules: '',
-      users: [], addMoneyReq: [], withdrawReq: [], bannedIds: [], uploads: [], sliders: [],
-      matches: { 'CS 4VS4 MATCH':[], 'BR MATCH':[], 'LONE WOLF':[], 'LUDO REGULAR':[] }
-    };
+    const KEY = 'rbt_shared_sync_v1';
+    const load = () => JSON.parse(localStorage.getItem(KEY) || '{}');
+    const save = d => { localStorage.setItem(KEY, JSON.stringify(d)); render(); };
 
-    const cropState = {
-      app:  { img: null, scale: 1, x: 0, y: 0, dragging: false, lastX: 0, lastY: 0, pinDist: 0, shape: 'circle', w: 172, h: 172 },
-      mode: { img: null, scale: 1, x: 0, y: 0, dragging: false, lastX: 0, lastY: 0, pinDist: 0, shape: 'rect',   w: 220, h: 120 }
-    };
-    let currentRole = 'Admin', currentMatchKey = '';
-    const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-    function loadDB() {
-      const r = JSON.parse(localStorage.getItem(DB_KEY) || '{}');
-      const ml = r.modeLogos || {};
-      return {
-        ...defaultDB, ...r,
-        modeLogos: {
-          BR: typeof ml.BR === 'string' ? ml.BR : (ml.BR && ml.BR.img) || '',
-          CS: typeof ml.CS === 'string' ? ml.CS : (ml.CS && ml.CS.img) || '',
-          LONE_WOLF: typeof ml.LONE_WOLF === 'string' ? ml.LONE_WOLF : (ml.LONE_WOLF && ml.LONE_WOLF.img) || '',
-          LUDO: typeof ml.LUDO === 'string' ? ml.LUDO : (ml.LUDO && ml.LUDO.img) || ''
-        },
-        payments: { ...defaultDB.payments, ...(r.payments || {}) },
-        matches: { ...defaultDB.matches, ...(r.matches || {}) }
-      };
+    function savePayments() {
+      const s = load();
+      s.payments = { bkash: pBkash.value.trim(), nagad: pNagad.value.trim(), rocket: pRocket.value.trim() };
+      save(s); alert('পেমেন্ট নম্বর সেভ হয়েছে');
     }
 
-    function syncToApp(db) {
-      const prev = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}');
-      const users = [...(prev.users || [])];
-      (db.users || []).forEach(u => {
-        const idx = users.findIndex(x => x.phone === u.id || x.id === u.id);
-        if (idx >= 0) users[idx].balance = u.balance;
-        else users.push({ id: u.id, phone: u.id, name: u.id, pass: '1234', balance: u.balance, kills: 0, won: 0 });
-      });
-      localStorage.setItem(SHARED_KEY, JSON.stringify({
-        ...prev,
-        appName: db.appName, appLogo: db.appLogo, modeLogos: db.modeLogos,
-        payments: db.payments, rules: db.rules, users,
-        addMoneyReq: db.addMoneyReq, withdrawReq: db.withdrawReq,
-        bannedIds: db.bannedIds, uploads: db.uploads, sliders: db.sliders, matches: db.matches
-      }));
+    function addMatch() {
+      const t = mTitle.value.trim(); if (!t) return;
+      const s = load();
+      s.matches = s.matches || {};
+      s.matches[mMode.value] = s.matches[mMode.value] || [];
+      s.matches[mMode.value].push(t);
+      mTitle.value = '';
+      save(s); alert('ম্যাচ যুক্ত হয়েছে');
     }
 
-    function saveDB(db, msgEl, okText) {
-      try {
-        localStorage.setItem(DB_KEY, JSON.stringify(db));
-        syncToApp(db);
-        applyBranding();
-        refreshCounts();
-        renderQuickUsers();
-        if (msgEl) { msgEl.className = 'msg'; msgEl.textContent = okText || 'সেভ হয়েছে!'; }
-      } catch (e) {
-        if (msgEl) { msgEl.className = 'msg err'; msgEl.textContent = 'স্টোরেজ পূর্ণ হয়েছে—ছোট ছবি দিন বা Reset করুন।'; }
-      }
+    function approveReq(i) {
+      const s = load();
+      const r = (s.addMoneyReq || [])[i]; if (!r || r.status !== 'Pending') return;
+      const amt = Number(document.getElementById('amt_' + i)?.value || r.amt);
+      if (amt <= 0) return alert('সঠিক টাকা দিন');
+      r.amt = amt; r.status = 'Approved';
+      const u = (s.users || []).find(x => String(x.phone).trim() === String(r.uid).trim());
+      if (u) u.balance = Number(u.balance || 0) + amt;
+      const tx = ((s.txByUser || {})[r.uid] || []).find(t => t.id === r.id);
+      if (tx) { tx.amount = amt; tx.status = 'Approved'; }
+      save(s);
     }
 
-    function doLogin() {
-      const p = loginPass.value.trim(), db = loadDB();
-      if (p === db.adminPass) currentRole = 'Admin';
-      else if (p === db.staffPass) currentRole = 'Staff';
-      else { loginMsg.textContent = 'ভুল PIN!'; return; }
-      loginScreen.classList.add('hidden'); dashboardScreen.classList.remove('hidden');
-      loggedRole.textContent = `Logged in as: ${currentRole}`;
-      syncToApp(db); applyBranding(); refreshCounts(); renderQuickUsers();
-    }
-    function doLogout() { location.reload(); }
-
-    function applyBranding() {
-      const db = loadDB();
-      dashTitle.textContent = `${db.appName} — Admin`;
-      dashLogoChip.innerHTML = db.appLogo ? `<img src="${db.appLogo}" alt="" />` : `<span style="font-size:11px;color:#94a3b8;">RBT</span>`;
-    }
-    function refreshCounts() {
-      const sh = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}'), db = loadDB();
-      cUsers.textContent = (sh.users || []).length;
-      cAdd.textContent = db.addMoneyReq.length; cWd.textContent = db.withdrawReq.length;
-      cImg.textContent = db.uploads.length; cSlide.textContent = db.sliders.length;
-    }
-    function renderQuickUsers() {
-      const sh = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}'), list = sh.users || [];
-      quickUserList.innerHTML = list.length ? list.map(u=>`<div class="item"><span>${esc(u.name||u.phone)} — ${esc(u.phone||u.id)}</span><strong>৳${u.balance||0}</strong></div>`).join('') : `<div class="item" style="color:#94a3b8;">কোনো ইউজার নেই</div>`;
+    function rejectReq(i) {
+      const s = load();
+      const r = (s.addMoneyReq || [])[i]; if (!r || r.status !== 'Pending') return;
+      r.status = 'Rejected';
+      const tx = ((s.txByUser || {})[r.uid] || []).find(t => t.id === r.id);
+      if (tx) tx.status = 'Rejected';
+      save(s);
     }
 
-    function hideAllScreens(){ dashboardScreen.classList.add('hidden'); appSettingsScreen.classList.add('hidden'); sectionScreen.classList.add('hidden'); }
-    function backToDashboard(){ hideAllScreens(); dashboardScreen.classList.remove('hidden'); }
+    function render() {
+      const s = load();
+      const pay = s.payments || {};
+      pBkash.value = pay.bkash || ''; pNagad.value = pay.nagad || ''; pRocket.value = pay.rocket || '';
+      const reqs = Array.isArray(s.addMoneyReq) ? s.addMoneyReq : [];
+      const pending = reqs.filter(r => r.status === 'Pending').length;
+      alertInfo.textContent = `Pending Requests: ${pending} · Total Notifications: ${(s.notifications || []).length}`;
 
-    function setImgToCrop(kind, dataUrl) {
-      const st = cropState[kind];
-      if (!dataUrl) { st.img = null; drawCrop(kind); return; }
-      const img = new Image();
-      img.onload = () => { st.img = img; st.scale = 1; st.x = 0; st.y = 0; updateZoomUI(kind); drawCrop(kind); };
-      img.src = dataUrl;
+      reqBox.innerHTML = reqs.length ? reqs.map((r, i) => `
+        <div class="req">
+          <div class="top">
+            <strong>${r.method} · ${r.uid}</strong>
+            <span>Status: <strong>${r.status}</strong></span>
+          </div>
+          <div style="font-size:13px;margin:6px 0">Sender: <strong>${r.senderPhone || '-'}</strong> · TrxID: <strong>${r.txn}</strong> · <small>${r.time || ''}</small></div>
+          ${r.status === 'Pending' ? `
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input id="amt_${i}" type="number" value="${r.amt}" style="width:110px;padding:7px;border:1px solid #d1d5db;border-radius:8px" />
+              <button class="btn-g" onclick="approveReq(${i})">Approve</button>
+              <button class="btn-r" onclick="rejectReq(${i})">Reject</button>
+            </div>
+          ` : `<div>Amount: <strong>৳${r.amt}</strong></div>`}
+        </div>
+      `).join('') : '<p>কোনো Add Money রিকোয়েস্ট নেই।</p>';
+
+      const users = Array.isArray(s.users) ? s.users : [];
+      usersBox.innerHTML = users.length ? users.map(u => `<div style="padding:8px 0;border-bottom:1px solid #eee">${u.name || 'User'} · <strong>${u.phone}</strong> · Balance: <strong>৳${u.balance || 0}</strong></div>`).join('') : '<p>কোনো ইউজার নেই।</p>';
     }
 
-    function updateZoomUI(kind) {
-      const st = cropState[kind];
-      if (kind === 'app') { appZoom.value = st.scale; appZoomVal.textContent = st.scale.toFixed(2); }
-      else { modeZoom.value = st.scale; modeZoomVal.textContent = st.scale.toFixed(2); }
-    }
-
-    function drawCrop(kind) {
-      const isApp = kind === 'app';
-      const stage = isApp ? appStage : modeStage;
-      const canvas = isApp ? appCanvas : modeCanvas;
-      const st = cropState[kind];
-      const cw = stage.clientWidth || 320, ch = stage.clientHeight || 240;
-      canvas.width = cw; canvas.height = ch;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, cw, ch);
-      if (!st.img) return;
-      const ratio = Math.max(st.w / st.img.width, st.h / st.img.height);
-      const dw = st.img.width * ratio * st.scale;
-      const dh = st.img.height * ratio * st.scale;
-      const dx = (cw - dw) / 2 + st.x;
-      const dy = (ch - dh) / 2 + st.y;
-      ctx.drawImage(st.img, dx, dy, dw, dh);
-    }
-
-    function bindTouchCrop(kind) {
-      const isApp = kind === 'app';
-      const stage = isApp ? appStage : modeStage;
-      const st = cropState[kind];
-      const getDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-
-      stage.addEventListener('pointerdown', e => {
-        st.dragging = true; st.lastX = e.clientX; st.lastY = e.clientY;
-      });
-      window.addEventListener('pointermove', e => {
-        if (!st.dragging || !st.img) return;
-        st.x += e.clientX - st.lastX; st.y += e.clientY - st.lastY;
-        st.lastX = e.clientX; st.lastY = e.clientY;
-        drawCrop(kind);
-      });
-      window.addEventListener('pointerup', () => { st.dragging = false; });
-
-      stage.addEventListener('touchstart', e => {
-        if (e.touches.length === 2) st.pinDist = getDist(e.touches);
-      }, { passive: true });
-      stage.addEventListener('touchmove', e => {
-        if (e.touches.length === 2 && st.img) {
-          const d = getDist(e.touches);
-          if (st.pinDist > 0) {
-            st.scale = Math.min(2.5, Math.max(1, st.scale * (d / st.pinDist)));
-            updateZoomUI(kind); drawCrop(kind);
-          }
-          st.pinDist = d;
-        }
-      }, { passive: true });
-    }
-    bindTouchCrop('app');
-    bindTouchCrop('mode');
-
-    function onSliderZoom(kind, val) {
-      cropState[kind].scale = Math.min(2.5, Math.max(1, Number(val) || 1));
-      updateZoomUI(kind); drawCrop(kind);
-    }
-
-    function openAppSettingsScreen() {
-      const db = loadDB(); hideAllScreens(); appSettingsScreen.classList.remove('hidden');
-      setAppName.value = db.appName;
-      setImgToCrop('app', db.appLogo || '');
-      switchModeCrop();
-    }
-    function switchModeCrop() {
-      const db = loadDB();
-      setImgToCrop('mode', db.modeLogos[modeSelect.value] || '');
-    }
-
-    function loadCropImage(kind, input) {
-      const file = input.files && input.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        setImgToCrop(kind, r.result);
-        const el = kind === 'app' ? msgAppLogo : msgModeLogo;
-        el.className = 'msg'; el.textContent = 'ছবি লোড হয়েছে—টেনে/জুম করে Save চাপুন।';
-      };
-      r.readAsDataURL(file);
-    }
-
-    function saveCroppedLogo(kind) {
-      const st = cropState[kind];
-      const msgEl = kind === 'app' ? msgAppLogo : msgModeLogo;
-      if (!st.img) { msgEl.className = 'msg err'; msgEl.textContent = 'আগে Pick বাটন থেকে ছবি নিন।'; return; }
-
-      const outW = kind === 'app' ? 256 : 440;
-      const outH = kind === 'app' ? 256 : 240;
-      const out = document.createElement('canvas');
-      out.width = outW; out.height = outH;
-      const ctx = out.getContext('2d');
-
-      const stage = kind === 'app' ? appStage : modeStage;
-      const cw = stage.clientWidth || 320, ch = stage.clientHeight || 240;
-      const ratio = Math.max(st.w / st.img.width, st.h / st.img.height);
-      const dw = st.img.width * ratio * st.scale;
-      const dh = st.img.height * ratio * st.scale;
-      const dx = (cw - dw) / 2 + st.x;
-      const dy = (ch - dh) / 2 + st.y;
-
-      const cropLeft = (cw - st.w) / 2;
-      const cropTop = (ch - st.h) / 2;
-      const sx = (cropLeft - dx) / (ratio * st.scale);
-      const sy = (cropTop - dy) / (ratio * st.scale);
-      const sw = st.w / (ratio * st.scale);
-      const sh = st.h / (ratio * st.scale);
-
-      ctx.drawImage(st.img, sx, sy, sw, sh, 0, 0, outW, outH);
-      const dataUrl = out.toDataURL('image/jpeg', 0.82);
-
-      const db = loadDB();
-      if (kind === 'app') { db.appLogo = dataUrl; saveDB(db, msgEl, 'App Logo সেভ ও সিঙ্ক হয়েছে!'); }
-      else { db.modeLogos[modeSelect.value] = dataUrl; saveDB(db, msgEl, `${modeSelect.value} লোগো সেভ ও সিঙ্ক হয়েছে!`); }
-    }
-
-    function resetLogo(kind) {
-      const db = loadDB();
-      if (kind === 'app') { db.appLogo = ''; cropState.app.img = null; drawCrop('app'); saveDB(db, msgAppLogo, 'App Logo রিসেট হয়েছে!'); }
-      else { db.modeLogos[modeSelect.value] = ''; cropState.mode.img = null; drawCrop('mode'); saveDB(db, msgModeLogo, 'Mode Logo রিসেট হয়েছে!'); }
-    }
-
-    function saveAppName(){ const db=loadDB(); db.appName=setAppName.value.trim()||'Royal Bengal tour'; saveDB(db, msgName, 'নাম সেভ ও সিঙ্ক হয়েছে!'); }
-    function resetAppName(){ const db=loadDB(); db.appName='Royal Bengal tour'; setAppName.value=db.appName; saveDB(db, msgName, 'রিসেট হয়েছে!'); }
-
-    function savePassword(type) {
-      const db = loadDB();
-      if (type==='admin'){ const v=newMainAdminPass.value.trim(); if(!v)return; db.adminPass=v; newMainAdminPass.value=''; saveDB(db, msgPass, 'Admin PIN আপডেট হয়েছে!'); }
-      else { const v=newStaffAdminPass.value.trim(); if(!v)return; db.staffPass=v; newStaffAdminPass.value=''; saveDB(db, msgPass, 'Staff PIN আপডেট হয়েছে!'); }
-    }
-    function quickSaveBalance(){
-      const id=quickUser.value.trim(), amt=Number(quickBalance.value||0); if(!id)return;
-      const db=loadDB(), idx=db.users.findIndex(u=>u.id===id);
-      if(idx>=0) db.users[idx].balance=(db.users[idx].balance||0)+amt; else db.users.push({id,balance:amt});
-      quickUser.value=''; quickBalance.value='0'; saveDB(db, quickMsg, 'ব্যালেন্স সিঙ্ক হয়েছে!');
-    }
-
-    function openSectionScreen(sec, extra='') {
-      currentMatchKey=extra; const db=loadDB(); hideAllScreens(); sectionScreen.classList.remove('hidden'); sectionTitle.textContent=extra||sec.toUpperCase();
-      if(sec==='passId'){ sectionBody.innerHTML=`<h3>Ban / Unban Mobile / ID</h3><div class="row"><input id="banIdInput" placeholder="017xxxxxxxx"/><button class="btn btn-red" onclick="banId()">Ban</button></div><div id="banListBox"></div>`; renderBanList(); }
-      else if(sec==='payments'){ sectionBody.innerHTML=`<label>bKash</label><input id="pBk" value="${esc(db.payments.bkash)}"/><label>Nagad</label><input id="pNg" value="${esc(db.payments.nagad)}"/><label>Rocket</label><input id="pRk" value="${esc(db.payments.rocket)}"/><button class="btn btn-green" style="width:100%;margin-top:12px;" onclick="savePay()">Save</button><div class="msg" id="sMsg"></div>`; }
-      else if(sec==='rules'){ sectionBody.innerHTML=`<textarea id="rTxt" rows="7">${esc(db.rules)}</textarea><button class="btn btn-green" style="width:100%;margin-top:12px;" onclick="saveRules()">Save Rules</button><div class="msg" id="sMsg"></div>`; }
-      else if(sec==='users'){ const sh=JSON.parse(localStorage.getItem(SHARED_KEY)||'{}'); const list=sh.users||[]; sectionBody.innerHTML=list.length?list.map(u=>`<div class="item"><span>${esc(u.name||u.phone)} — ${esc(u.phone||u.id)}</span><strong>৳${u.balance||0}</strong></div>`).join(''):'<p style="color:#b8aee6;">কোনো ইউজার নেই।</p>'; }
-      else if(sec==='addMoney'||sec==='withdraw'){ const arr=sec==='addMoney'?db.addMoneyReq:db.withdrawReq; sectionBody.innerHTML=`<div class="row"><input id="rUid" placeholder="Mobile"/><input id="rAmt" type="number" placeholder="Amount"/><button class="btn btn-green" onclick="addReq('${sec}')">Add</button></div>`+arr.map((r,i)=>`<div class="item"><span>${esc(r.uid)} — ৳${r.amt}</span><button class="btn btn-red" onclick="delReq('${sec}',${i})">Remove</button></div>`).join(''); }
-      else if(sec==='upload'||sec==='slider'){ const arr=sec==='slider'?db.sliders:db.uploads; sectionBody.innerHTML=`<div class="row"><input id="iUrl" placeholder="URL বা Text"/><button class="btn btn-green" onclick="addImg('${sec}')">Add</button></div>`+arr.map((u,i)=>`<div class="item"><span style="overflow:hidden;text-overflow:ellipsis;">${esc(u)}</span><button class="btn btn-red" onclick="delImg('${sec}',${i})">Delete</button></div>`).join(''); }
-      else if(sec==='match'){ const arr=db.matches[extra]||[]; sectionBody.innerHTML=`<div class="row"><input id="mTxt" placeholder="Match Title / Room Info"/><button class="btn btn-green" onclick="addMatch()">Add</button></div>`+arr.map((m,i)=>`<div class="item"><span>${esc(m)}</span><button class="btn btn-red" onclick="delMatch(${i})">Delete</button></div>`).join(''); }
-    }
-    function banId(){ const v=banIdInput.value.trim(); if(!v)return; const db=loadDB(); if(!db.bannedIds.includes(v))db.bannedIds.push(v); banIdInput.value=''; saveDB(db); renderBanList(); }
-    function unbanId(v){ const db=loadDB(); db.bannedIds=db.bannedIds.filter(x=>x!==v); saveDB(db); renderBanList(); }
-    function renderBanList(){ const db=loadDB(); banListBox.innerHTML=db.bannedIds.map(id=>`<div class="item"><span>${esc(id)}</span><button class="btn" onclick="unbanId('${esc(id)}')">Unban</button></div>`).join(''); }
-    function savePay(){ const db=loadDB(); db.payments={bkash:pBk.value.trim(),nagad:pNg.value.trim(),rocket:pRk.value.trim()}; saveDB(db, sMsg, 'সেভ হয়েছে!'); }
-    function saveRules(){ const db=loadDB(); db.rules=rTxt.value; saveDB(db, sMsg, 'সেভ হয়েছে!'); }
-    function addReq(sec){ const uid=rUid.value.trim(),amt=Number(rAmt.value||0); if(!uid)return; const db=loadDB(); (sec==='addMoney'?db.addMoneyReq:db.withdrawReq).push({uid,amt}); saveDB(db); openSectionScreen(sec); }
-    function delReq(sec,i){ const db=loadDB(); (sec==='addMoney'?db.addMoneyReq:db.withdrawReq).splice(i,1); saveDB(db); openSectionScreen(sec); }
-    function addImg(sec){ const u=iUrl.value.trim(); if(!u)return; const db=loadDB(); (sec==='slider'?db.sliders:db.uploads).push(u); saveDB(db); openSectionScreen(sec); }
-    function delImg(sec,i){ const db=loadDB(); (sec==='slider'?db.sliders:db.uploads).splice(i,1); saveDB(db); openSectionScreen(sec); }
-    function addMatch(){ const t=mTxt.value.trim(); if(!t)return; const db=loadDB(); db.matches[currentMatchKey].push(t); saveDB(db); openSectionScreen('match',currentMatchKey); }
-    function delMatch(i){ const db=loadDB(); db.matches[currentMatchKey].splice(i,1); saveDB(db); openSectionScreen('match',currentMatchKey); }
+    window.addEventListener('storage', render);
+    render();
   </script>
 </body>
 </html>
