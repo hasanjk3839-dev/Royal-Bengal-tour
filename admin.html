@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Admin Panel - Royal Bengal Tour</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -22,16 +22,44 @@
     .card h2, .card h3 { margin: 0 0 10px; color: #e2dcff; font-size: 16px; }
     label { display: block; font-size: 12px; color: #c4b5fd; margin-top: 10px; }
     input, textarea, select { width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid #3d288a; background: #0f082b; color: #fff; font-size: 14px; }
+    input[type="range"] { padding: 0; accent-color: #3b82f6; }
     .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 90px; }
-    .preview-box { height: 130px; border-radius: 14px; border: 1px dashed #4c35a8; background: #0f082b; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-top: 10px; }
-    .preview-box img { width: 100%; height: 100%; object-fit: cover; }
-    .logo-chip { width: 50px; height: 50px; border-radius: 50%; border: 1px solid #4c35a8; background: #0f082b; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-    .logo-chip img { width: 100%; height: 100%; object-fit: cover; }
     .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0f082b; border: 1px solid #332078; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 13px; }
     .msg { color: #4ade80; font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .err { color: #f87171; }
     .hidden { display: none; }
     .login-box { max-width: 420px; margin: 48px auto; background: #170f38; border: 1px solid #332078; border-radius: 16px; padding: 22px; }
+    .logo-chip { width: 50px; height: 50px; border-radius: 50%; border: 1px solid #4c35a8; background: #0f082b; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .logo-chip img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Cropper Stage */
+    .crop-stage {
+      position: relative; width: 100%; height: 240px; border-radius: 14px;
+      background: #070412; border: 1px solid #3d288a; overflow: hidden;
+      margin-top: 10px; touch-action: none; user-select: none;
+    }
+    .crop-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .crop-mask {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle 86px at center, transparent 85px, rgba(0,0,0,0.68) 86px);
+    }
+    .crop-mask.rect {
+      background: none;
+      box-shadow: inset 0 0 0 9999px rgba(0,0,0,0.62);
+    }
+    .crop-ring {
+      width: 172px; height: 172px; border-radius: 50%;
+      border: 2.5px solid #38bdf8; box-shadow: 0 0 0 1px rgba(255,255,255,.35);
+      pointer-events: none; position: relative;
+    }
+    .crop-ring.rect { width: 220px; height: 120px; border-radius: 16px; }
+    .crop-hint {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,.82); color: #e2e8f0; font-size: 11px;
+      padding: 3px 10px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -42,7 +70,7 @@
     <input id="loginPass" type="password" placeholder="Default Admin: 1234 | Staff: 5678" />
     <button class="btn btn-green" style="width:100%;margin-top:14px;" onclick="doLogin()">Unlock / Login</button>
     <button class="btn" style="width:100%;margin-top:8px;" onclick="location.href='./'">Back to App</button>
-    <div class="msg" id="loginMsg" style="color:#f87171;"></div>
+    <div class="msg err" id="loginMsg"></div>
   </div>
 
   <div class="wrap hidden" id="dashboardScreen">
@@ -90,7 +118,7 @@
 
   <div class="wrap hidden" id="appSettingsScreen">
     <div class="topbar">
-      <div><h1>App Settings</h1><small>Auto-fit Logo, Name & Password</small></div>
+      <div><h1>App Settings</h1><small>Touch Zoom & Crop Logo</small></div>
       <button class="btn" onclick="backToDashboard()">← Back</button>
     </div>
 
@@ -105,31 +133,43 @@
     </div>
 
     <div class="card">
-      <h3>2. App Logo (Admin Only · Auto Fit)</h3>
-      <input type="file" id="appLogoFile" accept="image/*" class="hidden" onchange="onPickLogo('app', this)" />
-      <div class="preview-box"><img id="prevAppLogo" alt="" style="display:none;" /><span id="emptyAppLogo" style="color:#94a3b8;font-size:12px;">No App Logo</span></div>
+      <h3>2. App Logo (সীমাবদ্ধ বৃত্তাকার সাইজ)</h3>
+      <input type="file" id="appLogoFile" accept="image/*" class="hidden" onchange="loadCropImage('app', this)" />
+      <div class="crop-stage" id="appStage">
+        <canvas class="crop-canvas" id="appCanvas"></canvas>
+        <div class="crop-mask"><div class="crop-ring"></div></div>
+        <div class="crop-hint">হাত দিয়ে টানুন · নিচে জুম সীমাবদ্ধ</div>
+      </div>
+      <label>Zoom (App Logo সীমা: <span id="appZoomVal">1.0</span>x)</label>
+      <input type="range" id="appZoom" min="1" max="2.5" step="0.05" value="1" oninput="onSliderZoom('app', this.value)" />
       <div class="row">
         <button class="btn btn-blue" onclick="appLogoFile.click()">Pick App Logo</button>
-        <button class="btn btn-green" onclick="saveAppLogo()">Save App Logo</button>
-        <button class="btn btn-red" onclick="resetAppLogo()">Reset</button>
+        <button class="btn btn-green" onclick="saveCroppedLogo('app')">Save App Logo</button>
+        <button class="btn btn-red" onclick="resetLogo('app')">Reset</button>
       </div>
       <div class="msg" id="msgAppLogo"></div>
     </div>
 
     <div class="card">
-      <h3>3. Mode Logo (Admin Only · Auto Fit)</h3>
-      <select id="modeSelect" onchange="loadSelectedModeLogo()">
+      <h3>3. Mode Logo (সীমাবদ্ধ কার্ড সাইজ)</h3>
+      <select id="modeSelect" onchange="switchModeCrop()">
         <option value="BR">BR Mode</option>
         <option value="CS">CS Mode</option>
         <option value="LONE_WOLF">LONE WOLF Mode</option>
         <option value="LUDO">LUDO Mode</option>
       </select>
-      <input type="file" id="modeLogoFile" accept="image/*" class="hidden" onchange="onPickLogo('mode', this)" />
-      <div class="preview-box"><img id="prevModeLogo" alt="" style="display:none;" /><span id="emptyModeLogo" style="color:#94a3b8;font-size:12px;">No Mode Logo</span></div>
+      <input type="file" id="modeLogoFile" accept="image/*" class="hidden" onchange="loadCropImage('mode', this)" />
+      <div class="crop-stage" id="modeStage">
+        <canvas class="crop-canvas" id="modeCanvas"></canvas>
+        <div class="crop-mask rect"><div class="crop-ring rect"></div></div>
+        <div class="crop-hint">ফ্রেমের ভেতরে যা থাকবে সেটাই অ্যাপে যাবে</div>
+      </div>
+      <label>Zoom (Mode Logo সীমা: <span id="modeZoomVal">1.0</span>x)</label>
+      <input type="range" id="modeZoom" min="1" max="2.5" step="0.05" value="1" oninput="onSliderZoom('mode', this.value)" />
       <div class="row">
         <button class="btn btn-blue" onclick="modeLogoFile.click()">Pick Mode Logo</button>
-        <button class="btn btn-green" onclick="saveModeLogo()">Save Mode Logo</button>
-        <button class="btn btn-red" onclick="resetModeLogo()">Reset</button>
+        <button class="btn btn-green" onclick="saveCroppedLogo('mode')">Save Mode Logo</button>
+        <button class="btn btn-red" onclick="resetLogo('mode')">Reset</button>
       </div>
       <div class="msg" id="msgModeLogo"></div>
     </div>
@@ -155,7 +195,7 @@
   </div>
 
   <script>
-    const DB_KEY = 'rbt_admin_db_v4';
+    const DB_KEY = 'rbt_admin_db_v5';
     const SHARED_KEY = 'rbt_shared_sync_v1';
     const defaultDB = {
       adminPass: '1234', staffPass: '5678', appName: 'Royal Bengal tour',
@@ -164,7 +204,12 @@
       users: [], addMoneyReq: [], withdrawReq: [], bannedIds: [], uploads: [], sliders: [],
       matches: { 'CS 4VS4 MATCH':[], 'BR MATCH':[], 'LONE WOLF':[], 'LUDO REGULAR':[] }
     };
-    let tempAppLogo = '', tempModeLogos = {}, currentRole = 'Admin', currentMatchKey = '';
+
+    const cropState = {
+      app:  { img: null, scale: 1, x: 0, y: 0, dragging: false, lastX: 0, lastY: 0, pinDist: 0, shape: 'circle', w: 172, h: 172 },
+      mode: { img: null, scale: 1, x: 0, y: 0, dragging: false, lastX: 0, lastY: 0, pinDist: 0, shape: 'rect',   w: 220, h: 120 }
+    };
+    let currentRole = 'Admin', currentMatchKey = '';
     const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     function loadDB() {
@@ -200,7 +245,18 @@
       }));
     }
 
-    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); syncToApp(db); applyBranding(); refreshCounts(); renderQuickUsers(); }
+    function saveDB(db, msgEl, okText) {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        syncToApp(db);
+        applyBranding();
+        refreshCounts();
+        renderQuickUsers();
+        if (msgEl) { msgEl.className = 'msg'; msgEl.textContent = okText || 'সেভ হয়েছে!'; }
+      } catch (e) {
+        if (msgEl) { msgEl.className = 'msg err'; msgEl.textContent = 'স্টোরেজ পূর্ণ হয়েছে—ছোট ছবি দিন বা Reset করুন।'; }
+      }
+    }
 
     function doLogin() {
       const p = loginPass.value.trim(), db = loadDB();
@@ -226,49 +282,158 @@
     }
     function renderQuickUsers() {
       const sh = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}'), list = sh.users || [];
-      quickUserList.innerHTML = list.length ? list.map(u=>`<div class="item"><span>${esc(u.name||u.phone)} (${esc(u.phone||u.id)})</span><strong>৳${u.balance||0}</strong></div>`).join('') : `<div class="item" style="color:#94a3b8;">কোনো ইউজার নেই</div>`;
+      quickUserList.innerHTML = list.length ? list.map(u=>`<div class="item"><span>${esc(u.name||u.phone)} — ${esc(u.phone||u.id)}</span><strong>৳${u.balance||0}</strong></div>`).join('') : `<div class="item" style="color:#94a3b8;">কোনো ইউজার নেই</div>`;
     }
 
     function hideAllScreens(){ dashboardScreen.classList.add('hidden'); appSettingsScreen.classList.add('hidden'); sectionScreen.classList.add('hidden'); }
     function backToDashboard(){ hideAllScreens(); dashboardScreen.classList.remove('hidden'); }
 
+    function setImgToCrop(kind, dataUrl) {
+      const st = cropState[kind];
+      if (!dataUrl) { st.img = null; drawCrop(kind); return; }
+      const img = new Image();
+      img.onload = () => { st.img = img; st.scale = 1; st.x = 0; st.y = 0; updateZoomUI(kind); drawCrop(kind); };
+      img.src = dataUrl;
+    }
+
+    function updateZoomUI(kind) {
+      const st = cropState[kind];
+      if (kind === 'app') { appZoom.value = st.scale; appZoomVal.textContent = st.scale.toFixed(2); }
+      else { modeZoom.value = st.scale; modeZoomVal.textContent = st.scale.toFixed(2); }
+    }
+
+    function drawCrop(kind) {
+      const isApp = kind === 'app';
+      const stage = isApp ? appStage : modeStage;
+      const canvas = isApp ? appCanvas : modeCanvas;
+      const st = cropState[kind];
+      const cw = stage.clientWidth || 320, ch = stage.clientHeight || 240;
+      canvas.width = cw; canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, cw, ch);
+      if (!st.img) return;
+      const ratio = Math.max(st.w / st.img.width, st.h / st.img.height);
+      const dw = st.img.width * ratio * st.scale;
+      const dh = st.img.height * ratio * st.scale;
+      const dx = (cw - dw) / 2 + st.x;
+      const dy = (ch - dh) / 2 + st.y;
+      ctx.drawImage(st.img, dx, dy, dw, dh);
+    }
+
+    function bindTouchCrop(kind) {
+      const isApp = kind === 'app';
+      const stage = isApp ? appStage : modeStage;
+      const st = cropState[kind];
+      const getDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+      stage.addEventListener('pointerdown', e => {
+        st.dragging = true; st.lastX = e.clientX; st.lastY = e.clientY;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!st.dragging || !st.img) return;
+        st.x += e.clientX - st.lastX; st.y += e.clientY - st.lastY;
+        st.lastX = e.clientX; st.lastY = e.clientY;
+        drawCrop(kind);
+      });
+      window.addEventListener('pointerup', () => { st.dragging = false; });
+
+      stage.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) st.pinDist = getDist(e.touches);
+      }, { passive: true });
+      stage.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && st.img) {
+          const d = getDist(e.touches);
+          if (st.pinDist > 0) {
+            st.scale = Math.min(2.5, Math.max(1, st.scale * (d / st.pinDist)));
+            updateZoomUI(kind); drawCrop(kind);
+          }
+          st.pinDist = d;
+        }
+      }, { passive: true });
+    }
+    bindTouchCrop('app');
+    bindTouchCrop('mode');
+
+    function onSliderZoom(kind, val) {
+      cropState[kind].scale = Math.min(2.5, Math.max(1, Number(val) || 1));
+      updateZoomUI(kind); drawCrop(kind);
+    }
+
     function openAppSettingsScreen() {
       const db = loadDB(); hideAllScreens(); appSettingsScreen.classList.remove('hidden');
-      setAppName.value = db.appName; tempAppLogo = db.appLogo || ''; tempModeLogos = { ...db.modeLogos };
-      renderPreviews();
+      setAppName.value = db.appName;
+      setImgToCrop('app', db.appLogo || '');
+      switchModeCrop();
     }
-    function renderPreviews() {
-      if (tempAppLogo) { prevAppLogo.src = tempAppLogo; prevAppLogo.style.display = 'block'; emptyAppLogo.style.display = 'none'; }
-      else { prevAppLogo.style.display = 'none'; emptyAppLogo.style.display = 'block'; }
-      const mImg = tempModeLogos[modeSelect.value] || '';
-      if (mImg) { prevModeLogo.src = mImg; prevModeLogo.style.display = 'block'; emptyModeLogo.style.display = 'none'; }
-      else { prevModeLogo.style.display = 'none'; emptyModeLogo.style.display = 'block'; }
+    function switchModeCrop() {
+      const db = loadDB();
+      setImgToCrop('mode', db.modeLogos[modeSelect.value] || '');
     }
-    function onPickLogo(kind, input) {
+
+    function loadCropImage(kind, input) {
       const file = input.files && input.files[0]; if (!file) return;
       const r = new FileReader();
-      r.onload = () => { if (kind==='app') tempAppLogo = r.result; else tempModeLogos[modeSelect.value] = r.result; renderPreviews(); };
+      r.onload = () => {
+        setImgToCrop(kind, r.result);
+        const el = kind === 'app' ? msgAppLogo : msgModeLogo;
+        el.className = 'msg'; el.textContent = 'ছবি লোড হয়েছে—টেনে/জুম করে Save চাপুন।';
+      };
       r.readAsDataURL(file);
     }
-    function loadSelectedModeLogo(){ renderPreviews(); }
-    function saveAppName(){ const db=loadDB(); db.appName=setAppName.value.trim()||'Royal Bengal tour'; saveDB(db); msgName.textContent='নাম সেভ ও সিঙ্ক হয়েছে!'; }
-    function resetAppName(){ const db=loadDB(); db.appName='Royal Bengal tour'; setAppName.value=db.appName; saveDB(db); msgName.textContent='রিসেট হয়েছে!'; }
-    function saveAppLogo(){ const db=loadDB(); db.appLogo=tempAppLogo; saveDB(db); msgAppLogo.textContent='App Logo সেভ ও সিঙ্ক হয়েছে!'; }
-    function resetAppLogo(){ const db=loadDB(); db.appLogo=''; tempAppLogo=''; saveDB(db); renderPreviews(); msgAppLogo.textContent='App Logo রিসেট হয়েছে!'; }
-    function saveModeLogo(){ const db=loadDB(); db.modeLogos[modeSelect.value]=tempModeLogos[modeSelect.value]||''; saveDB(db); msgModeLogo.textContent='Mode Logo সেভ ও সিঙ্ক হয়েছে!'; }
-    function resetModeLogo(){ const db=loadDB(); db.modeLogos[modeSelect.value]=''; tempModeLogos[modeSelect.value]=''; saveDB(db); renderPreviews(); msgModeLogo.textContent='Mode Logo রিসেট হয়েছে!'; }
+
+    function saveCroppedLogo(kind) {
+      const st = cropState[kind];
+      const msgEl = kind === 'app' ? msgAppLogo : msgModeLogo;
+      if (!st.img) { msgEl.className = 'msg err'; msgEl.textContent = 'আগে Pick বাটন থেকে ছবি নিন।'; return; }
+
+      const outW = kind === 'app' ? 256 : 440;
+      const outH = kind === 'app' ? 256 : 240;
+      const out = document.createElement('canvas');
+      out.width = outW; out.height = outH;
+      const ctx = out.getContext('2d');
+
+      const stage = kind === 'app' ? appStage : modeStage;
+      const cw = stage.clientWidth || 320, ch = stage.clientHeight || 240;
+      const ratio = Math.max(st.w / st.img.width, st.h / st.img.height);
+      const dw = st.img.width * ratio * st.scale;
+      const dh = st.img.height * ratio * st.scale;
+      const dx = (cw - dw) / 2 + st.x;
+      const dy = (ch - dh) / 2 + st.y;
+
+      const cropLeft = (cw - st.w) / 2;
+      const cropTop = (ch - st.h) / 2;
+      const sx = (cropLeft - dx) / (ratio * st.scale);
+      const sy = (cropTop - dy) / (ratio * st.scale);
+      const sw = st.w / (ratio * st.scale);
+      const sh = st.h / (ratio * st.scale);
+
+      ctx.drawImage(st.img, sx, sy, sw, sh, 0, 0, outW, outH);
+      const dataUrl = out.toDataURL('image/jpeg', 0.82);
+
+      const db = loadDB();
+      if (kind === 'app') { db.appLogo = dataUrl; saveDB(db, msgEl, 'App Logo সেভ ও সিঙ্ক হয়েছে!'); }
+      else { db.modeLogos[modeSelect.value] = dataUrl; saveDB(db, msgEl, `${modeSelect.value} লোগো সেভ ও সিঙ্ক হয়েছে!`); }
+    }
+
+    function resetLogo(kind) {
+      const db = loadDB();
+      if (kind === 'app') { db.appLogo = ''; cropState.app.img = null; drawCrop('app'); saveDB(db, msgAppLogo, 'App Logo রিসেট হয়েছে!'); }
+      else { db.modeLogos[modeSelect.value] = ''; cropState.mode.img = null; drawCrop('mode'); saveDB(db, msgModeLogo, 'Mode Logo রিসেট হয়েছে!'); }
+    }
+
+    function saveAppName(){ const db=loadDB(); db.appName=setAppName.value.trim()||'Royal Bengal tour'; saveDB(db, msgName, 'নাম সেভ ও সিঙ্ক হয়েছে!'); }
+    function resetAppName(){ const db=loadDB(); db.appName='Royal Bengal tour'; setAppName.value=db.appName; saveDB(db, msgName, 'রিসেট হয়েছে!'); }
 
     function savePassword(type) {
       const db = loadDB();
-      if (type==='admin'){ const v=newMainAdminPass.value.trim(); if(!v)return; db.adminPass=v; newMainAdminPass.value=''; msgPass.textContent='Admin PIN আপডেট হয়েছে!'; }
-      else { const v=newStaffAdminPass.value.trim(); if(!v)return; db.staffPass=v; newStaffAdminPass.value=''; msgPass.textContent='Staff PIN আপডেট হয়েছে!'; }
-      saveDB(db);
+      if (type==='admin'){ const v=newMainAdminPass.value.trim(); if(!v)return; db.adminPass=v; newMainAdminPass.value=''; saveDB(db, msgPass, 'Admin PIN আপডেট হয়েছে!'); }
+      else { const v=newStaffAdminPass.value.trim(); if(!v)return; db.staffPass=v; newStaffAdminPass.value=''; saveDB(db, msgPass, 'Staff PIN আপডেট হয়েছে!'); }
     }
     function quickSaveBalance(){
       const id=quickUser.value.trim(), amt=Number(quickBalance.value||0); if(!id)return;
       const db=loadDB(), idx=db.users.findIndex(u=>u.id===id);
       if(idx>=0) db.users[idx].balance=(db.users[idx].balance||0)+amt; else db.users.push({id,balance:amt});
-      saveDB(db); quickUser.value=''; quickBalance.value='0'; quickMsg.textContent='ব্যালেন্স সিঙ্ক হয়েছে!';
+      quickUser.value=''; quickBalance.value='0'; saveDB(db, quickMsg, 'ব্যালেন্স সিঙ্ক হয়েছে!');
     }
 
     function openSectionScreen(sec, extra='') {
@@ -281,11 +446,11 @@
       else if(sec==='upload'||sec==='slider'){ const arr=sec==='slider'?db.sliders:db.uploads; sectionBody.innerHTML=`<div class="row"><input id="iUrl" placeholder="URL বা Text"/><button class="btn btn-green" onclick="addImg('${sec}')">Add</button></div>`+arr.map((u,i)=>`<div class="item"><span style="overflow:hidden;text-overflow:ellipsis;">${esc(u)}</span><button class="btn btn-red" onclick="delImg('${sec}',${i})">Delete</button></div>`).join(''); }
       else if(sec==='match'){ const arr=db.matches[extra]||[]; sectionBody.innerHTML=`<div class="row"><input id="mTxt" placeholder="Match Title / Room Info"/><button class="btn btn-green" onclick="addMatch()">Add</button></div>`+arr.map((m,i)=>`<div class="item"><span>${esc(m)}</span><button class="btn btn-red" onclick="delMatch(${i})">Delete</button></div>`).join(''); }
     }
-    function banId(){ const v=banIdInput.value.trim(); if(!v)return; const db=loadDB(); if(!db.bannedIds.includes(v))db.bannedIds.push(v); saveDB(db); banIdInput.value=''; renderBanList(); }
+    function banId(){ const v=banIdInput.value.trim(); if(!v)return; const db=loadDB(); if(!db.bannedIds.includes(v))db.bannedIds.push(v); banIdInput.value=''; saveDB(db); renderBanList(); }
     function unbanId(v){ const db=loadDB(); db.bannedIds=db.bannedIds.filter(x=>x!==v); saveDB(db); renderBanList(); }
     function renderBanList(){ const db=loadDB(); banListBox.innerHTML=db.bannedIds.map(id=>`<div class="item"><span>${esc(id)}</span><button class="btn" onclick="unbanId('${esc(id)}')">Unban</button></div>`).join(''); }
-    function savePay(){ const db=loadDB(); db.payments={bkash:pBk.value.trim(),nagad:pNg.value.trim(),rocket:pRk.value.trim()}; saveDB(db); sMsg.textContent='সেভ হয়েছে!'; }
-    function saveRules(){ const db=loadDB(); db.rules=rTxt.value; saveDB(db); sMsg.textContent='সেভ হয়েছে!'; }
+    function savePay(){ const db=loadDB(); db.payments={bkash:pBk.value.trim(),nagad:pNg.value.trim(),rocket:pRk.value.trim()}; saveDB(db, sMsg, 'সেভ হয়েছে!'); }
+    function saveRules(){ const db=loadDB(); db.rules=rTxt.value; saveDB(db, sMsg, 'সেভ হয়েছে!'); }
     function addReq(sec){ const uid=rUid.value.trim(),amt=Number(rAmt.value||0); if(!uid)return; const db=loadDB(); (sec==='addMoney'?db.addMoneyReq:db.withdrawReq).push({uid,amt}); saveDB(db); openSectionScreen(sec); }
     function delReq(sec,i){ const db=loadDB(); (sec==='addMoney'?db.addMoneyReq:db.withdrawReq).splice(i,1); saveDB(db); openSectionScreen(sec); }
     function addImg(sec){ const u=iUrl.value.trim(); if(!u)return; const db=loadDB(); (sec==='slider'?db.sliders:db.uploads).push(u); saveDB(db); openSectionScreen(sec); }
