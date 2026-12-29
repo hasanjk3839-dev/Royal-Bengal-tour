@@ -3,133 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - Royal Bengal tour</title>
+  <title>Admin Panel — Royal Bengal tour</title>
   <style>
-    body{font-family:system-ui,-apple-system,sans-serif;background:#f4f5f7;color:#182230;margin:0;padding:16px}
-    .wrap{max-width:720px;margin:0 auto}
-    .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:14px}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .field{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;margin-bottom:10px;box-sizing:border-box}
-    .btn{background:#ff6b2c;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
-    .btn-g{background:#16b364;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
-    .btn-r{background:#dc2626;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
-    .req{border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-bottom:10px;background:#fafafa}
+    :root{--bg:#f4f5f7;--card:#ffffff;--text:#182230;--muted:#6b7280;--orange:#ff6b2c;--orange2:#ea580c;--soft:#fff1eb;--green:#16b364;--red:#dc2626;--border:#e5e7eb}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:var(--bg);color:var(--text);padding:14px}
+    .wrap{max-width:780px;margin:0 auto}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 4px 14px rgba(16,24,40,.05)}
     .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff6b2c,#ea580c);color:#fff;display:grid;place-items:center;font-weight:900}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+    .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px;text-align:center}
+    .stat strong{display:block;font-size:18px;color:var(--orange2)}
+    .stat small{font-size:11px;color:var(--muted);font-weight:700}
+    .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);padding:6px;border-radius:14px;border:1px solid var(--border);margin-bottom:12px}
+    .tab{border:none;background:none;padding:9px;border-radius:10px;font-weight:800;font-size:12px;color:var(--muted);cursor:pointer}
+    .tab.active{background:var(--soft);color:var(--orange2)}
+    .panel{display:none}.panel.active{display:block}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .field{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);margin-bottom:10px;font-size:14px}
+    .btn{background:var(--orange);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}
+    .btn-g{background:var(--green);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
+    .btn-r{background:var(--red);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
+    .btn-s{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:7px 11px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+    .item{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:9px;background:#fafafa}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+    .pending{background:#fef3c7;color:#92400e}.approved{background:#dcfce7;color:#166534}.rejected{background:#fee2e2;color:#991b1b}
+    .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#182230;color:#fff;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;display:none;z-index:99}.toast.show{display:block}
+    @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card top">
-      <div>
-        <h2 style="margin:0">Royal Bengal tour — Admin</h2>
-        <small id="alertInfo" style="color:#ea580c;font-weight:700">Pending Requests: 0</small>
+      <div class="brand">
+        <div class="logo">RB</div>
+        <div>
+          <h2 id="admTitle" style="font-size:17px">Royal Bengal tour — Admin</h2>
+          <small id="admSub" style="color:var(--muted)">Sync key: rbt_shared_sync_v1</small>
+        </div>
       </div>
-      <a href="./index.html" style="text-decoration:none;background:#182230;color:#fff;padding:9px 14px;border-radius:10px;font-weight:700">← User App</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-s" onclick="exportBackup()">Export JSON</button>
+        <a class="btn-s" href="./index.html">← User App</a>
+      </div>
     </div>
 
-    <div class="card">
-      <h3 style="margin-top:0">Pending Add Money (Edit & Approve)</h3>
-      <div id="reqBox"></div>
+    <div class="stats">
+      <div class="stat"><strong id="stPending">0</strong><small>PENDING ADD</small></div>
+      <div class="stat"><strong id="stWithdraw">0</strong><small>WITHDRAW</small></div>
+      <div class="stat"><strong id="stUsers">0</strong><small>USERS</small></div>
+      <div class="stat"><strong id="stNotif">0</strong><small>ALERTS</small></div>
     </div>
 
-    <div class="card">
-      <h3 style="margin-top:0">Payment Numbers & Match Add</h3>
-      <div class="row">
-        <div><label>bKash</label><input class="field" id="pBkash" /></div>
-        <div><label>Nagad</label><input class="field" id="pNagad" /></div>
-      </div>
-      <label>Rocket</label><input class="field" id="pRocket" />
-      <button class="btn" onclick="savePayments()">Save Numbers</button>
-      <hr style="margin:14px 0;border:none;border-top:1px solid #e5e7eb" />
-      <div class="row">
-        <select class="field" id="mMode">
-          <option>BR MATCH</option><option>CS 4VS4 MATCH</option><option>LONE WOLF</option><option>LUDO REGULAR</option>
-        </select>
-        <input class="field" id="mTitle" placeholder="নতুন ম্যাচের নাম" />
-      </div>
-      <button class="btn" onclick="addMatch()">Add Match</button>
+    <div class="tabs">
+      <button class="tab active" data-p="pReq" onclick="openTab('pReq')">Requests</button>
+      <button class="tab" data-p="pUsers" onclick="openTab('pUsers')">Users</button>
+      <button class="tab" data-p="pMatches" onclick="openTab('pMatches')">Matches</button>
+      <button class="tab" data-p="pSettings" onclick="openTab('pSettings')">Settings</button>
     </div>
 
-    <div class="card">
-      <h3 style="margin-top:0">Users</h3>
-      <div id="usersBox"></div>
-    </div>
+    <section class="panel active" id="pReq">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Add Money Requests (Edit Amount & Approve)</h3>
+        <div id="addMoneyList"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Withdraw Requests</h3>
+        <div id="withdrawList"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="pUsers">
+      <div class="card">
+        <div class="top" style="margin-bottom:10px">
+          <h3>Users & Balance Editor</h3>
+          <button class="btn-s" onclick="cleanBrokenUsers()">Clean Broken (undefined)</button>
+        </div>
+        <input class="field" id="userSearch" placeholder="মোবাইল নম্বর বা নাম দিয়ে খুঁজুন..." oninput="renderUsers()" />
+        <div id="usersList"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="pMatches">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Add New Match</h3>
+        <div class="row">
+          <select class="field" id="mMode">
+            <option>BR MATCH</option>
+            <option>CS 4VS4 MATCH</option>
+            <option>LONE WOLF</option>
+            <option>LUDO REGULAR</option>
+          </select>
+          <input class="field" id="mTitle" placeholder="ম্যাচের নাম / টাইম" />
+        </div>
+        <button class="btn" onclick="addMatch()">Add Match</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Existing Matches</h3>
+        <div id="matchesList"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="pSettings">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Branding & Payment Numbers</h3>
+        <div class="row">
+          <div><label style="font-size:12px;color:var(--muted)">App Name</label><input class="field" id="sAppName" /></div>
+          <div><label style="font-size:12px;color:var(--muted)">bKash Number</label><input class="field" id="sBkash" /></div>
+        </div>
+        <div class="row">
+          <div><label style="font-size:12px;color:var(--muted)">Nagad Number</label><input class="field" id="sNagad" /></div>
+          <div><label style="font-size:12px;color:var(--muted)">Rocket Number</label><input class="field" id="sRocket" /></div>
+        </div>
+        <label style="font-size:12px;color:var(--muted)">Match Rules</label>
+        <textarea class="field" id="sRules" rows="4"></textarea>
+        <button class="btn" onclick="saveSettings()">Save Settings</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px">Telegram Bot Config (Next Step)</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">পরের ধাপে বট কানেক্ট করলে এখানকার Endpoint/Chat Info সেভ রাখতে পারবেন।</p>
+        <div class="row">
+          <input class="field" id="tgChat" placeholder="Admin Telegram Chat ID" />
+          <input class="field" id="tgWebhook" placeholder="Worker / Webhook URL" />
+        </div>
+        <button class="btn-s" onclick="saveBotConfig()">Save Bot Config</button>
+      </div>
+    </section>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const KEY = 'rbt_shared_sync_v1';
-    const load = () => JSON.parse(localStorage.getItem(KEY) || '{}');
-    const save = d => { localStorage.setItem(KEY, JSON.stringify(d)); render(); };
+    const norm = v => String(v || '').trim().replace(/\s+/g, '');
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const toast = m => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); };
 
-    function savePayments() {
+    function load() {
+      const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return {
+        appName: d.appName || 'Royal Bengal tour',
+        appLogo: d.appLogo || '',
+        modeLogos: d.modeLogos || { BR:'', CS:'', LONE_WOLF:'', LUDO:'' },
+        payments: { bkash:'01616815511', nagad:'01621316192', rocket:'', ...(d.payments || {}) },
+        rules: d.rules || '• নিয়মাবলি মেনে খেলুন।',
+        users: Array.isArray(d.users) ? d.users : [],
+        addMoneyReq: Array.isArray(d.addMoneyReq) ? d.addMoneyReq : [],
+        withdrawReq: Array.isArray(d.withdrawReq) ? d.withdrawReq : [],
+        bannedIds: Array.isArray(d.bannedIds) ? d.bannedIds : [],
+        usedTrxIds: Array.isArray(d.usedTrxIds) ? d.usedTrxIds : [],
+        uploads: Array.isArray(d.uploads) ? d.uploads : [],
+        sliders: Array.isArray(d.sliders) ? d.sliders : [],
+        matches: { 'BR MATCH':[], 'CS 4VS4 MATCH':[], 'LONE WOLF':[], 'LUDO REGULAR':[], ...(d.matches || {}) },
+        joinedByUser: d.joinedByUser || {},
+        txByUser: d.txByUser || {},
+        notifications: Array.isArray(d.notifications) ? d.notifications : [],
+        botConfig: d.botConfig || { chatId:'', webhookUrl:'' }
+      };
+    }
+
+    function save(s, msg) {
+      localStorage.setItem(KEY, JSON.stringify(s));
+      renderAll();
+      if (msg) toast(msg);
+    }
+
+    function openTab(id) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.p === id));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+    }
+
+    function approveAdd(i) {
       const s = load();
-      s.payments = { bkash: pBkash.value.trim(), nagad: pNagad.value.trim(), rocket: pRocket.value.trim() };
-      save(s); alert('পেমেন্ট নম্বর সেভ হয়েছে');
+      const r = s.addMoneyReq[i];
+      if (!r || r.status !== 'Pending') return;
+      const amt = Number(document.getElementById('amt_' + i)?.value || r.amt);
+      if (amt <= 0) return toast('সঠিক টাকা দিন');
+      r.amt = amt;
+      r.status = 'Approved';
+      const phone = norm(r.uid);
+      const u = s.users.find(x => norm(x.phone) === phone || norm(x.id) === phone);
+      if (u) u.balance = Number(u.balance || 0) + amt;
+      const txList = s.txByUser[phone] || [];
+      const tx = txList.find(t => t.id === r.id) || txList[0];
+      if (tx) { tx.amount = amt; tx.status = 'Approved'; }
+      s.notifications.unshift(`Approved: ${phone} +৳${amt} (${r.txn})`);
+      save(s, 'ব্যালেন্স অ্যাপ্রুভ ও যোগ হয়েছে');
+    }
+
+    function rejectAdd(i) {
+      const s = load();
+      const r = s.addMoneyReq[i];
+      if (!r || r.status !== 'Pending') return;
+      r.status = 'Rejected';
+      const phone = norm(r.uid);
+      const txList = s.txByUser[phone] || [];
+      const tx = txList.find(t => t.id === r.id) || txList[0];
+      if (tx) tx.status = 'Rejected';
+      save(s, 'রিকোয়েস্ট রিজেক্ট হয়েছে');
+    }
+
+    function resolveWithdraw(i, status) {
+      const s = load();
+      const w = s.withdrawReq[i];
+      if (!w || w.status !== 'Pending') return;
+      w.status = status;
+      save(s, `Withdraw ${status}`);
+    }
+
+    function setUserBalance(phone) {
+      const val = Number(document.getElementById('bal_' + phone)?.value);
+      if (Number.isNaN(val) || val < 0) return toast('সঠিক ব্যালেন্স দিন');
+      const s = load();
+      const u = s.users.find(x => norm(x.phone) === norm(phone));
+      if (!u) return;
+      u.balance = val;
+      save(s, 'ব্যালেন্স আপডেট হয়েছে');
+    }
+
+    function toggleBan(phone) {
+      const s = load();
+      const p = norm(phone);
+      const idx = s.bannedIds.map(norm).indexOf(p);
+      if (idx >= 0) s.bannedIds.splice(idx, 1);
+      else s.bannedIds.push(p);
+      save(s, idx >= 0 ? 'Unbanned' : 'Banned');
+    }
+
+    function cleanBrokenUsers() {
+      const s = load();
+      const before = s.users.length;
+      s.users = s.users.filter(u => u && norm(u.phone) && norm(u.phone).toLowerCase() !== 'undefined');
+      save(s, `${before - s.users.length}টি ভাঙা রেকর্ড মুছে ফেলা হয়েছে`);
     }
 
     function addMatch() {
-      const t = mTitle.value.trim(); if (!t) return;
+      const title = mTitle.value.trim();
+      if (!title) return toast('ম্যাচের নাম দিন');
       const s = load();
-      s.matches = s.matches || {};
       s.matches[mMode.value] = s.matches[mMode.value] || [];
-      s.matches[mMode.value].push(t);
+      s.matches[mMode.value].push(title);
       mTitle.value = '';
-      save(s); alert('ম্যাচ যুক্ত হয়েছে');
+      save(s, 'ম্যাচ যুক্ত হয়েছে');
     }
 
-    function approveReq(i) {
+    function delMatch(mode, idx) {
       const s = load();
-      const r = (s.addMoneyReq || [])[i]; if (!r || r.status !== 'Pending') return;
-      const amt = Number(document.getElementById('amt_' + i)?.value || r.amt);
-      if (amt <= 0) return alert('সঠিক টাকা দিন');
-      r.amt = amt; r.status = 'Approved';
-      const u = (s.users || []).find(x => String(x.phone).trim() === String(r.uid).trim());
-      if (u) u.balance = Number(u.balance || 0) + amt;
-      const tx = ((s.txByUser || {})[r.uid] || []).find(t => t.id === r.id);
-      if (tx) { tx.amount = amt; tx.status = 'Approved'; }
-      save(s);
+      s.matches[mode].splice(idx, 1);
+      save(s, 'ম্যাচ মুছে ফেলা হয়েছে');
     }
 
-    function rejectReq(i) {
+    function saveSettings() {
       const s = load();
-      const r = (s.addMoneyReq || [])[i]; if (!r || r.status !== 'Pending') return;
-      r.status = 'Rejected';
-      const tx = ((s.txByUser || {})[r.uid] || []).find(t => t.id === r.id);
-      if (tx) tx.status = 'Rejected';
-      save(s);
+      s.appName = sAppName.value.trim() || 'Royal Bengal tour';
+      s.payments = { bkash: norm(sBkash.value), nagad: norm(sNagad.value), rocket: norm(sRocket.value) };
+      s.rules = sRules.value;
+      save(s, 'সেটিংস সেভ হয়েছে');
     }
 
-    function render() {
+    function saveBotConfig() {
       const s = load();
-      const pay = s.payments || {};
-      pBkash.value = pay.bkash || ''; pNagad.value = pay.nagad || ''; pRocket.value = pay.rocket || '';
-      const reqs = Array.isArray(s.addMoneyReq) ? s.addMoneyReq : [];
-      const pending = reqs.filter(r => r.status === 'Pending').length;
-      alertInfo.textContent = `Pending Requests: ${pending} · Total Notifications: ${(s.notifications || []).length}`;
+      s.botConfig = { chatId: tgChat.value.trim(), webhookUrl: tgWebhook.value.trim() };
+      save(s, 'বট কনফিগ সেভ হয়েছে');
+    }
 
-      reqBox.innerHTML = reqs.length ? reqs.map((r, i) => `
-        <div class="req">
+    function exportBackup() {
+      const blob = new Blob([localStorage.getItem(KEY) || '{}'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rbt_backup.json';
+      a.click();
+    }
+
+    function renderUsers() {
+      const s = load();
+      const q = norm(userSearch?.value || '').toLowerCase();
+      const banned = new Set(s.bannedIds.map(x => norm(x).toLowerCase()));
+      const list = s.users.filter(u => {
+        const ph = norm(u.phone);
+        if (!ph || ph.toLowerCase() === 'undefined') return false;
+        return !q || ph.toLowerCase().includes(q) || String(u.name || '').toLowerCase().includes(q);
+      });
+      usersList.innerHTML = list.length ? list.map(u => {
+        const ph = norm(u.phone);
+        const isBan = banned.has(ph.toLowerCase());
+        return `<div class="item">
           <div class="top">
-            <strong>${r.method} · ${r.uid}</strong>
-            <span>Status: <strong>${r.status}</strong></span>
+            <div><strong>${esc(u.name || 'User')}</strong> · <span>${esc(ph)}</span> ${isBan ? '<span class="badge rejected">BANNED</span>' : ''}</div>
+            <button class="btn-s" onclick="toggleBan('${esc(ph)}')">${isBan ? 'Unban' : 'Ban'}</button>
           </div>
-          <div style="font-size:13px;margin:6px 0">Sender: <strong>${r.senderPhone || '-'}</strong> · TrxID: <strong>${r.txn}</strong> · <small>${r.time || ''}</small></div>
-          ${r.status === 'Pending' ? `
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <input id="amt_${i}" type="number" value="${r.amt}" style="width:110px;padding:7px;border:1px solid #d1d5db;border-radius:8px" />
-              <button class="btn-g" onclick="approveReq(${i})">Approve</button>
-              <button class="btn-r" onclick="rejectReq(${i})">Reject</button>
-            </div>
-          ` : `<div>Amount: <strong>৳${r.amt}</strong></div>`}
-        </div>
-      `).join('') : '<p>কোনো Add Money রিকোয়েস্ট নেই।</p>';
-
-      const users = Array.isArray(s.users) ? s.users : [];
-      usersBox.innerHTML = users.length ? users.map(u => `<div style="padding:8px 0;border-bottom:1px solid #eee">${u.name || 'User'} · <strong>${u.phone}</strong> · Balance: <strong>৳${u.balance || 0}</strong></div>`).join('') : '<p>কোনো ইউজার নেই।</p>';
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="bal_${esc(ph)}" type="number" value="${Number(u.balance || 0)}" style="width:120px;padding:7px;border:1px solid var(--border);border-radius:8px" />
+            <button class="btn-g" onclick="setUserBalance('${esc(ph)}')">Save Balance</button>
+          </div>
+        </div>`;
+      }).join('') : '<p style="color:var(--muted)">কোনো বৈধ ইউজার নেই।</p>';
     }
 
-    window.addEventListener('storage', render);
-    render();
+    function renderAll() {
+      const s = load();
+      admTitle.textContent = `${s.appName} — Admin`;
+      const pendingAdd = s.addMoneyReq.filter(r => r.status === 'Pending').length;
+      const pendingWd = s.withdrawReq.filter(w => w.status === 'Pending').length;
+      stPending.textContent = pendingAdd;
+      stWithdraw.textContent = pendingWd;
+      stUsers.textContent = s.users.filter(u => norm(u.phone) && norm(u.phone).toLowerCase() !== 'undefined').length;
+      stNotif.textContent = s.notifications.length;
+
+      addMoneyList.innerHTML = s.addMoneyReq.length ? s.addMoneyReq.map((r, i) => {
+        const st = r.status || 'Pending';
+        const cls = st === 'Approved' ? 'approved' : st === 'Rejected' ? 'rejected' : 'pending';
+        return `<div class="item">
+          <div class="top"><strong>${esc(r.method)} · User: ${esc(r.uid)}</strong><span class="badge ${cls}">${esc(st)}</span></div>
+          <div style="font-size:13px;margin:6px 0">Sender: <strong>${esc(r.senderPhone || '-')}</strong> · TrxID: <strong>${esc(r.txn || '-')}</strong> · <small>${esc(r.time || '')}</small></div>
+          ${st === 'Pending' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="amt_${i}" type="number" value="${Number(r.amt || 0)}" style="width:110px;padding:7px;border:1px solid var(--border);border-radius:8px" />
+            <button class="btn-g" onclick="approveAdd(${i})">Approve</button>
+            <button class="btn-r" onclick="rejectAdd(${i})">Reject</button>
+          </div>` : `<div style="font-size:13px">Amount: <strong>৳${Number(r.amt || 0)}</strong></div>`}
+        </div>`;
+      }).join('') : '<p style="color:var(--muted)">কোনো Add Money রিকোয়েস্ট নেই।</p>';
+
+      withdrawList.innerHTML = s.withdrawReq.length ? s.withdrawReq.map((w, i) => `<div class="item">
+        <div class="top"><strong>${esc(w.uid)} → ${esc(w.num || '-')} (৳${Number(w.amt || 0)})</strong><span class="badge pending">${esc(w.status || 'Pending')}</span></div>
+        ${w.status === 'Pending' ? `<div style="margin-top:8px;display:flex;gap:8px"><button class="btn-g" onclick="resolveWithdraw(${i},'Approved')">Approve</button><button class="btn-r" onclick="resolveWithdraw(${i},'Rejected')">Reject</button></div>` : ''}
+      </div>`).join('') : '<p style="color:var(--muted)">কোনো Withdraw রিকোয়েস্ট নেই।</p>';
+
+      matchesList.innerHTML = Object.entries(s.matches).map(([mode, arr]) => `<div class="item">
+        <strong>${esc(mode)}</strong>
+        ${(arr || []).length ? (arr || []).map((t, idx) => `<div class="top" style="margin-top:6px"><span>${esc(t)}</span><button class="btn-r" onclick="delMatch('${esc(mode)}',${idx})">Delete</button></div>`).join('') : '<div style="color:var(--muted);font-size:12px;margin-top:4px">খালি</div>'}
+      </div>`).join('');
+
+      sAppName.value = s.appName;
+      sBkash.value = s.payments.bkash || '';
+      sNagad.value = s.payments.nagad || '';
+      sRocket.value = s.payments.rocket || '';
+      sRules.value = s.rules || '';
+      tgChat.value = s.botConfig.chatId || '';
+      tgWebhook.value = s.botConfig.webhookUrl || '';
+
+      renderUsers();
+    }
+
+    window.addEventListener('storage', renderAll);
+    renderAll();
   </script>
 </body>
 </html>
