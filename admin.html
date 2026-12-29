@@ -32,7 +32,7 @@
     .btn-g{background:var(--green);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}
     .btn-r{background:var(--red);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}
     .btn-s{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer;font-size:12px}
-    .preview{height:110px;border:1px dashed var(--border);border-radius:12px;background:#120c28;display:grid;place-items:center;margin-bottom:10px;overflow:hidden;position:relative;color:var(--muted);font-size:13px}
+    .preview{height:120px;border:1px dashed var(--border);border-radius:12px;background:#120c28;display:grid;place-items:center;margin-bottom:10px;overflow:hidden;position:relative;color:var(--muted);font-size:13px}
     .preview img{max-width:100%;max-height:100%;object-fit:contain;transition:.1s}
     .logo-badge{width:76px;height:76px;border-radius:16px;background:radial-gradient(circle at top,#dc2626,#111827);border:2px solid #f59e0b;display:grid;place-items:center;font-weight:900;color:#fde047;overflow:hidden}
     .logo-badge img{width:100%;height:100%;object-fit:cover}
@@ -48,9 +48,12 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <div>
-        <h1 id="hdrTitle">Royal Bengal tour — Admin</h1>
-        <small id="hdrSub">Logged in as: Admin (admin)</small>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="logo-badge" id="hdrLogo" style="width:52px;height:52px;border-radius:50%">RBT</div>
+        <div>
+          <h1 id="hdrTitle">Royal Bengal tour — Admin</h1>
+          <small id="hdrSub">Logged in as: Admin (admin)</small>
+        </div>
       </div>
       <div style="display:flex;gap:8px">
         <a class="logout-btn" href="./index.html">App</a>
@@ -100,7 +103,7 @@
         <div class="box" style="margin:0;padding:12px">
           <h4 style="font-size:13px">Mode Logo (Gallery)</h4>
           <input class="field" type="file" accept="image/*" onchange="pickGalleryLogo('mode', event)" />
-          <select class="field" id="modeGallerySelect" onchange="renderModePreview()">
+          <select class="field" id="modeGallerySelect" onchange="syncModeSelects(this.value)">
             <option value="BR">BR</option>
             <option value="CS">CS</option>
             <option value="LONE_WOLF">LONE WOLF</option>
@@ -140,7 +143,7 @@
       <div class="box" style="margin-top:10px;padding:12px">
         <h4 style="font-size:13px">3. Mode Logo (Admin Only)</h4>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-          <select class="field" id="adminOnlyModeSel" style="max-width:160px;margin:0" onchange="renderModePreview()">
+          <select class="field" id="adminOnlyModeSel" style="max-width:160px;margin:0" onchange="syncModeSelects(this.value)">
             <option value="BR">BR Mode</option>
             <option value="CS">CS Mode</option>
             <option value="LONE_WOLF">LONE WOLF</option>
@@ -214,7 +217,7 @@
     const KEY = 'rbt_shared_sync_v1';
     const norm = v => String(v || '').trim().replace(/\s+/g, '');
     const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const toast = m => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); };
+    const toast = m => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); };
 
     let draftAppLogo = '';
     let draftModeLogo = '';
@@ -222,41 +225,66 @@
     let activeMatchMode = 'BR MATCH';
 
     function load() {
-      const d = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return {
-        appName: d.appName || 'Royal Bengal tour',
-        adminId: norm(d.adminId || 'admin'),
-        adminPass: norm(d.adminPass || '1234'),
-        staffDirect: d.staffDirect || { id:'staff', pass:'1234' },
-        staffAccounts: Array.isArray(d.staffAccounts) ? d.staffAccounts : [],
-        appLogo: d.appLogo || '',
-        logoTransform: { size:56, x:0, y:0, ...(d.logoTransform || {}) },
-        modeLogos: { BR:'', CS:'', LONE_WOLF:'', LUDO:'', ...(d.modeLogos || {}) },
-        payments: { bkash:'01616815511', nagad:'01621316192', rocket:'', ...(d.payments || {}) },
-        rules: d.rules || '• নিয়মাবলি মেনে খেলুন।',
-        users: Array.isArray(d.users) ? d.users : [],
-        addMoneyReq: Array.isArray(d.addMoneyReq) ? d.addMoneyReq : [],
-        withdrawReq: Array.isArray(d.withdrawReq) ? d.withdrawReq : [],
-        bannedIds: Array.isArray(d.bannedIds) ? d.bannedIds : [],
-        banReasons: d.banReasons || {},
-        uploads: Array.isArray(d.uploads) ? d.uploads : [],
-        sliders: Array.isArray(d.sliders) ? d.sliders : [],
-        matches: { 'CS 4VS4 MATCH':[], 'BR MATCH':[], 'CS MATCH':[], 'LONE WOLF':[], 'LUDO REGULAR':[], 'FREE MATCH':[], ...(d.matches || {}) },
-        txByUser: d.txByUser || {},
-        notifications: Array.isArray(d.notifications) ? d.notifications : []
-      };
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+        return {
+          appName: d.appName || 'Royal Bengal tour',
+          adminId: norm(d.adminId || 'admin'),
+          adminPass: norm(d.adminPass || '1234'),
+          staffDirect: d.staffDirect || { id:'staff', pass:'1234' },
+          staffAccounts: Array.isArray(d.staffAccounts) ? d.staffAccounts : [],
+          appLogo: d.appLogo || '',
+          logoTransform: { size:56, x:0, y:0, ...(d.logoTransform || {}) },
+          modeLogos: { BR:'', CS:'', LONE_WOLF:'', LUDO:'', ...(d.modeLogos || {}) },
+          payments: { bkash:'01616815511', nagad:'01621316192', rocket:'', ...(d.payments || {}) },
+          rules: d.rules || '• নিয়মাবলি মেনে খেলুন।',
+          users: Array.isArray(d.users) ? d.users : [],
+          addMoneyReq: Array.isArray(d.addMoneyReq) ? d.addMoneyReq : [],
+          withdrawReq: Array.isArray(d.withdrawReq) ? d.withdrawReq : [],
+          bannedIds: Array.isArray(d.bannedIds) ? d.bannedIds : [],
+          banReasons: d.banReasons || {},
+          uploads: Array.isArray(d.uploads) ? d.uploads : [],
+          sliders: Array.isArray(d.sliders) ? d.sliders : [],
+          matches: { 'CS 4VS4 MATCH':[], 'BR MATCH':[], 'CS MATCH':[], 'LONE WOLF':[], 'LUDO REGULAR':[], 'FREE MATCH':[], ...(d.matches || {}) },
+          txByUser: d.txByUser || {},
+          notifications: Array.isArray(d.notifications) ? d.notifications : []
+        };
+      } catch {
+        return {
+          appName:'Royal Bengal tour', adminId:'admin', adminPass:'1234',
+          staffDirect:{id:'staff',pass:'1234'}, staffAccounts:[], appLogo:'',
+          logoTransform:{size:56,x:0,y:0}, modeLogos:{BR:'',CS:'',LONE_WOLF:'',LUDO:''},
+          payments:{bkash:'01616815511',nagad:'01621316192',rocket:''}, rules:'• নিয়মাবলি মেনে খেলুন।',
+          users:[], addMoneyReq:[], withdrawReq:[], bannedIds:[], banReasons:{},
+          uploads:[], sliders:[], matches:{'CS 4VS4 MATCH':[],'BR MATCH':[],'CS MATCH':[],'LONE WOLF':[],'LUDO REGULAR':[],'FREE MATCH':[]},
+          txByUser:{}, notifications:[]
+        };
+      }
     }
 
     function save(s, msg) {
-      localStorage.setItem(KEY, JSON.stringify(s));
-      renderAll();
-      if (activeSec) renderSection();
-      if (msg) toast(msg);
+      try {
+        localStorage.setItem(KEY, JSON.stringify(s));
+        renderAll();
+        if (activeSec) renderSection();
+        if (msg) toast(msg);
+        return true;
+      } catch (err) {
+        toast('স্টোরেজ ফুল বা সেভ হয়নি—ছোট সাইজের লোগো দিন');
+        return false;
+      }
     }
 
     function scrollToEl(id) { document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
     function openSection(sec) { activeSec = sec; dynamicPanel.style.display = 'block'; renderSection(); scrollToEl('dynamicPanel'); }
     function openMatch(mode) { activeMatchMode = mode; openSection('match'); }
+
+    function syncModeSelects(val) {
+      modeGallerySelect.value = val;
+      adminOnlyModeSel.value = val;
+      draftModeLogo = '';
+      renderModePreview();
+    }
 
     function saveAppName(val) {
       const s = load();
@@ -264,33 +292,60 @@
       save(s, 'App Name সেভ হয়েছে');
     }
 
-    function readFileAsDataUrl(ev, cb) {
-      const f = ev.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f);
+    function compressImageFile(file, maxSize, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const isPng = /png/i.test(file.type);
+          const out = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+          cb(out.length < reader.result.length ? out : reader.result);
+        };
+        img.onerror = () => cb(reader.result);
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function pickGalleryLogo(kind, ev) {
-      readFileAsDataUrl(ev, url => {
+      const f = ev.target.files?.[0]; if (!f) return;
+      compressImageFile(f, 320, 0.82, url => {
         const s = load();
         if (kind === 'app') { s.appLogo = url; draftAppLogo = url; }
         else { s.modeLogos[modeGallerySelect.value] = url; draftModeLogo = url; }
-        save(s, 'লোগো আপডেট হয়েছে');
+        save(s, 'লোগো সেভ ও আপডেট হয়েছে');
+        ev.target.value = '';
       });
     }
 
     function pickAdminOnlyLogo(kind, ev) {
-      readFileAsDataUrl(ev, url => {
+      const f = ev.target.files?.[0]; if (!f) return;
+      compressImageFile(f, 320, 0.82, url => {
         if (kind === 'app') draftAppLogo = url; else draftModeLogo = url;
         renderModePreview();
-        toast('লোগো সিলেক্ট হয়েছে, Save চাপুন');
+        toast('লোগো রেডি—এবার Save চাপুন');
+        ev.target.value = '';
       });
     }
 
     function saveAdminOnlyLogo(kind) {
       const s = load();
-      if (kind === 'app') { if (!draftAppLogo) return toast('আগে লোগো সিলেক্ট করুন'); s.appLogo = draftAppLogo; }
-      else { if (!draftModeLogo) return toast('আগে Mode Logo সিলেক্ট করুন'); s.modeLogos[adminOnlyModeSel.value] = draftModeLogo; }
-      save(s, 'লোগো সেভ হয়েছে');
+      if (kind === 'app') {
+        if (!draftAppLogo) return toast('আগে Pick App Logo দিয়ে ছবি সিলেক্ট করুন');
+        s.appLogo = draftAppLogo;
+        if (save(s, 'App Logo সেভ হয়েছে')) draftAppLogo = '';
+      } else {
+        if (!draftModeLogo) return toast('আগে Pick Mode Logo দিয়ে ছবি সিলেক্ট করুন');
+        s.modeLogos[adminOnlyModeSel.value] = draftModeLogo;
+        if (save(s, 'Mode Logo সেভ হয়েছে')) draftModeLogo = '';
+      }
     }
 
     function resetLogoKey(kind) {
@@ -310,11 +365,13 @@
 
     function updateLogoTransform() {
       const size = Number(rngAppSize.value), x = Number(rngAppX.value), y = Number(rngAppY.value);
-      lblAppSize.textContent = size + 'px'; lblAppX.textContent = x + 'px'; lblAppY.textContent = y + 'px';
-      lblModeSize.textContent = rngModeSize.value + 'px'; lblModeX.textContent = rngModeX.value + 'px'; lblModeY.textContent = rngModeY.value + 'px';
+      rngModeSize.value = size; rngModeX.value = x; rngModeY.value = y;
+      lblAppSize.textContent = lblModeSize.textContent = size + 'px';
+      lblAppX.textContent = lblModeX.textContent = x + 'px';
+      lblAppY.textContent = lblModeY.textContent = y + 'px';
       const s = load();
       s.logoTransform = { size, x, y };
-      localStorage.setItem(KEY, JSON.stringify(s));
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {}
       renderModePreview();
     }
 
@@ -469,11 +526,15 @@
       const s = load();
       const t = s.logoTransform || { size:56, x:0, y:0 };
       const style = `width:${t.size}px;height:${t.size}px;transform:translate(${t.x}px,${t.y}px)`;
-      prevAppLogo.innerHTML = s.appLogo ? `<img src="${s.appLogo}" style="${style}" />` : 'No App Logo';
-      rbtBadge.innerHTML = (draftAppLogo || s.appLogo) ? `<img src="${draftAppLogo || s.appLogo}" />` : 'RBT';
+      const activeApp = draftAppLogo || s.appLogo || '';
+      prevAppLogo.innerHTML = activeApp ? `<img src="${activeApp}" style="${style}" />` : 'No App Logo';
+      rbtBadge.innerHTML = activeApp ? `<img src="${activeApp}" />` : 'RBT';
+      hdrLogo.innerHTML = s.appLogo ? `<img src="${s.appLogo}" />` : 'RBT';
+
       const mk = modeGallerySelect.value || 'BR';
       const mUrl = s.modeLogos[mk] || '';
       prevModeLogo.innerHTML = mUrl ? `<img src="${mUrl}" style="${style}" />` : 'No Mode Logo';
+
       const ak = adminOnlyModeSel.value || 'BR';
       const aUrl = draftModeLogo || s.modeLogos[ak] || '';
       prevAdminModeLogo.innerHTML = aUrl ? `<img src="${aUrl}" style="${style}" />` : 'No Mode Logo';
