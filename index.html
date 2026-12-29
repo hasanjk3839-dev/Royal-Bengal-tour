@@ -3,240 +3,446 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Admin Panel - Royal Bengal Tour</title>
+  <title>Royal Bengal tour — Admin</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
-    .container { max-width: 520px; margin: 0 auto; }
-    .card { background: #1e293b; padding: 20px; border-radius: 14px; border: 1px solid #334155; margin-bottom: 16px; }
-    h2 { margin: 0 0 12px; font-size: 20px; color: #fb923c; }
-    h3 { margin: 0 0 12px; font-size: 16px; color: #fff; }
-    label { display: block; font-size: 13px; color: #cbd5e1; margin-top: 10px; }
-    input, textarea, select { width: 100%; padding: 11px; margin-top: 6px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
-    button { width: 100%; padding: 12px; margin-top: 12px; border-radius: 8px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; background: #f97316; color: #fff; }
-    button.secondary { background: #334155; color: #f8fafc; }
-    button.danger { background: #ef4444; }
+    body { margin: 0; background: #0c0722; color: #f5f3ff; padding: 14px; }
+    .wrap { max-width: 560px; margin: 0 auto; }
+    .topbar {
+      background: #1a1040; border: 1px solid #35237a; border-radius: 16px;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .topbar small { color: #b8aee6; display: block; margin-top: 2px; }
+    .btn {
+      background: #2c1d69; color: #fff; border: 1px solid #4c35a8; border-radius: 10px;
+      padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn-green { background: #16a34a; border-color: #22c55e; }
+    .btn-blue { background: #2563eb; border-color: #3b82f6; }
+    .btn-red { background: #dc2626; border-color: #ef4444; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tile {
+      background: #1a1040; border: 1px solid #332175; border-radius: 16px;
+      padding: 18px 12px; text-align: center; cursor: pointer; color: #fff; font-weight: 700;
+      font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .tile:hover { border-color: #7c5cff; background: #25175c; }
+    .tile.wide { grid-column: span 2; }
+    .icon { font-size: 24px; line-height: 1; }
+    .card {
+      background: #1a1040; border: 1px solid #35237a; border-radius: 16px;
+      padding: 16px; margin-top: 14px;
+    }
+    .card h2, .card h3 { margin: 0 0 10px; color: #ddd6fe; font-size: 16px; }
+    label { display: block; font-size: 12px; color: #c4b5fd; margin-top: 10px; }
+    input, textarea, select {
+      width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #3c2985; background: #10092d; color: #fff; font-size: 14px;
+    }
+    input[type="range"] { padding: 0; accent-color: #3b82f6; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 90px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .preview-box {
+      height: 120px; border-radius: 12px; border: 1px dashed #4c35a8; background: #10092d;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; margin-top: 10px;
+    }
+    .logo-chip {
+      width: 56px; height: 56px; border-radius: 12px; border: 1px solid #4c35a8; background: #10092d;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+    }
+    .logo-chip img { width: 100%; height: 100%; object-fit: cover; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #10092d; border: 1px solid #332175; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 13px;
+    }
+    .msg { color: #4ade80; font-size: 13px; margin-top: 10px; min-height: 18px; }
     .hidden { display: none; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { margin: 0; padding: 10px 8px; background: #334155; color: #cbd5e1; border-radius: 8px; font-size: 13px; }
-    .tab-btn.active { background: #f97316; color: #fff; }
-    .list-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-top: 8px; border: 1px solid #334155; }
-    .list-item button { width: auto; margin: 0; padding: 6px 12px; font-size: 12px; }
-    .status-msg { font-size: 13px; color: #4ade80; margin-top: 8px; text-align: center; }
+    .login-box { max-width: 420px; margin: 48px auto; background: #1a1040; border: 1px solid #35237a; border-radius: 16px; padding: 22px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- লগইন সেকশন -->
-    <div class="card" id="loginBox">
-      <h2>Royal Bengal Tour - Admin</h2>
-      <label>অ্যাডমিন পিন বা স্টাফ পাসওয়ার্ড দিন</label>
-      <input id="loginPin" type="password" placeholder="Default Admin PIN: 1234" />
-      <button onclick="login()">Unlock Admin Panel</button>
-      <p id="loginErr" style="color:#f87171;font-size:13px;text-align:center;"></p>
+  <!-- Login -->
+  <div class="login-box" id="loginScreen">
+    <h1 style="margin:0 0 6px;font-size:20px;">Royal Bengal tour — Admin</h1>
+    <p style="margin:0 0 14px;color:#b8aee6;font-size:13px;">Admin বা Staff পাসওয়ার্ড দিয়ে লগইন করুন</p>
+    <label>Password / PIN</label>
+    <input id="loginPass" type="password" placeholder="Default Admin: 1234 | Staff: 5678" />
+    <button class="btn btn-green" style="width:100%;margin-top:14px;" onclick="doLogin()">Login</button>
+    <div class="msg" id="loginMsg" style="color:#f87171;"></div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div class="wrap hidden" id="dashboardScreen">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="logo-chip" id="dashLogoChip"><span style="font-size:11px;color:#94a3b8;">RBT</span></div>
+        <div>
+          <h1 id="dashTitle">Royal Bengal tour — Admin</h1>
+          <small id="loggedRole">Logged in as: Admin (admin)</small>
+        </div>
+      </div>
+      <button class="btn" onclick="doLogout()">Logout</button>
     </div>
 
-    <!-- মূল অ্যাডমিন ড্যাশবোর্ড -->
-    <div id="panelBox" class="hidden">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;">
-        <div>
-          <h2 style="margin:0;font-size:18px;">Admin Dashboard</h2>
-          <small id="roleBadge" style="color:#94a3b8;"></small>
-        </div>
-        <button class="secondary" style="width:auto;margin:0;padding:8px 14px;" onclick="logout()">Logout</button>
-      </div>
+    <div class="grid">
+      <button class="tile" onclick="openSectionScreen('users')"><span class="icon">👥</span>TOTAL USERS (<span id="cUsers">0</span>)</button>
+      <button class="tile" onclick="openSectionScreen('addMoney')"><span class="icon">💵</span>ADD MONEY (<span id="cAdd">0</span>)</button>
+      <button class="tile" onclick="openSectionScreen('withdraw')"><span class="icon">💸</span>WITHDRAW (<span id="cWd">0</span>)</button>
+      <button class="tile" onclick="openSectionScreen('payments')"><span class="icon">📱</span>PAYMENT NUMBERS</button>
+      <button class="tile" onclick="openAppSettingsScreen()"><span class="icon">⚙️</span>APP SETTINGS</button>
+      <button class="tile" onclick="openSectionScreen('rules')"><span class="icon">🔑</span>ALL RULES</button>
+      <button class="tile" onclick="openSectionScreen('upload')"><span class="icon">☁️</span>IMAGE UPLOAD (<span id="cImg">0</span>)</button>
+      <button class="tile" onclick="openSectionScreen('slider')"><span class="icon">🖼️</span>IMAGE SLIDER (<span id="cSlide">0</span>)</button>
+      <button class="tile" onclick="openSectionScreen('match','CS 4VS4 MATCH')"><span class="icon">🎮</span>CS 4VS4 MATCH</button>
+      <button class="tile" onclick="openSectionScreen('match','BR MATCH')"><span class="icon">🎮</span>BR MATCH</button>
+      <button class="tile" onclick="openSectionScreen('match','CS MATCH')"><span class="icon">🎮</span>CS MATCH</button>
+      <button class="tile" onclick="openSectionScreen('match','LONE WOLF')"><span class="icon">🎮</span>LONE WOLF</button>
+      <button class="tile" onclick="openSectionScreen('match','LUDO REGULAR')"><span class="icon">🎮</span>LUDO REGULAR</button>
+      <button class="tile" onclick="openSectionScreen('match','FREE MATCH')"><span class="icon">🎮</span>FREE MATCH</button>
+      <button class="tile wide" onclick="openSectionScreen('passId')"><span class="icon">🔒</span>PASSWORD & ID</button>
+    </div>
 
-      <!-- মেনু বাটনসমূহ -->
-      <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('noticeTab', this)">📢 নোটিশ ও ম্যাচ</button>
-        <button class="tab-btn" onclick="openTab('banTab', this)">🚫 ব্যান / আনব্যান</button>
-        <button class="tab-btn" onclick="openTab('payTab', this)">💳 পেমেন্ট মেথড</button>
-        <button class="tab-btn" onclick="openTab('rulesTab', this)">📜 রুলস এডিট</button>
-        <button class="tab-btn" style="grid-column:span 2;" onclick="openTab('secTab', this)">🔐 পাসওয়ার্ড ও স্টাফ সেটিংস</button>
+    <div class="card">
+      <h2>EDIT USERS & BALANCE</h2>
+      <div class="row">
+        <input id="quickUser" placeholder="User Email/ID" />
+        <input id="quickBalance" type="number" placeholder="0" value="0" style="max-width:110px;" />
+        <button class="btn btn-green" style="max-width:110px;" onclick="quickSaveBalance()">+ Save</button>
       </div>
-
-      <!-- ১. নোটিশ ও ম্যাচ সেকশন -->
-      <div class="card tab-content" id="noticeTab">
-        <h3>📢 নোটিশ ও ম্যাচ কন্ট্রোল</h3>
-        <label>অ্যাপের নোটিশ / ব্যানার লেখা</label>
-        <input id="noticeInput" placeholder="যেমন: আজ রাত ৮টায় BR ম্যাচ!" />
-        <label>ম্যাচ লিস্ট (JSON ডেটা)</label>
-        <textarea id="matchesInput" rows="5"></textarea>
-        <button onclick="saveNoticeMatches()">Save Notice & Matches</button>
-        <div class="status-msg" id="msgNotice"></div>
-      </div>
-
-      <!-- ২. ইউজার ব্যান/আনব্যান সেকশন -->
-      <div class="card tab-content hidden" id="banTab">
-        <h3>🚫 ইউজার আইডি ব্যান / আনব্যান</h3>
-        <label>ইউজার আইডি বা গেম UID লিখুন</label>
-        <input id="banUidInput" placeholder="যেমন: 345560" />
-        <button class="danger" onclick="banUser()">Ban User ID</button>
-        <h3 style="margin-top:18px;font-size:14px;">ব্যান করা ইউজারদের তালিকা</h3>
-        <div id="bannedList"></div>
-      </div>
-
-      <!-- ৩. পেমেন্ট মেথড এডিট সেকশন -->
-      <div class="card tab-content hidden" id="payTab">
-        <h3>💳 পেমেন্ট মেথড এডিট</h3>
-        <label>bKash নম্বর (Personal/Agent)</label>
-        <input id="bkashInput" placeholder="017XXXXXXXX" />
-        <label>Nagad নম্বর</label>
-        <input id="nagadInput" placeholder="018XXXXXXXX" />
-        <label>Rocket নম্বর</label>
-        <input id="rocketInput" placeholder="019XXXXXXXX" />
-        <button onclick="savePayments()">Save Payment Methods</button>
-        <div class="status-msg" id="msgPay"></div>
-      </div>
-
-      <!-- ৪. রুলস এডিট সেকশন -->
-      <div class="card tab-content hidden" id="rulesTab">
-        <h3>📜 টুর্নামেন্ট রুলস এডিট</h3>
-        <label>সব ম্যাচের নিয়মাবলী (Rules)</label>
-        <textarea id="rulesInput" rows="7" placeholder="১. হ্যাক বা প্যানেল ব্যবহার নিষিদ্ধ..."></textarea>
-        <button onclick="saveRules()">Save Rules</button>
-        <div class="status-msg" id="msgRules"></div>
-      </div>
-
-      <!-- ৫. পাসওয়ার্ড ও স্টাফ সেটিংস সেকশন -->
-      <div class="card tab-content hidden" id="secTab">
-        <h3>🔐 পাসওয়ার্ড ও স্টাফ সেটিংস</h3>
-        <label>নতুন Admin Password / PIN</label>
-        <input id="newAdminPin" type="password" placeholder="নতুন অ্যাডমিন পাসওয়ার্ড" />
-        <button onclick="changeAdminPin()">Update Admin Password</button>
-        <hr style="border:0;border-top:1px solid #334155;margin:16px 0;">
-        <label>নতুন Staff Password / PIN</label>
-        <input id="newStaffPin" type="password" placeholder="নতুন স্টাফ পাসওয়ার্ড" />
-        <button class="secondary" onclick="changeStaffPin()">Update Staff Password</button>
-        <div class="status-msg" id="msgSec"></div>
-      </div>
-
-      <button class="secondary" onclick="location.href='./'">← অ্যাপে ফিরে যান (Back to App)</button>
+      <div class="msg" id="quickMsg"></div>
     </div>
   </div>
 
+  <!-- Separate APP SETTINGS Interface -->
+  <div class="wrap hidden" id="appSettingsScreen">
+    <div class="topbar">
+      <div>
+        <h1>App Settings</h1>
+        <small>Admin/Staff Password, App Name & Logo Adjust</small>
+      </div>
+      <button class="btn" onclick="backToDashboard()">← Back</button>
+    </div>
+
+    <!-- 1. App Name -->
+    <div class="card">
+      <h3>1. App Name (Admin Only)</h3>
+      <div class="row">
+        <input id="setAppName" placeholder="Royal Bengal tour" />
+        <button class="btn btn-blue" style="flex:0 0 auto;" onclick="saveAppName()">Save Name</button>
+        <button class="btn" style="flex:0 0 auto;" onclick="resetAppName()">Reset</button>
+      </div>
+      <div class="msg" id="msgName"></div>
+    </div>
+
+    <!-- 2. Logo Gallery + Adjust Sliders -->
+    <div class="card">
+      <h3>2. App Logo & Mode Logo Adjust</h3>
+      <div class="two-col">
+        <div>
+          <label>App Logo (Gallery)</label>
+          <input type="file" accept="image/*" onchange="onPickLogo('app', this)" />
+          <div class="preview-box"><img id="prevAppLogo" alt="" style="display:none;object-fit:contain;" /><span id="emptyAppLogo" style="color:#94a3b8;font-size:12px;">No App Logo</span></div>
+          <label>Size: <span id="vAppSize">56</span>px</label>
+          <input id="sAppSize" type="range" min="24" max="110" value="56" oninput="syncLogoSliders()" />
+          <label>Pos X: <span id="vAppX">0</span>px</label>
+          <input id="sAppX" type="range" min="-40" max="40" value="0" oninput="syncLogoSliders()" />
+          <label>Pos Y: <span id="vAppY">0</span>px</label>
+          <input id="sAppY" type="range" min="-40" max="40" value="0" oninput="syncLogoSliders()" />
+        </div>
+
+        <div>
+          <label>Mode Logo (Gallery)</label>
+          <input type="file" accept="image/*" onchange="onPickLogo('mode', this)" />
+          <select id="modeSelect" onchange="loadSelectedModeLogo()">
+            <option value="BR">BR</option>
+            <option value="CS">CS</option>
+            <option value="LONE_WOLF">LONE WOLF</option>
+            <option value="LUDO">LUDO</option>
+          </select>
+          <div class="preview-box"><img id="prevModeLogo" alt="" style="display:none;object-fit:contain;" /><span id="emptyModeLogo" style="color:#94a3b8;font-size:12px;">No Mode Logo</span></div>
+          <label>Size: <span id="vModeSize">56</span>px</label>
+          <input id="sModeSize" type="range" min="24" max="110" value="56" oninput="syncLogoSliders()" />
+          <label>Pos X: <span id="vModeX">0</span>px</label>
+          <input id="sModeX" type="range" min="-40" max="40" value="0" oninput="syncLogoSliders()" />
+          <label>Pos Y: <span id="vModeY">0</span>px</label>
+          <input id="sModeY" type="range" min="-40" max="40" value="0" oninput="syncLogoSliders()" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <button class="btn btn-green" onclick="saveLogos()">Save App & Mode Logo</button>
+        <button class="btn btn-red" onclick="resetAllLogos()">Reset All</button>
+      </div>
+      <div class="msg" id="msgLogo"></div>
+    </div>
+
+    <!-- 3. Password Change (Main Admin & Staff Admin) -->
+    <div class="card">
+      <h3>3. Password Change (Main Admin & Staff Panel)</h3>
+      <label>Main Admin Panel New Password</label>
+      <input id="newMainAdminPass" type="password" placeholder="নতুন মেইন অ্যাডমিন পাসওয়ার্ড" />
+      <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="savePassword('admin')">Update Main Admin Password</button>
+
+      <label style="margin-top:16px;">Staff Admin Panel New Password</label>
+      <input id="newStaffAdminPass" type="password" placeholder="নতুন স্টাফ অ্যাডমিন পাসওয়ার্ড" />
+      <button class="btn btn-blue" style="width:100%;margin-top:10px;" onclick="savePassword('staff')">Update Staff Password</button>
+      <div class="msg" id="msgPass"></div>
+    </div>
+  </div>
+
+  <!-- Separate Sub-Section Interface -->
+  <div class="wrap hidden" id="sectionScreen">
+    <div class="topbar">
+      <h1 id="sectionTitle">Section</h1>
+      <button class="btn" onclick="backToDashboard()">← Back</button>
+    </div>
+    <div class="card" id="sectionBody"></div>
+  </div>
+
   <script>
-    const K = {
-      ADMIN_PIN: 'rbt_admin_pin',
-      STAFF_PIN: 'rbt_staff_pin',
-      NOTICE: 'rbt_notice',
-      MATCHES: 'rbt_matches',
-      BANNED: 'rbt_banned_users',
-      PAY: 'rbt_payment_methods',
-      RULES: 'rbt_rules'
+    const DB_KEY = 'rbt_admin_db_v2';
+    const defaultDB = {
+      adminPass: '1234',
+      staffPass: '5678',
+      appName: 'Royal Bengal tour',
+      appLogo: '',
+      appLogoStyle: { size: 56, x: 0, y: 0 },
+      modeLogos: {
+        BR: { img: '', size: 56, x: 0, y: 0 },
+        CS: { img: '', size: 56, x: 0, y: 0 },
+        LONE_WOLF: { img: '', size: 56, x: 0, y: 0 },
+        LUDO: { img: '', size: 56, x: 0, y: 0 }
+      },
+      payments: { bkash: '', nagad: '', rocket: '' },
+      rules: '',
+      users: [],
+      addMoneyReq: [],
+      withdrawReq: [],
+      bannedIds: [],
+      uploads: [],
+      sliders: [],
+      matches: {
+        'CS 4VS4 MATCH': [], 'BR MATCH': [], 'CS MATCH': [],
+        'LONE WOLF': [], 'LUDO REGULAR': [], 'FREE MATCH': []
+      }
     };
 
-    if (!localStorage.getItem(K.ADMIN_PIN)) localStorage.setItem(K.ADMIN_PIN, '1234');
-    if (!localStorage.getItem(K.STAFF_PIN)) localStorage.setItem(K.STAFF_PIN, '5678');
+    let tempAppLogo = '';
+    let tempModeLogos = {};
+    let currentRole = 'Admin';
+    let currentMatchKey = '';
 
-    function login() {
-      const val = document.getElementById('loginPin').value.trim();
-      const adminPin = localStorage.getItem(K.ADMIN_PIN);
-      const staffPin = localStorage.getItem(K.STAFF_PIN);
-      if (val === adminPin) {
-        startPanel('Admin Mode');
-      } else if (val === staffPin) {
-        startPanel('Staff Mode');
-      } else {
-        document.getElementById('loginErr').textContent = 'ভুল পাসওয়ার্ড বা পিন!';
+    function loadDB() {
+      const r = JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+      return {
+        ...defaultDB, ...r,
+        appLogoStyle: { ...defaultDB.appLogoStyle, ...(r.appLogoStyle || {}) },
+        modeLogos: { ...defaultDB.modeLogos, ...(r.modeLogos || {}) },
+        payments: { ...defaultDB.payments, ...(r.payments || {}) },
+        matches: { ...defaultDB.matches, ...(r.matches || {}) }
+      };
+    }
+    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); applyBranding(); refreshCounts(); }
+
+    function doLogin() {
+      const p = loginPass.value.trim();
+      const db = loadDB();
+      if (p === db.adminPass) currentRole = 'Admin';
+      else if (p === db.staffPass) currentRole = 'Staff';
+      else { loginMsg.textContent = 'ভুল পাসওয়ার্ড!'; return; }
+      loginScreen.classList.add('hidden');
+      dashboardScreen.classList.remove('hidden');
+      loggedRole.textContent = `Logged in as: ${currentRole} (${currentRole.toLowerCase()})`;
+      applyBranding();
+      refreshCounts();
+    }
+    function doLogout() { location.reload(); }
+
+    function applyBranding() {
+      const db = loadDB();
+      dashTitle.textContent = `${db.appName} — Admin`;
+      if (db.appLogo) {
+        dashLogoChip.innerHTML = `<img src="${db.appLogo}" style="width:${db.appLogoStyle.size}px;height:${db.appLogoStyle.size}px;transform:translate(${db.appLogoStyle.x}px,${db.appLogoStyle.y}px);object-fit:contain;" />`;
       }
     }
 
-    function startPanel(role) {
-      document.getElementById('loginBox').classList.add('hidden');
-      document.getElementById('panelBox').classList.remove('hidden');
-      document.getElementById('roleBadge').textContent = 'লগইন স্ট্যাটাস: ' + role;
-      loadAllData();
+    function refreshCounts() {
+      const db = loadDB();
+      cUsers.textContent = db.users.length;
+      cAdd.textContent = db.addMoneyReq.length;
+      cWd.textContent = db.withdrawReq.length;
+      cImg.textContent = db.uploads.length;
+      cSlide.textContent = db.sliders.length;
     }
 
-    function logout() { location.reload(); }
-
-    function openTab(tabId, btn) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById(tabId).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function hideAllScreens() {
+      dashboardScreen.classList.add('hidden');
+      appSettingsScreen.classList.add('hidden');
+      sectionScreen.classList.add('hidden');
     }
+    function backToDashboard() { hideAllScreens(); dashboardScreen.classList.remove('hidden'); }
 
-    function loadAllData() {
-      document.getElementById('noticeInput').value = localStorage.getItem(K.NOTICE) || '';
-      document.getElementById('matchesInput').value = localStorage.getItem(K.MATCHES) || '[]';
-      const pay = JSON.parse(localStorage.getItem(K.PAY) || '{}');
-      document.getElementById('bkashInput').value = pay.bkash || '';
-      document.getElementById('nagadInput').value = pay.nagad || '';
-      document.getElementById('rocketInput').value = pay.rocket || '';
-      document.getElementById('rulesInput').value = localStorage.getItem(K.RULES) || '';
-      renderBanned();
-    }
-
-    function showMsg(id, text) {
-      const el = document.getElementById(id);
-      el.textContent = text;
-      setTimeout(() => el.textContent = '', 2500);
+    function openAppSettingsScreen() {
+      const db = loadDB();
+      hideAllScreens();
+      appSettingsScreen.classList.remove('hidden');
+      setAppName.value = db.appName;
+      tempAppLogo = db.appLogo || '';
+      tempModeLogos = JSON.parse(JSON.stringify(db.modeLogos));
+      sAppSize.value = db.appLogoStyle.size;
+      sAppX.value = db.appLogoStyle.x;
+      sAppY.value = db.appLogoStyle.y;
+      loadSelectedModeLogo();
+      syncLogoSliders();
     }
 
-    function saveNoticeMatches() {
-      localStorage.setItem(K.NOTICE, document.getElementById('noticeInput').value);
-      localStorage.setItem(K.MATCHES, document.getElementById('matchesInput').value);
-      showMsg('msgNotice', 'নোটিশ ও ম্যাচ সেভ হয়েছে!');
-    }
-
-    function getBanned() { return JSON.parse(localStorage.getItem(K.BANNED) || '[]'); }
-    function banUser() {
-      const uid = document.getElementById('banUidInput').value.trim();
-      if (!uid) return;
-      const list = getBanned();
-      if (!list.includes(uid)) { list.push(uid); localStorage.setItem(K.BANNED, JSON.stringify(list)); }
-      document.getElementById('banUidInput').value = '';
-      renderBanned();
-    }
-    function unbanUser(uid) {
-      const list = getBanned().filter(id => id !== uid);
-      localStorage.setItem(K.BANNED, JSON.stringify(list));
-      renderBanned();
-    }
-    function renderBanned() {
-      const list = getBanned();
-      const box = document.getElementById('bannedList');
-      if (!list.length) { box.innerHTML = '<p style="font-size:13px;color:#94a3b8;">কোনো ইউজার ব্যান করা নেই।</p>'; return; }
-      box.innerHTML = list.map(uid => `
-        <div class="list-item">
-          <span>UID: <strong>${uid}</strong></span>
-          <button onclick="unbanUser('${uid}')">Unban</button>
-        </div>
-      `).join('');
-    }
-
-    function savePayments() {
-      const pay = {
-        bkash: document.getElementById('bkashInput').value.trim(),
-        nagad: document.getElementById('nagadInput').value.trim(),
-        rocket: document.getElementById('rocketInput').value.trim()
+    function onPickLogo(kind, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (kind === 'app') tempAppLogo = reader.result;
+        else tempModeLogos[modeSelect.value].img = reader.result;
+        syncLogoSliders();
       };
-      localStorage.setItem(K.PAY, JSON.stringify(pay));
-      showMsg('msgPay', 'পেমেন্ট মেথড আপডেট হয়েছে!');
+      reader.readAsDataURL(file);
     }
 
-    function saveRules() {
-      localStorage.setItem(K.RULES, document.getElementById('rulesInput').value);
-      showMsg('msgRules', 'রুলস সেভ হয়েছে!');
+    function loadSelectedModeLogo() {
+      const m = tempModeLogos[modeSelect.value] || { img: '', size: 56, x: 0, y: 0 };
+      sModeSize.value = m.size;
+      sModeX.value = m.x;
+      sModeY.value = m.y;
+      syncLogoSliders();
     }
 
-    function changeAdminPin() {
-      const p = document.getElementById('newAdminPin').value.trim();
-      if (!p) return alert('নতুন অ্যাডমিন পাসওয়ার্ড লিখুন');
-      localStorage.setItem(K.ADMIN_PIN, p);
-      document.getElementById('newAdminPin').value = '';
-      showMsg('msgSec', 'Admin পাসওয়ার্ড পরিবর্তন হয়েছে!');
+    function syncLogoSliders() {
+      vAppSize.textContent = sAppSize.value; vAppX.textContent = sAppX.value; vAppY.textContent = sAppY.value;
+      vModeSize.textContent = sModeSize.value; vModeX.textContent = sModeX.value; vModeY.textContent = sModeY.value;
+
+      if (tempAppLogo) {
+        prevAppLogo.src = tempAppLogo; prevAppLogo.style.display = 'block'; emptyAppLogo.style.display = 'none';
+        prevAppLogo.style.width = sAppSize.value + 'px'; prevAppLogo.style.height = sAppSize.value + 'px';
+        prevAppLogo.style.transform = `translate(${sAppX.value}px,${sAppY.value}px)`;
+      } else { prevAppLogo.style.display = 'none'; emptyAppLogo.style.display = 'block'; }
+
+      const m = tempModeLogos[modeSelect.value] || {};
+      if (m.img) {
+        prevModeLogo.src = m.img; prevModeLogo.style.display = 'block'; emptyModeLogo.style.display = 'none';
+        prevModeLogo.style.width = sModeSize.value + 'px'; prevModeLogo.style.height = sModeSize.value + 'px';
+        prevModeLogo.style.transform = `translate(${sModeX.value}px,${sModeY.value}px)`;
+      } else { prevModeLogo.style.display = 'none'; emptyModeLogo.style.display = 'block'; }
     }
 
-    function changeStaffPin() {
-      const p = document.getElementById('newStaffPin').value.trim();
-      if (!p) return alert('নতুন স্টাফ পাসওয়ার্ড লিখুন');
-      localStorage.setItem(K.STAFF_PIN, p);
-      document.getElementById('newStaffPin').value = '';
-      showMsg('msgSec', 'Staff পাসওয়ার্ড পরিবর্তন হয়েছে!');
+    function saveAppName() {
+      const db = loadDB();
+      db.appName = setAppName.value.trim() || 'Royal Bengal tour';
+      saveDB(db);
+      msgName.textContent = 'App Name সেভ হয়েছে!';
     }
+    function resetAppName() {
+      const db = loadDB();
+      db.appName = 'Royal Bengal tour';
+      setAppName.value = db.appName;
+      saveDB(db);
+      msgName.textContent = 'ডিফল্ট নামে রিসেট হয়েছে!';
+    }
+
+    function saveLogos() {
+      const db = loadDB();
+      db.appLogo = tempAppLogo;
+      db.appLogoStyle = { size: Number(sAppSize.value), x: Number(sAppX.value), y: Number(sAppY.value) };
+      const k = modeSelect.value;
+      tempModeLogos[k] = {
+        img: (tempModeLogos[k] && tempModeLogos[k].img) || '',
+        size: Number(sModeSize.value), x: Number(sModeX.value), y: Number(sModeY.value)
+      };
+      db.modeLogos = tempModeLogos;
+      saveDB(db);
+      msgLogo.textContent = 'App Logo ও Mode Logo সেভ হয়েছে!';
+    }
+
+    function resetAllLogos() {
+      const db = loadDB();
+      db.appLogo = '';
+      db.appLogoStyle = { size: 56, x: 0, y: 0 };
+      db.modeLogos = JSON.parse(JSON.stringify(defaultDB.modeLogos));
+      saveDB(db);
+      openAppSettingsScreen();
+      msgLogo.textContent = 'সব লোগো রিসেট হয়েছে!';
+    }
+
+    function savePassword(type) {
+      const db = loadDB();
+      if (type === 'admin') {
+        const v = newMainAdminPass.value.trim();
+        if (!v) return alert('নতুন মেইন অ্যাডমিন পাসওয়ার্ড দিন');
+        db.adminPass = v; newMainAdminPass.value = '';
+        msgPass.textContent = 'Main Admin Password আপডেট হয়েছে!';
+      } else {
+        const v = newStaffAdminPass.value.trim();
+        if (!v) return alert('নতুন স্টাফ পাসওয়ার্ড দিন');
+        db.staffPass = v; newStaffAdminPass.value = '';
+        msgPass.textContent = 'Staff Admin Password আপডেট হয়েছে!';
+      }
+      saveDB(db);
+    }
+
+    function quickSaveBalance() {
+      const id = quickUser.value.trim(), amt = Number(quickBalance.value || 0);
+      if (!id) return;
+      const db = loadDB();
+      const idx = db.users.findIndex(u => u.id === id);
+      if (idx >= 0) db.users[idx].balance = (db.users[idx].balance || 0) + amt;
+      else db.users.push({ id, balance: amt });
+      saveDB(db);
+      quickUser.value = ''; quickBalance.value = '0';
+      quickMsg.textContent = 'ব্যালেন্স আপডেট হয়েছে!';
+    }
+
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    function openSectionScreen(sec, extra = '') {
+      currentMatchKey = extra;
+      const db = loadDB();
+      hideAllScreens();
+      sectionScreen.classList.remove('hidden');
+      sectionTitle.textContent = extra || sec.toUpperCase();
+
+      if (sec === 'passId') {
+        sectionBody.innerHTML = `<h3>Ban / Unban User ID</h3><div class="row"><input id="banIdInput" placeholder="User ID / Email" /><button class="btn btn-red" onclick="banId()">Ban</button></div><div id="banListBox"></div>`;
+        renderBanList();
+      } else if (sec === 'payments') {
+        sectionBody.innerHTML = `<label>bKash</label><input id="pBk" value="${esc(db.payments.bkash)}" /><label>Nagad</label><input id="pNg" value="${esc(db.payments.nagad)}" /><label>Rocket</label><input id="pRk" value="${esc(db.payments.rocket)}" /><button class="btn btn-green" style="width:100%;margin-top:12px;" onclick="savePay()">Save</button><div class="msg" id="sMsg"></div>`;
+      } else if (sec === 'rules') {
+        sectionBody.innerHTML = `<textarea id="rTxt" rows="7">${esc(db.rules)}</textarea><button class="btn btn-green" style="width:100%;margin-top:12px;" onclick="saveRules()">Save Rules</button><div class="msg" id="sMsg"></div>`;
+      } else if (sec === 'users') {
+        sectionBody.innerHTML = db.users.length ? db.users.map(u => `<div class="item"><span>${esc(u.id)}</span><strong>৳${u.balance || 0}</strong></div>`).join('') : '<p style="color:#b8aee6;">কোনো ইউজার নেই।</p>';
+      } else if (sec === 'addMoney' || sec === 'withdraw') {
+        const arr = sec === 'addMoney' ? db.addMoneyReq : db.withdrawReq;
+        sectionBody.innerHTML = `<div class="row"><input id="rUid" placeholder="User ID" /><input id="rAmt" type="number" placeholder="Amount" /><button class="btn btn-green" onclick="addReq('${sec}')">Add</button></div>` + arr.map((r,i)=>`<div class="item"><span>${esc(r.uid)} — ৳${r.amt}</span><button class="btn btn-red" onclick="delReq('${sec}',${i})">Remove</button></div>`).join('');
+      } else if (sec === 'upload' || sec === 'slider') {
+        const arr = sec === 'slider' ? db.sliders : db.uploads;
+        sectionBody.innerHTML = `<div class="row"><input id="iUrl" placeholder="Image URL" /><button class="btn btn-green" onclick="addImg('${sec}')">Add</button></div>` + arr.map((u,i)=>`<div class="item"><span style="overflow:hidden;text-overflow:ellipsis;">${esc(u)}</span><button class="btn btn-red" onclick="delImg('${sec}',${i})">Delete</button></div>`).join('');
+      } else if (sec === 'match') {
+        const arr = db.matches[extra] || [];
+        sectionBody.innerHTML = `<div class="row"><input id="mTxt" placeholder="Match Title / Room Info" /><button class="btn btn-green" onclick="addMatch()">Add</button></div>` + arr.map((m,i)=>`<div class="item"><span>${esc(m)}</span><button class="btn btn-red" onclick="delMatch(${i})">Delete</button></div>`).join('');
+      }
+    }
+
+    function banId() { const v = banIdInput.value.trim(); if (!v) return; const db = loadDB(); if (!db.bannedIds.includes(v)) db.bannedIds.push(v); saveDB(db); banIdInput.value = ''; renderBanList(); }
+    function unbanId(v) { const db = loadDB(); db.bannedIds = db.bannedIds.filter(x => x !== v); saveDB(db); renderBanList(); }
+    function renderBanList() { const db = loadDB(); banListBox.innerHTML = db.bannedIds.map(id => `<div class="item"><span>${esc(id)}</span><button class="btn" onclick="unbanId('${esc(id)}')">Unban</button></div>`).join(''); }
+    function savePay() { const db = loadDB(); db.payments = { bkash: pBk.value.trim(), nagad: pNg.value.trim(), rocket: pRk.value.trim() }; saveDB(db); sMsg.textContent = 'সেভ হয়েছে!'; }
+    function saveRules() { const db = loadDB(); db.rules = rTxt.value; saveDB(db); sMsg.textContent = 'সেভ হয়েছে!'; }
+    function addReq(sec) { const uid = rUid.value.trim(), amt = Number(rAmt.value || 0); if (!uid) return; const db = loadDB(); (sec === 'addMoney' ? db.addMoneyReq : db.withdrawReq).push({ uid, amt }); saveDB(db); openSectionScreen(sec); }
+    function delReq(sec, i) { const db = loadDB(); (sec === 'addMoney' ? db.addMoneyReq : db.withdrawReq).splice(i, 1); saveDB(db); openSectionScreen(sec); }
+    function addImg(sec) { const u = iUrl.value.trim(); if (!u) return; const db = loadDB(); (sec === 'slider' ? db.sliders : db.uploads).push(u); saveDB(db); openSectionScreen(sec); }
+    function delImg(sec, i) { const db = loadDB(); (sec === 'slider' ? db.sliders : db.uploads).splice(i, 1); saveDB(db); openSectionScreen(sec); }
+    function addMatch() { const t = mTxt.value.trim(); if (!t) return; const db = loadDB(); db.matches[currentMatchKey].push(t); saveDB(db); openSectionScreen('match', currentMatchKey); }
+    function delMatch(i) { const db = loadDB(); db.matches[currentMatchKey].splice(i, 1); saveDB(db); openSectionScreen('match', currentMatchKey); }
   </script>
 </body>
 </html>
