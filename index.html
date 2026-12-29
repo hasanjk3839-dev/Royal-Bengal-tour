@@ -87,15 +87,15 @@
         <button id="tabRegister" onclick="switchAuthTab('register')">Register</button>
       </div>
 
-      <div id="loginForm">
+      <form id="loginForm" onsubmit="event.preventDefault();handleLogin();">
         <label style="font-size:12px;color:var(--muted)">Mobile Number / Email</label>
         <input class="field" id="loginId" placeholder="017xxxxxxxx বা email@example.com" />
         <label style="font-size:12px;color:var(--muted)">Password</label>
         <input class="field" id="loginPass" type="password" placeholder="পাসওয়ার্ড দিন" />
-        <button class="btn" style="width:100%" onclick="handleLogin()">Login</button>
-      </div>
+        <button class="btn" type="submit" style="width:100%">Login</button>
+      </form>
 
-      <div id="registerForm" style="display:none">
+      <form id="registerForm" style="display:none" onsubmit="event.preventDefault();handleRegister();">
         <label style="font-size:12px;color:var(--muted)">Full Name</label>
         <input class="field" id="regName" placeholder="আপনার নাম" />
         <label style="font-size:12px;color:var(--muted)">Mobile Number</label>
@@ -104,8 +104,8 @@
         <input class="field" id="regEmail" placeholder="email@example.com" />
         <label style="font-size:12px;color:var(--muted)">Password</label>
         <input class="field" id="regPass" type="password" placeholder="কমপক্ষে ৪ অক্ষর" />
-        <button class="btn-g" style="width:100%" onclick="handleRegister()">Create Account</button>
-      </div>
+        <button class="btn-g" type="submit" style="width:100%">Create Account</button>
+      </form>
       <div id="authMsg" style="color:var(--red);font-size:12px;margin-top:10px;min-height:18px"></div>
     </div>
   </div>
@@ -174,9 +174,13 @@
       payments: { bkash:'', nagad:'', rocket:'' },
       rules: '• নিয়মাবলি মেনে খেলুন।\n• ম্যাচ শুরুর আগে Room ID ও Password দেওয়া হবে।',
       users: [], addMoneyReq: [], withdrawReq: [], bannedIds: [], uploads: [], sliders: [],
-      matches: { 'CS 4VS4 MATCH':[], 'BR MATCH':[], 'CS MATCH':[], 'LONE WOLF':[], 'LUDO REGULAR':[], 'FREE MATCH':[] },
+      matches: { 'CS 4VS4 MATCH':[], 'BR MATCH':[], 'LONE WOLF':[], 'LUDO REGULAR':[] },
       joinedByUser: {}, txByUser: {}, notifications: []
     });
+
+    const norm = v => String(v || '').trim().replace(/\s+/g, '');
+    const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const toast = msg => { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); };
 
     function loadShared() {
       const raw = JSON.parse(localStorage.getItem(SHARED_KEY) || '{}');
@@ -192,6 +196,8 @@
         },
         payments: { ...d.payments, ...(raw.payments || {}) },
         matches: { ...d.matches, ...(raw.matches || {}) },
+        users: Array.isArray(raw.users) ? raw.users : [],
+        bannedIds: Array.isArray(raw.bannedIds) ? raw.bannedIds : [],
         joinedByUser: raw.joinedByUser || {},
         txByUser: raw.txByUser || {}
       };
@@ -199,13 +205,11 @@
     function saveShared(s) { localStorage.setItem(SHARED_KEY, JSON.stringify(s)); syncUI(); }
 
     let historyStack = ['home'], curMode = 'BR MATCH', themeMode = 'auto';
-    const esc = s => String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const toast = msg => { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); };
 
     function getCurrentUser(s) {
-      const id = localStorage.getItem(SESSION_KEY);
+      const id = norm(localStorage.getItem(SESSION_KEY));
       if (!id) return null;
-      return (s.users || []).find(u => u.id === id) || null;
+      return (s.users || []).find(u => norm(u.id) === id || norm(u.phone) === id) || null;
     }
 
     function switchAuthTab(tab) {
@@ -218,34 +222,69 @@
 
     function handleRegister() {
       const name = regName.value.trim();
-      const phone = regPhone.value.trim();
-      const email = regEmail.value.trim();
-      const pass = regPass.value.trim();
-      if (!name || !phone || pass.length < 4) { authMsg.textContent = 'নাম, মোবাইল নম্বর ও পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) দিন।'; return; }
+      const phone = norm(regPhone.value);
+      const email = norm(regEmail.value).toLowerCase();
+      const pass = norm(regPass.value);
+      if (!name || !phone || pass.length < 4) {
+        authMsg.textContent = 'নাম, মোবাইল নম্বর ও পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) দিন।';
+        return;
+      }
       const s = loadShared();
-      if (s.bannedIds.includes(phone) || (email && s.bannedIds.includes(email))) { authMsg.textContent = 'এই নম্বর/অ্যাকাউন্ট ব্যান করা হয়েছে।'; return; }
-      if (s.users.some(u => u.phone === phone || (email && u.email === email))) { authMsg.textContent = 'এই নম্বর দিয়ে অ্যাকাউন্ট আছে, লগইন করুন।'; return; }
+      if (s.bannedIds.map(norm).includes(phone) || (email && s.bannedIds.map(x=>norm(x).toLowerCase()).includes(email))) {
+        authMsg.textContent = 'এই নম্বর/অ্যাকাউন্ট ব্যান করা হয়েছে।';
+        return;
+      }
+      if (s.users.some(u => norm(u.phone) === phone || (email && norm(u.email).toLowerCase() === email))) {
+        authMsg.textContent = 'এই নম্বর দিয়ে অ্যাকাউন্ট আছে, লগইন করুন।';
+        return;
+      }
       const user = { id: phone, name, phone, email, pass, balance: 0, kills: 0, won: 0 };
       s.users.push(user);
-      saveShared(s);
       localStorage.setItem(SESSION_KEY, user.id);
+      historyStack = ['home'];
+      authMsg.textContent = '';
+      saveShared(s);
       toast('রেজিস্ট্রেশন সফল!');
-      syncUI();
     }
 
     function handleLogin() {
-      const idInput = loginId.value.trim();
-      const pass = loginPass.value.trim();
+      const rawId = norm(loginId.value);
+      const idLower = rawId.toLowerCase();
+      const pass = norm(loginPass.value);
+      if (!rawId || !pass) {
+        authMsg.textContent = 'মোবাইল নম্বর/ইমেইল ও পাসওয়ার্ড দিন।';
+        return;
+      }
       const s = loadShared();
-      if (s.bannedIds.includes(idInput)) { authMsg.textContent = 'এই অ্যাকাউন্ট ব্যান করা হয়েছে।'; return; }
-      const user = s.users.find(u => (u.phone === idInput || u.id === idInput || (u.email && u.email === idInput)) && u.pass === pass);
-      if (!user) { authMsg.textContent = 'ভুল নম্বর/ইমেইল বা পাসওয়ার্ড।'; return; }
-      localStorage.setItem(SESSION_KEY, user.id);
+      const user = s.users.find(u => {
+        const uPhone = norm(u.phone);
+        const uId = norm(u.id);
+        const uEmail = norm(u.email).toLowerCase();
+        const idOk = uPhone === rawId || uId === rawId || (uEmail && uEmail === idLower);
+        return idOk && norm(u.pass) === pass;
+      });
+      if (!user) {
+        authMsg.textContent = 'ভুল নম্বর/ইমেইল বা পাসওয়ার্ড।';
+        return;
+      }
+      const bannedSet = new Set(s.bannedIds.map(x=>norm(x).toLowerCase()));
+      if (bannedSet.has(norm(user.phone).toLowerCase()) || (user.email && bannedSet.has(norm(user.email).toLowerCase()))) {
+        authMsg.textContent = 'এই অ্যাকাউন্ট ব্যান করা হয়েছে।';
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, norm(user.phone) || norm(user.id));
+      historyStack = ['home'];
+      authMsg.textContent = '';
       toast('লগইন সফল!');
       syncUI();
     }
 
-    function handleLogout() { localStorage.removeItem(SESSION_KEY); syncUI(); }
+    function handleLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      loginPass.value = '';
+      authMsg.textContent = '';
+      syncUI();
+    }
 
     function applyBranding(s) {
       const logoHtml = s.appLogo ? `<img src="${s.appLogo}" alt="App Logo" />` : 'FF';
@@ -262,7 +301,8 @@
       const s = loadShared();
       applyBranding(s);
       const user = getCurrentUser(s);
-      if (!user || s.bannedIds.includes(user.phone) || (user.email && s.bannedIds.includes(user.email))) {
+      const bannedSet = new Set(s.bannedIds.map(x=>norm(x).toLowerCase()));
+      if (!user || bannedSet.has(norm(user.phone).toLowerCase()) || (user.email && bannedSet.has(norm(user.email).toLowerCase()))) {
         authScreen.style.display = 'block';
         mainApp.style.display = 'none';
         if (user) authMsg.textContent = 'আপনার অ্যাকাউন্ট ব্যান করা হয়েছে।';
@@ -333,15 +373,17 @@
 
     function joinMatch(mode, title) {
       const s = loadShared(); const user = getCurrentUser(s); if (!user) return;
-      s.joinedByUser[user.id] = s.joinedByUser[user.id] || [];
-      s.joinedByUser[user.id].push({ mode, title, time: new Date().toLocaleString() });
-      s.txByUser[user.id] = s.txByUser[user.id] || [];
-      s.txByUser[user.id].unshift({ title: `Joined: ${title}`, amount: 0, time: new Date().toLocaleString() });
+      const key = norm(user.phone) || norm(user.id);
+      s.joinedByUser[key] = s.joinedByUser[key] || [];
+      s.joinedByUser[key].push({ mode, title, time: new Date().toLocaleString() });
+      s.txByUser[key] = s.txByUser[key] || [];
+      s.txByUser[key].unshift({ title: `Joined: ${title}`, amount: 0, time: new Date().toLocaleString() });
       saveShared(s); toast('ম্যাচে জয়েন হয়েছে!');
     }
 
     function renderMyMatches(s) {
-      const user = getCurrentUser(s); const list = s.joinedByUser[user.id] || [];
+      const user = getCurrentUser(s); const key = norm(user.phone) || norm(user.id);
+      const list = s.joinedByUser[key] || [];
       myMatchesScreen.innerHTML = `<div class="card"><h3>My Matches (${list.length})</h3>${list.length ? list.map(m=>`<div class="tx-row"><div><strong>${esc(m.title)}</strong><br/><small style="color:var(--muted)">${esc(m.mode)} · ${esc(m.time)}</small></div></div>`).join('') : '<div class="empty">কোনো জয়েন করা ম্যাচ নেই।</div>'}</div>`;
     }
 
@@ -389,10 +431,18 @@
     }
     function saveProfileEdit() {
       const s = loadShared(); const user = getCurrentUser(s);
+      const oldKey = norm(user.phone) || norm(user.id);
+      const newPhone = norm(epPhone.value) || user.phone;
       user.name = epName.value.trim() || user.name;
-      user.phone = epPhone.value.trim() || user.phone;
-      user.id = user.phone;
-      localStorage.setItem(SESSION_KEY, user.id);
+      user.phone = newPhone;
+      user.id = newPhone;
+      if (oldKey !== newPhone) {
+        s.joinedByUser[newPhone] = s.joinedByUser[oldKey] || [];
+        s.txByUser[newPhone] = s.txByUser[oldKey] || [];
+        delete s.joinedByUser[oldKey];
+        delete s.txByUser[oldKey];
+      }
+      localStorage.setItem(SESSION_KEY, newPhone);
       saveShared(s); toast('প্রোফাইল আপডেট হয়েছে');
     }
 
@@ -402,10 +452,10 @@
     }
 
     function openAddMoneyFlow() { modalBox.innerHTML = `<h3>Add Money</h3><input class="field" id="amAmt" type="number" placeholder="Amount"/><input class="field" id="amTxn" placeholder="Transaction ID"/><button class="btn-g" style="width:100%" onclick="submitAddMoney()">Send Request</button>`; modalBg.classList.add('active'); }
-    function submitAddMoney() { const s = loadShared(); const user = getCurrentUser(s); const amt = Number(amAmt.value||0); if (!amt) return; s.addMoneyReq.push({ uid: user.phone, amt, txn: amTxn.value.trim() }); s.txByUser[user.id] = s.txByUser[user.id] || []; s.txByUser[user.id].unshift({ title: `Add Money Req (${amTxn.value.trim()||'N/A'})`, amount: amt, time: new Date().toLocaleString() }); saveShared(s); closeModal(); toast('রিকোয়েস্ট অ্যাডমিনে গেছে'); }
+    function submitAddMoney() { const s = loadShared(); const user = getCurrentUser(s); const amt = Number(amAmt.value||0); if (!amt) return; const key = norm(user.phone) || norm(user.id); s.addMoneyReq.push({ uid: user.phone, amt, txn: amTxn.value.trim() }); s.txByUser[key] = s.txByUser[key] || []; s.txByUser[key].unshift({ title: `Add Money Req (${amTxn.value.trim()||'N/A'})`, amount: amt, time: new Date().toLocaleString() }); saveShared(s); closeModal(); toast('রিকোয়েস্ট অ্যাডমিনে গেছে'); }
     function openWithdrawModal() { modalBox.innerHTML = `<h3>Withdraw</h3><input class="field" id="wdAmt" type="number" placeholder="Amount"/><button class="btn" style="width:100%" onclick="submitWithdraw()">Send Request</button>`; modalBg.classList.add('active'); }
     function submitWithdraw() { const s = loadShared(); const user = getCurrentUser(s); const amt = Number(wdAmt.value||0); if (!amt) return; s.withdrawReq.push({ uid: user.phone, amt }); saveShared(s); closeModal(); toast('উইথড্র রিকোয়েস্ট গেছে'); }
-    function renderTx(s) { const user = getCurrentUser(s); const list = s.txByUser[user.id] || []; txScreen.innerHTML = `<div class="card"><h3>Transactions</h3>${list.length ? list.map(x=>`<div class="tx-row"><div><strong>${esc(x.title)}</strong><br/><small style="color:var(--muted)">${esc(x.time)}</small></div><strong>৳${x.amount}</strong></div>`).join('') : '<div class="empty">কোনো লেনদেন নেই।</div>'}</div>`; }
+    function renderTx(s) { const user = getCurrentUser(s); const key = norm(user.phone) || norm(user.id); const list = s.txByUser[key] || []; txScreen.innerHTML = `<div class="card"><h3>Transactions</h3>${list.length ? list.map(x=>`<div class="tx-row"><div><strong>${esc(x.title)}</strong><br/><small style="color:var(--muted)">${esc(x.time)}</small></div><strong>৳${x.amount}</strong></div>`).join('') : '<div class="empty">কোনো লেনদেন নেই।</div>'}</div>`; }
     function renderRules(s) { rulesScreen.innerHTML = `<div class="card"><pre style="white-space:pre-wrap;font-size:13px;line-height:1.6">${esc(s.rules||'')}</pre></div>`; }
     function openNotif() { const s = loadShared(); modalBox.innerHTML = `<h3>Notifications</h3>${(s.notifications||[]).length ? s.notifications.map(n=>`<div class="tx-row"><span>${esc(n)}</span></div>`).join('') : '<div class="empty">কোনো নোটিফিকেশন নেই।</div>'}`; modalBg.classList.add('active'); }
     function closeModal(){ modalBg.classList.remove('active'); }
