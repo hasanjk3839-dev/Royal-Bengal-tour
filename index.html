@@ -69,14 +69,19 @@
     .auth-sub { text-align: center; color: #c7bfb8; font-size: 13px; margin: 0 0 22px; }
     .field { position: relative; margin-bottom: 13px; }
     .field input {
-      width: 100%; padding: 14px 44px 14px 14px; border-radius: 12px;
+      width: 100%; padding: 14px 48px 14px 14px; border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06);
       color: #fff; font-size: 15px; outline: none;
     }
+    .field input[readonly] { cursor: pointer; background: rgba(255,255,255,0.09); }
     .field input::placeholder { color: #a79f98; }
-    .eye-btn {
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    .eye-btn, .gmail-pick-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
       background: none; border: none; color: #d6cec7; cursor: pointer; font-size: 15px;
+      width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+    .gmail-pick-btn {
+      background: #fff; color: #1a73e8; font-weight: 900; font-size: 14px;
     }
     .auth-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -396,6 +401,11 @@
       position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--border);
       padding: 12px 0 4px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
+    .acct-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); margin-bottom: 8px; cursor: pointer;
+    }
+    .acct-row:hover { border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -408,7 +418,10 @@
         <h1 class="auth-title">Let's Start</h1>
         <p class="auth-sub">Create an account to continue</p>
         <div class="field"><input id="regUsername" placeholder="Username" autocomplete="username" /></div>
-        <div class="field"><input id="regEmail" type="email" placeholder="Email Address" autocomplete="email" /></div>
+        <div class="field">
+          <input id="regEmail" type="email" placeholder="Choose Gmail Account" readonly onclick="openGmailPicker()" />
+          <button type="button" class="gmail-pick-btn" title="Choose Gmail" onclick="openGmailPicker()">G</button>
+        </div>
         <div class="field"><input id="regPhone" type="tel" placeholder="Mobile Number" autocomplete="tel" /></div>
         <div class="field">
           <input id="regPassword" type="password" placeholder="Password" autocomplete="new-password" />
@@ -596,6 +609,7 @@
     const LOGO_KEY = "rbt_logo_data_v1";
     const SESSION_KEY = "rbt_active_user_v1";
     const THEME_KEY = "rbt_theme_mode";
+    const GMAIL_LIST_KEY = "rbt_known_gmails_v1";
 
     const RBT_IDB_NAME = "rbt_media_db_v1";
     const RBT_IDB_STORE = "images";
@@ -763,6 +777,89 @@
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function isValidGmail(email) {
+      return /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(email || "").trim());
+    }
+
+    function getKnownGmails() {
+      const set = new Set();
+      try {
+        const saved = JSON.parse(safeGet(GMAIL_LIST_KEY) || "[]");
+        if (Array.isArray(saved)) saved.forEach(e => { if (isValidGmail(e)) set.add(e.toLowerCase()); });
+      } catch {}
+      (state.users || []).forEach(u => {
+        if (u.email && isValidGmail(u.email)) set.add(String(u.email).toLowerCase());
+      });
+      return Array.from(set);
+    }
+
+    function rememberGmail(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!isValidGmail(clean)) return;
+      const list = getKnownGmails();
+      if (!list.includes(clean)) {
+        list.unshift(clean);
+        safeSet(GMAIL_LIST_KEY, JSON.stringify(list.slice(0, 20)));
+      }
+    }
+
+    window.onNativeGmailSelected = function(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!isValidGmail(clean)) return alert("শুধুমাত্র বৈধ @gmail.com অ্যাকাউন্ট সিলেক্ট করুন।");
+      document.getElementById("regEmail").value = clean;
+      rememberGmail(clean);
+      closeModal();
+    };
+
+    function openGmailPicker() {
+      try {
+        if (window.AndroidGmailPicker && typeof window.AndroidGmailPicker.openPicker === "function") {
+          window.AndroidGmailPicker.openPicker();
+          return;
+        }
+        if (window.AndroidBridge && typeof window.AndroidBridge.pickGmail === "function") {
+          window.AndroidBridge.pickGmail();
+          return;
+        }
+      } catch {}
+
+      const list = getKnownGmails();
+      openModal(`
+        <h3 style="margin:0 0 4px;">Choose Gmail Account</h3>
+        <div class="brand-sub" style="margin-bottom:12px;">সরাসরি কিছু লেখা যাবে না — তালিকা থেকে জিমেইল সিলেক্ট করুন।</div>
+        ${list.length ? list.map(g => `
+          <div class="acct-row" onclick="selectPickedGmail('${esc(g)}')">
+            <div style="width:34px;height:34px;border-radius:50%;background:#1a73e8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">G</div>
+            <div style="flex:1;font-weight:700;word-break:break-all;">${esc(g)}</div>
+            <span style="color:var(--accent);font-weight:800;">Select</span>
+          </div>
+        `).join("") : `<div class="empty-box" style="padding:20px 10px;">এই ডিভাইসে এখনো কোনো সেভ করা জিমেইল নেই।</div>`}
+        <div class="profile-top" style="margin-top:12px;">
+          <div class="brand-sub" style="margin-bottom:6px;">ডিভাইসের জিমেইল লিস্টে যুক্ত করুন (শুধু @gmail.com)</div>
+          <div style="display:flex;gap:8px;">
+            <input id="pickerNewGmail" class="input-light" style="margin-bottom:0;flex:1;" placeholder="example@gmail.com" />
+            <button type="button" class="btn-green" onclick="addAndSelectGmail()">Add</button>
+          </div>
+        </div>
+        <button type="button" class="sub-action-btn" style="width:100%;" onclick="closeModal()">Cancel</button>
+      `);
+    }
+
+    function selectPickedGmail(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!isValidGmail(clean)) return alert("শুধুমাত্র বৈধ @gmail.com সিলেক্ট করুন।");
+      document.getElementById("regEmail").value = clean;
+      rememberGmail(clean);
+      closeModal();
+    }
+
+    function addAndSelectGmail() {
+      const val = (document.getElementById("pickerNewGmail")?.value || "").trim().toLowerCase();
+      if (!isValidGmail(val)) return alert("সঠিক @gmail.com ঠিকানা দিন।");
+      rememberGmail(val);
+      selectPickedGmail(val);
+    }
+
     let state = loadState();
     let currentUser = null;
     let currentMatchTab = "upcoming";
@@ -804,7 +901,8 @@
       const phone = document.getElementById("regPhone").value.trim();
       const password = document.getElementById("regPassword").value;
       const agree = document.getElementById("regAgree").checked;
-      if (!username || !email || !phone || !password) return alert("সব ঘর পূরণ করুন।");
+      if (!username || !email || !phone || !password) return alert("সব ঘর পূরণ করুন এবং জিমেইল সিলেক্ট করুন।");
+      if (!isValidGmail(email)) return alert("শুধুমাত্র পিকার থেকে বৈধ @gmail.com সিলেক্ট করতে হবে।");
       if (!agree) return alert("Terms & Conditions-এ টিক দিন।");
 
       state = loadState();
@@ -819,6 +917,7 @@
         notifications: [{ id: Date.now(), text: "Royal Bengal tour-এ আপনাকে স্বাগতম!", read: false, time: new Date().toLocaleString() }]
       };
       state.users.push(newUser);
+      rememberGmail(email);
       saveState(state);
       safeSet(SESSION_KEY, newUser.uid);
       enterApp(newUser);
