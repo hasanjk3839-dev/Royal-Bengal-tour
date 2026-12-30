@@ -980,44 +980,45 @@
         ctx.restore();
       }
     }
+function applyCropAndSave() {
+  if (!cropCtxState.img) return;
+  const srcCanvas = document.getElementById("cropCanvas");
+  const isWide = cropCtxState.ratioW === 16;
+  const outW = isWide ? 320 : 160;
+  const outH = Math.round((outW * cropCtxState.ratioH) / cropCtxState.ratioW);
+  const out = document.createElement("canvas");
+  out.width = outW;
+  out.height = outH;
+  out.getContext("2d").drawImage(srcCanvas, 0, 0, outW, outH);
+  const dataUrl = out.toDataURL("image/jpeg", 0.62);
 
-    function applyCropAndSave() {
-      if (!cropCtxState.img) return;
-      const srcCanvas = document.getElementById("cropCanvas");
-      const outW = cropCtxState.ratioW === 16 ? 480 : 256;
-      const outH = Math.round((outW * cropCtxState.ratioH) / cropCtxState.ratioW);
-      const out = document.createElement("canvas");
-      out.width = outW;
-      out.height = outH;
-      out.getContext("2d").drawImage(srcCanvas, 0, 0, outW, outH);
-      const dataUrl = out.toDataURL("image/jpeg", 0.82);
-
-      if (cropCtxState.target === "appLogo") {
-        try {
-          localStorage.setItem(LOGO_KEY, dataUrl);
-          renderChrome();
-          if (activeSection === "image_upload") openSection("image_upload", true);
-          showToast("App Logo ক্রপ ও সেভ হয়েছে!");
-        } catch {
-          showToast("Logo সেভ করা যায়নি।");
-        }
-      } else if (cropCtxState.target === "supportLogo") {
-        const next = loadState();
-        next.supportLogo = dataUrl;
-        saveState(next, "Support Logo সেভ হয়েছে!");
-      } else if (cropCtxState.target === "slider0") {
-        const next = loadState();
-        next.sliders[0] = { ...(next.sliders[0] || {}), img: dataUrl };
-        saveState(next, "Slider Banner সেভ হয়েছে!");
-      } else if (cropCtxState.target.startsWith("mode:")) {
-        const modeId = cropCtxState.target.split(":")[1];
-        const next = loadState();
-        next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: dataUrl } : m);
-        saveState(next, "Mode Logo ক্রপ ও সেভ হয়েছে!");
-      }
-      closeCropModal();
+  if (cropCtxState.target === "appLogo") {
+    try {
+      localStorage.setItem(LOGO_KEY, dataUrl);
+      renderChrome();
+      if (activeSection === "image_upload") openSection("image_upload", true);
+      showToast("App Logo ছোট সাইজে সেভ হয়েছে!");
+    } catch {
+      showToast("স্টোরেজ পূর্ণ! পুরোনো ছবি ক্লিয়ার করুন।");
     }
+  } else if (cropCtxState.target === "supportLogo") {
+    const next = loadState();
+    next.supportLogo = dataUrl;
+    saveState(next, "Support Logo ছোট সাইজে সেভ হয়েছে!");
+  } else if (cropCtxState.target === "slider0") {
+    const next = loadState();
+    next.sliders[0] = { ...(next.sliders[0] || {}), img: dataUrl };
+    saveState(next, "Slider Banner ছোট সাইজে সেভ হয়েছে!");
+  } else if (cropCtxState.target.startsWith("mode:")) {
+    const modeId = cropCtxState.target.split(":")[1];
+    const next = loadState();
+    next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: dataUrl } : m);
+    saveState(next, "Mode Logo ছোট সাইজে সেভ হয়েছে!");
+  }
+  closeCropModal();
+}
 
+    
     (function bindDrag() {
       const c = document.getElementById("cropCanvas");
       const down = (x, y) => { cropCtxState.dragging = true; cropCtxState.lx = x; cropCtxState.ly = y; };
