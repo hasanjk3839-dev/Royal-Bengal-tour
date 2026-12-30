@@ -1,1 +1,341 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Bengal tour — Staff Panel</title>
+  <style>
+    :root{
+      --bg:#0d081e;--card:#211847;--card2:#2b205c;--border:#413280;
+      --text:#f5f3ff;--muted:#bfb5e6;--accent:#4f46e5;--green:#16a34a;--red:#ef4444;--gold:#f59e0b;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:var(--bg);color:var(--text);min-height:100vh;padding:14px}
+    .wrap{max-width:740px;margin:0 auto}
+    .topbar{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .logo{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:900;overflow:hidden;border:1px solid var(--border)}
+    .logo img{width:100%;height:100%;object-fit:cover}
+    .btn{background:var(--accent);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;text-decoration:none}
+    .btn-g{background:var(--green);color:#fff;border:none;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}
+    .btn-r{background:var(--red);color:#fff;border:none;padding:8px 12px;border-radius:9px;font-weight:700;cursor:pointer;font-size:12px}
+    .btn-s{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer;font-size:12px;text-decoration:none}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+    .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+    .mode-btn{background:linear-gradient(180deg,#2c215d,#1e1640);border:1px solid var(--border);border-radius:14px;padding:14px;color:var(--text);font-weight:800;font-size:13px;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center}
+    .mode-btn.active{background:linear-gradient(180deg,#4f46e5,#3730a3);border-color:#818cf8}
+    .field{width:100%;background:#120c29;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:9px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .item{background:#120c29;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .pill{background:#2b205c;color:#fde68a;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+    .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;border:1px solid var(--border);padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;display:none;z-index:120}.toast.show{display:block}
+    @media(max-width:560px){.row,.modes{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" id="staffLogo">RBT</div>
+        <div>
+          <h1 id="hdrTitle" style="font-size:18px">Royal Bengal tour — Staff</h1>
+          <small id="hdrSub" style="color:var(--muted)">Staff Panel (Match & Room Control)</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-s" onclick="enableBrowserNotif()">Notify On</button>
+        <a class="btn-s" href="./index.html">App</a>
+        <button class="btn-s" id="logoutBtn" style="display:none" onclick="logoutStaff()">Logout</button>
+      </div>
+    </header>
 
+    <section class="card" id="loginCard">
+      <h3 style="margin-bottom:6px">Staff Login</h3>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:12px">মেইন অ্যাডমিনের দেওয়া Staff ID ও Password দিয়ে লগইন করুন।</p>
+      <form onsubmit="event.preventDefault();loginStaff();">
+        <input class="field" id="stLoginId" placeholder="Staff ID (যেমন: staff বা staff1)" required />
+        <input class="field" id="stLoginPass" type="password" placeholder="Password" required />
+        <button class="btn" style="width:100%" type="submit">Login as Staff</button>
+      </form>
+      <div id="loginErr" style="color:#fca5a5;font-size:12px;margin-top:8px"></div>
+    </section>
+
+    <main id="staffBody" style="display:none">
+      <section class="card">
+        <div class="head">
+          <h3>ম্যাচ মোড সিলেক্ট করুন</h3>
+          <span class="pill" id="activeModePill">BR MATCH</span>
+        </div>
+        <div class="modes" id="modeButtons"></div>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <h3>ম্যাচ অ্যাড ও প্রাইজ মানি সেট</h3>
+          <span class="pill">Mode Control</span>
+        </div>
+
+        <div class="row">
+          <div>
+            <label style="font-size:12px;color:var(--muted)">ম্যাচ ক্যাটাগরি / সিলেক্টর</label>
+            <select class="field" id="matchSelector" onchange="applySelectorHint()">
+              <option value="BR Rank">BR Rank</option>
+              <option value="BR Survival">BR Survival</option>
+              <option value="CS 4v4">CS 4v4</option>
+              <option value="Lone Wolf 1v1">Lone Wolf 1v1</option>
+              <option value="Ludo Classic">Ludo Classic</option>
+              <option value="Custom Free">Custom Free</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted)">ম্যাচের নাম / টাইটেল</label>
+            <input class="field" id="mTitle" placeholder="যেমন: BR Rank #01 — 9:00 PM" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label style="font-size:12px;color:var(--muted)">Entry Fee (৳)</label>
+            <input class="field" id="mFee" type="number" min="0" placeholder="0" />
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted)">প্রাইজ মানি (Prize Money)</label>
+            <input class="field" id="mPrize" placeholder="যেমন: ৳500 (Win ৳300, Per Kill ৳10)" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label style="font-size:12px;color:var(--muted)">ম্যাপ / টাইম</label>
+            <input class="field" id="mMeta" placeholder="Bermuda · 09:00 PM" />
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted)">স্লট / লিমিট</label>
+            <input class="field" id="mSlots" type="number" min="2" value="48" />
+          </div>
+        </div>
+
+        <button class="btn-g" style="width:100%" onclick="createMatch()">+ ম্যাচ অ্যাড করুন</button>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <h3>এই মোডের ম্যাচসমূহ ও Room ID / Password</h3>
+          <small style="color:var(--muted)">ID/Pass দিলে নোটিফিকেশন যাবে</small>
+        </div>
+        <div id="matchList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY = 'rbt_shared_sync_v1';
+    const LOGO_KEY = 'rbt_logos_v1';
+    const STAFF_SESSION = 'rbt_staff_session';
+    const MODES = ['CS 4VS4 MATCH','BR MATCH','CS MATCH','LONE WOLF','LUDO REGULAR','FREE MATCH'];
+
+    const norm = v => String(v || '').trim().replace(/\s+/g, '');
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const toast = m => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); };
+
+    let activeMode = 'BR MATCH';
+
+    function load() {
+      let logos = { appLogo: '' };
+      try { logos = JSON.parse(localStorage.getItem(LOGO_KEY) || '{}'); } catch {}
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+        return {
+          appName: d.appName || 'Royal Bengal tour',
+          appLogo: logos.appLogo || d.appLogo || '',
+          staffDirect: d.staffDirect || { id:'staff', pass:'1234' },
+          staffAccounts: Array.isArray(d.staffAccounts) ? d.staffAccounts : [],
+          matches: Object.fromEntries(MODES.map(m => [m, Array.isArray(d.matches?.[m]) ? d.matches[m] : []])),
+          notifications: Array.isArray(d.notifications) ? d.notifications : [],
+          roomAlerts: Array.isArray(d.roomAlerts) ? d.roomAlerts : []
+        };
+      } catch {
+        return {
+          appName:'Royal Bengal tour', appLogo:logos.appLogo || '',
+          staffDirect:{ id:'staff', pass:'1234' }, staffAccounts:[],
+          matches:Object.fromEntries(MODES.map(m => [m, []])),
+          notifications:[], roomAlerts:[]
+        };
+      }
+    }
+
+    function save(s, msg) {
+      const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+      const next = {
+        ...d,
+        appName: s.appName,
+        matches: s.matches,
+        notifications: s.notifications,
+        roomAlerts: s.roomAlerts
+      };
+      localStorage.setItem(KEY, JSON.stringify(next));
+      renderAll();
+      if (msg) toast(msg);
+    }
+
+    function loginStaff() {
+      const id = norm(stLoginId.value).toLowerCase();
+      const pass = norm(stLoginPass.value);
+      const s = load();
+
+      const acc = s.staffAccounts.find(x => norm(x.id).toLowerCase() === id);
+      if (acc) {
+        if (acc.banned) { loginErr.textContent = 'এই স্টাফ অ্যাকাউন্ট ব্যান করা হয়েছে।'; return; }
+        if (norm(acc.pass) !== pass) { loginErr.textContent = 'ভুল Staff Password।'; return; }
+        sessionStorage.setItem(STAFF_SESSION, acc.id);
+      } else if (id === norm(s.staffDirect.id).toLowerCase() && pass === norm(s.staffDirect.pass)) {
+        sessionStorage.setItem(STAFF_SESSION, s.staffDirect.id);
+      } else {
+        loginErr.textContent = 'ভুল Staff ID বা Password।';
+        return;
+      }
+      loginErr.textContent = '';
+      renderAll();
+      toast('Staff Panel লগইন সফল');
+    }
+
+    function logoutStaff() {
+      sessionStorage.removeItem(STAFF_SESSION);
+      renderAll();
+    }
+
+    function enableBrowserNotif() {
+      if (!('Notification' in window)) return toast('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই');
+      Notification.requestPermission().then(p => toast(p === 'granted' ? 'ফোন নোটিফিকেশন চালু হয়েছে' : 'নোটিফিকেশন অনুমতি দেওয়া হয়নি'));
+    }
+
+    function triggerPhoneNotif(title, body) {
+      const s = load();
+      const staffId = sessionStorage.getItem(STAFF_SESSION) || 'Staff';
+      const alertObj = { id:'RN_'+Date.now(), staffId, title, body, time:new Date().toLocaleString('bn-BD') };
+      s.roomAlerts.unshift(alertObj);
+      s.notifications.unshift(`${title} — ${body}`);
+      save(s);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch {}
+      }
+    }
+
+    function applySelectorHint() {
+      const sel = matchSelector.value;
+      if (sel === 'BR Rank' && activeMode !== 'BR MATCH') {
+        activeMode = 'BR MATCH';
+        renderModeButtons();
+      }
+      if (!mTitle.value.trim()) {
+        mTitle.placeholder = `${sel} Match — Room Details`;
+      }
+    }
+
+    function createMatch() {
+      const title = mTitle.value.trim();
+      const selector = matchSelector.value;
+      const prize = mPrize.value.trim() || '৳0';
+      const fee = Math.max(0, Number(mFee.value || 0));
+      const meta = mMeta.value.trim() || 'Schedule Soon';
+      const slots = Math.max(2, Number(mSlots.value || 48));
+      if (!title) return toast('ম্যাচের নাম দিন');
+
+      const s = load();
+      s.matches[activeMode].unshift({
+        id: 'M_' + Date.now(),
+        selector,
+        title,
+        entryFee: fee,
+        prize,
+        meta,
+        slots,
+        roomId: '',
+        roomPass: '',
+        createdBy: sessionStorage.getItem(STAFF_SESSION) || 'Staff'
+      });
+      mTitle.value = mPrize.value = mMeta.value = '';
+      mFee.value = '';
+      save(s, `${activeMode}-এ ম্যাচ যুক্ত হয়েছে`);
+    }
+
+    function saveRoomCredentials(index) {
+      const s = load();
+      const list = s.matches[activeMode] || [];
+      const m = list[index];
+      if (!m) return;
+      const rid = norm(document.getElementById('rid_' + index)?.value);
+      const rpw = norm(document.getElementById('rpw_' + index)?.value);
+      if (!rid || !rpw) return toast('Room ID ও Password দুটোই দিন');
+
+      m.roomId = rid;
+      m.roomPass = rpw;
+      m.roomUpdatedAt = new Date().toLocaleTimeString('bn-BD');
+      save(s, 'Room ID & Password সেভ হয়েছে');
+      triggerPhoneNotif(`${m.title} — Room Ready`, `ID: ${rid} | Pass: ${rpw}`);
+    }
+
+    function deleteMatch(index) {
+      const s = load();
+      s.matches[activeMode].splice(index, 1);
+      save(s, 'ম্যাচ মুছে ফেলা হয়েছে');
+    }
+
+    function renderModeButtons() {
+      activeModePill.textContent = activeMode;
+      modeButtons.innerHTML = MODES.map(m => {
+        const count = (load().matches[m] || []).length;
+        return `<button class="mode-btn ${m === activeMode ? 'active' : ''}" onclick="activeMode='${m}';renderAll()"><span>🎮 ${m}</span><span class="pill">${count}</span></button>`;
+      }).join('');
+    }
+
+    function renderMatches() {
+      const s = load();
+      const list = s.matches[activeMode] || [];
+      if (!list.length) {
+        matchList.innerHTML = '<p style="color:var(--muted);font-size:13px">এই মোডে এখনো কোনো ম্যাচ নেই।</p>';
+        return;
+      }
+      matchList.innerHTML = list.map((m, i) => `
+        <div class="item">
+          <div class="head">
+            <div>
+              <strong>${esc(m.title)}</strong>
+              <div style="font-size:12px;color:var(--muted)">Selector: ${esc(m.selector || 'BR Rank')} · Entry: ৳${Number(m.entryFee || 0)} · Prize: <b style="color:#fde68a">${esc(m.prize || '৳0')}</b></div>
+            </div>
+            <button class="btn-r" onclick="deleteMatch(${i})">Delete</button>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <input class="field" id="rid_${i}" value="${esc(m.roomId || '')}" placeholder="Room ID" style="margin:0" />
+            <input class="field" id="rpw_${i}" value="${esc(m.roomPass || '')}" placeholder="Room Password" style="margin:0" />
+          </div>
+          <button class="btn" onclick="saveRoomCredentials(${i})">Save ID & Pass + Notify</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      const s = load();
+      hdrTitle.textContent = `${s.appName} — Staff`;
+      staffLogo.innerHTML = s.appLogo ? `<img src="${s.appLogo}" alt="Logo" />` : 'RBT';
+      const sessionId = sessionStorage.getItem(STAFF_SESSION);
+      const isLoggedIn = Boolean(sessionId);
+      loginCard.style.display = isLoggedIn ? 'none' : 'block';
+      staffBody.style.display = isLoggedIn ? 'block' : 'none';
+      logoutBtn.style.display = isLoggedIn ? 'inline-block' : 'none';
+      if (isLoggedIn) {
+        hdrSub.textContent = `Logged in as Staff: ${sessionId}`;
+        renderModeButtons();
+        renderMatches();
+      }
+    }
+
+    window.addEventListener('storage', renderAll);
+    renderAll();
+  </script>
+</body>
+</html>
