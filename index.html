@@ -223,7 +223,7 @@
       border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); cursor: pointer;
     }
     .mode-thumb { position: relative; height: 106px; background: #1f2430; }
-    .mode-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .mode-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .mode-tag {
       position: absolute; top: 8px; left: 8px;
       background: rgba(0,0,0,0.72); color: #fff; font-size: 10px; font-weight: 700;
@@ -259,7 +259,7 @@
       border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow);
     }
     .match-banner { position: relative; height: 104px; background: #1e2430; }
-    .match-banner img { width: 100%; height: 100%; object-fit: cover; }
+    .match-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .status-badge {
       position: absolute; top: 10px; left: 10px;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff;
@@ -589,6 +589,61 @@
     const SESSION_KEY = "rbt_active_user_v1";
     const THEME_KEY = "rbt_theme_mode";
 
+    const RBT_IDB_NAME = "rbt_media_db_v1";
+    const RBT_IDB_STORE = "images";
+    const idbCache = new Map();
+    let idbPromise = null;
+
+    function rbtOpenDB() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((res, rej) => {
+        if (!("indexedDB" in window)) return rej(new Error("No IndexedDB"));
+        const r = indexedDB.open(RBT_IDB_NAME, 1);
+        r.onupgradeneeded = () => {
+          if (!r.result.objectStoreNames.contains(RBT_IDB_STORE)) {
+            r.result.createObjectStore(RBT_IDB_STORE);
+          }
+        };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => { idbPromise = null; rej(r.error); };
+      });
+      return idbPromise;
+    }
+
+    async function rbtGetImg(k) {
+      if (!k) return "";
+      if (idbCache.has(k)) return idbCache.get(k);
+      try {
+        const db = await rbtOpenDB();
+        const val = await new Promise((res, rej) => {
+          const tx = db.transaction(RBT_IDB_STORE, "readonly");
+          const req = tx.objectStore(RBT_IDB_STORE).get(k);
+          req.onsuccess = () => res(req.result || "");
+          req.onerror = () => rej(req.error);
+        });
+        if (val) idbCache.set(k, val);
+        return val || "";
+      } catch {
+        return "";
+      }
+    }
+
+    async function hydrateIdbImages(root = document) {
+      const imgs = root.querySelectorAll ? root.querySelectorAll("img") : [];
+      for (const img of imgs) {
+        const rawSrc = img.dataset.rbtSrc || img.getAttribute("src") || "";
+        if (rawSrc.startsWith("idb:")) {
+          img.dataset.rbtSrc = rawSrc;
+          const data = await rbtGetImg(rawSrc);
+          if (data && img.src !== data) {
+            img.src = data;
+          } else if (!data && img.dataset.rbtFallback) {
+            img.src = img.dataset.rbtFallback;
+          }
+        }
+      }
+    }
+
     let memoryFallback = {};
 
     function safeGet(key) {
@@ -663,6 +718,10 @@
         const raw = safeGet(SYNC_KEY);
         if (!raw) return base;
         const parsed = JSON.parse(raw);
+        const mergedModes = base.modes.map(dm => {
+          const found = Array.isArray(parsed.modes) ? parsed.modes.find(x => x.id === dm.id) : null;
+          return found ? { ...dm, ...found, img: found.img || dm.img } : dm;
+        });
         return {
           ...base,
           ...parsed,
@@ -670,7 +729,7 @@
           guides: { ...base.guides, ...(parsed.guides || {}) },
           rules: { ...base.rules, ...(parsed.rules || {}) },
           developer: { ...base.developer, ...(parsed.developer || {}) },
-          modes: Array.isArray(parsed.modes) && parsed.modes.length ? parsed.modes : base.modes,
+          modes: mergedModes,
           users: Array.isArray(parsed.users) ? parsed.users : [],
           matches: Array.isArray(parsed.matches) ? parsed.matches : [],
           results: Array.isArray(parsed.results) ? parsed.results : [],
@@ -813,9 +872,18 @@
 
     function renderLogo() {
       const customLogo = safeGet(LOGO_KEY);
-      const html = customLogo ? `<img src="${customLogo}" alt="Logo" />` : "RBT";
-      document.getElementById("authLogo").innerHTML = html;
-      document.getElementById("topLogo").innerHTML = html;
+      const authLogoEl = document.getElementById("authLogo");
+      const topLogoEl = document.getElementById("topLogo");
+      if (!customLogo) {
+        if (authLogoEl) authLogoEl.innerHTML = "RBT";
+        if (topLogoEl) topLogoEl.innerHTML = "RBT";
+        return;
+      }
+      const makeHtml = (fallback) =>
+        `<img src="${customLogo}" data-rbt-src="${customLogo}" data-rbt-fallback="" alt="Logo" onerror="if(this.dataset.rbtSrc&&this.dataset.rbtSrc.startsWith('idb:')){this.style.visibility='hidden';}else{this.parentElement.innerHTML='${fallback}';}" />`;
+      if (authLogoEl) authLogoEl.innerHTML = makeHtml("RBT");
+      if (topLogoEl) topLogoEl.innerHTML = makeHtml("RBT");
+      hydrateIdbImages(document);
     }
 
     function getUserStats(user) {
@@ -837,7 +905,10 @@
     function renderAll() {
       state = loadState();
       currentUser = getCurrentUser();
-      if (!currentUser) return;
+      if (!currentUser) {
+        renderLogo();
+        return;
+      }
 
       renderLogo();
       document.title = state.appName || "Royal Bengal tour";
@@ -857,16 +928,24 @@
       renderMyMatches();
       renderResults();
       renderProfile();
+      hydrateIdbImages(document);
     }
 
     function renderSlider() {
-      const list = state.sliders && state.sliders.length ? state.sliders : defaultState().sliders;
+      const def = defaultState().sliders[0];
+      const list = state.sliders && state.sliders.length ? state.sliders : [def];
       const item = list[sliderIndex % list.length];
-      document.getElementById("sliderImg").src = item.img || "";
+      const imgEl = document.getElementById("sliderImg");
+      const src = item.img || def.img;
+      imgEl.dataset.rbtSrc = src;
+      imgEl.dataset.rbtFallback = def.img;
+      imgEl.src = src.startsWith("idb:") ? "" : src;
+      imgEl.onerror = () => { if (!src.startsWith("idb:")) imgEl.src = def.img; };
       document.getElementById("sliderTitle").textContent = item.title || "WATCH NOW";
       document.getElementById("sliderDots").innerHTML = list.map((_, i) =>
         `<span class="dot ${i === sliderIndex % list.length ? "active" : ""}" onclick="event.stopPropagation();sliderIndex=${i};renderSlider();"></span>`
       ).join("");
+      hydrateIdbImages(imgEl.parentElement);
     }
 
     function openSliderLink() {
@@ -884,12 +963,15 @@
       document.getElementById("availableCountText").textContent = `${upcomingMatches.length} matches available`;
       document.getElementById("modeTotalChip").textContent = `${upcomingMatches.length} matches`;
 
-      document.getElementById("modesGrid").innerHTML = state.modes.map(mode => {
+      const grid = document.getElementById("modesGrid");
+      grid.innerHTML = state.modes.map(mode => {
+        const defMode = DEFAULT_MODES.find(d => d.id === mode.id) || DEFAULT_MODES[0];
         const count = upcomingMatches.filter(m => m.modeId === mode.id).length;
+        const src = mode.img || defMode.img;
         return `
           <div class="mode-card" onclick="openModeMatchesModal('${mode.id}')">
             <div class="mode-thumb">
-              <img src="${mode.img || ""}" alt="${mode.name}" />
+              <img src="${src.startsWith("idb:") ? "" : src}" data-rbt-src="${src}" data-rbt-fallback="${defMode.img}" alt="${mode.name}" onerror="if(!this.dataset.rbtSrc.startsWith('idb:')&&this.src!==this.dataset.rbtFallback){this.src=this.dataset.rbtFallback;}" />
               <span class="mode-tag">${mode.tag || "MODE"}</span>
             </div>
             <div class="mode-body">
@@ -900,6 +982,7 @@
           </div>
         `;
       }).join("");
+      hydrateIdbImages(grid);
     }
 
     function openModeMatchesModal(modeId) {
@@ -1009,10 +1092,12 @@
         const badgeText = currentMatchTab === "upcoming" ? "Upcoming" : (wonAmt > 0 ? `Won ৳${wonAmt}` : "Completed");
         const badgeCls = wonAmt > 0 ? "status-badge won" : "status-badge";
         const mode = state.modes.find(x => x.id === m.modeId);
+        const defMode = DEFAULT_MODES.find(d => d.id === m.modeId) || DEFAULT_MODES[0];
+        const src = mode ? mode.img : defMode.img;
         return `
           <div class="match-card">
             <div class="match-banner">
-              <img src="${mode ? mode.img : ""}" alt="" />
+              <img src="${src.startsWith("idb:") ? "" : src}" data-rbt-src="${src}" data-rbt-fallback="${defMode.img}" alt="" onerror="if(!this.dataset.rbtSrc.startsWith('idb:')&&this.src!==this.dataset.rbtFallback){this.src=this.dataset.rbtFallback;}" />
               <span class="${badgeCls}">${badgeText}</span>
               <span class="match-id">#${m.id}</span>
             </div>
@@ -1029,6 +1114,7 @@
           </div>
         `;
       }).join("");
+      hydrateIdbImages(box);
     }
 
     function openRoomModal(matchId) {
@@ -1058,12 +1144,14 @@
 
       box.innerHTML = filtered.map(r => {
         const mode = state.modes.find(m => m.id === r.modeId);
+        const defMode = DEFAULT_MODES.find(d => d.id === r.modeId) || DEFAULT_MODES[0];
+        const src = mode ? mode.img : defMode.img;
         const myRow = (r.standings || []).find(s => s.uid === currentUser.uid || s.username === currentUser.username);
         const net = myRow ? (Number(myRow.won || 0) - Number(r.entryFee || 0)) : null;
         return `
           <div class="match-card">
             <div class="match-banner">
-              <img src="${mode ? mode.img : ""}" alt="" />
+              <img src="${src.startsWith("idb:") ? "" : src}" data-rbt-src="${src}" data-rbt-fallback="${defMode.img}" alt="" onerror="if(!this.dataset.rbtSrc.startsWith('idb:')&&this.src!==this.dataset.rbtFallback){this.src=this.dataset.rbtFallback;}" />
               <span class="status-badge published">✓ Result Published</span>
               <span class="match-id">#${r.matchId}</span>
             </div>
@@ -1081,6 +1169,7 @@
           </div>
         `;
       }).join("");
+      hydrateIdbImages(box);
     }
 
     function openResultDetail(matchId) {
@@ -1144,6 +1233,7 @@
         document.getElementById("nav-" + p).classList.toggle("active", p === page);
       });
       document.getElementById("page-sub").classList.remove("active");
+      hydrateIdbImages(document);
     }
 
     function openSubPage(name) {
@@ -1428,8 +1518,10 @@
     }
 
     function openModal(html) {
-      document.getElementById("modalSheet").innerHTML = html;
+      const sheet = document.getElementById("modalSheet");
+      sheet.innerHTML = html;
       document.getElementById("modalBackdrop").classList.add("open");
+      hydrateIdbImages(sheet);
     }
 
     function closeModal() {
@@ -1437,8 +1529,38 @@
     }
 
     window.addEventListener("storage", (e) => {
-      if (e.key === SYNC_KEY || e.key === LOGO_KEY) renderAll();
+      if (e.key === SYNC_KEY || e.key === LOGO_KEY) {
+        idbCache.clear();
+        renderAll();
+      }
     });
+
+    (function watchIdbImages() {
+      hydrateIdbImages(document);
+      document.addEventListener("DOMContentLoaded", () => hydrateIdbImages(document));
+      if (document.body) {
+        new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            if (m.type === "childList") {
+              m.addedNodes.forEach(node => {
+                if (node.nodeType === 1) {
+                  if (node.tagName === "IMG") hydrateIdbImages(node.parentElement || document);
+                  else hydrateIdbImages(node);
+                }
+              });
+            } else if (m.type === "attributes" && m.target && m.target.tagName === "IMG") {
+              const src = m.target.getAttribute("src") || "";
+              if (src.startsWith("idb:")) hydrateIdbImages(m.target.parentElement || document);
+            }
+          }
+        }).observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["src"]
+        });
+      }
+    })();
 
     const savedTheme = safeGet(THEME_KEY) || "auto";
     applyTheme(savedTheme);
