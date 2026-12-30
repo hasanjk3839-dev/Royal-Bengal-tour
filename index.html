@@ -414,7 +414,7 @@
         <label class="auth-row" style="justify-content:flex-start;">
           <input type="checkbox" id="regAgree" /> I agree to Terms &amp; Conditions
         </label>
-        <button class="btn-grad" onclick="handleSignUp()">CREATE ACCOUNT</button>
+        <button type="button" class="btn-grad" onclick="handleSignUp()">CREATE ACCOUNT</button>
         <div class="auth-switch">Already have an account? <a onclick="switchAuth('signin')">Sign In</a></div>
       </div>
 
@@ -430,7 +430,7 @@
           <label><input type="checkbox" id="rememberMe" checked /> Remember me</label>
           <a style="color:#ff9c38;cursor:pointer;" onclick="openForgotModal()">Forgot Password?</a>
         </div>
-        <button class="btn-grad" onclick="handleSignIn()">SIGN IN</button>
+        <button type="button" class="btn-grad" onclick="handleSignIn()">SIGN IN</button>
         <div class="auth-switch">New User? <a onclick="switchAuth('signup')">Register Now</a></div>
       </div>
     </div>
@@ -447,10 +447,10 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" onclick="openNotificationsModal()" aria-label="Notifications">
+        <button type="button" class="icon-btn" onclick="openNotificationsModal()" aria-label="Notifications">
           🔔 <span class="badge-dot" id="notifBadge" style="display:none;">0</span>
         </button>
-        <button class="balance-pill" onclick="openSubPage('wallet')">
+        <button type="button" class="balance-pill" onclick="openSubPage('wallet')">
           ৳ <span id="topBalance">0</span> +
         </button>
       </div>
@@ -469,7 +469,7 @@
 
       <div class="tg-bar" onclick="openTelegram()">
         <span>📢</span>
-        <div class="tg-marquee" id="telegramText">প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন এবং অ্যাডমিনের আপডেট দেখুন।</div>
+        <div class="tg-marquee" id="telegramText">প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন এবং অ্যাডমিনের ইনবক্সে আপডেট দেখুন।</div>
       </div>
 
       <div class="section-head">
@@ -488,8 +488,8 @@
       <h2 class="section-title" style="margin-bottom:4px;">My Matches</h2>
       <div class="brand-sub" id="myMatchSummary" style="margin-bottom:12px;">0 upcoming · 0 past</div>
       <div class="tabs">
-        <button class="tab-btn active" id="tabUpcoming" onclick="setMatchTab('upcoming')">Upcoming <span id="upCount">0</span></button>
-        <button class="tab-btn" id="tabPast" onclick="setMatchTab('past')">Past <span id="pastCount">0</span></button>
+        <button type="button" class="tab-btn active" id="tabUpcoming" onclick="setMatchTab('upcoming')">Upcoming <span id="upCount">0</span></button>
+        <button type="button" class="tab-btn" id="tabPast" onclick="setMatchTab('past')">Past <span id="pastCount">0</span></button>
       </div>
       <div id="myMatchesList"></div>
     </section>
@@ -509,7 +509,7 @@
           <div class="avatar" id="profAvatar">R</div>
           <div>
             <div style="font-weight:800;font-size:18px;" id="profName">Player</div>
-            <div style="font-size:12px;color:var(--muted);">ID #<span id="profUid">000000</span> <button style="border:none;background:none;color:var(--accent);font-weight:700;cursor:pointer;" onclick="copyUid()">Copy</button></div>
+            <div style="font-size:12px;color:var(--muted);">ID #<span id="profUid">000000</span> <button type="button" style="border:none;background:none;color:var(--accent);font-weight:700;cursor:pointer;" onclick="copyUid()">Copy</button></div>
           </div>
         </div>
         <div class="stats-row">
@@ -527,32 +527,32 @@
           <div class="wallet-box"><small>Withdrawable</small><div><strong>৳ <span id="profWinning">0</span></strong></div></div>
         </div>
         <div class="wallet-btns">
-          <button class="w-btn light" onclick="openAddMoneyModal()">+ Add Money</button>
-          <button class="w-btn ghost" onclick="openWithdrawModal()">↑ Withdraw</button>
+          <button type="button" class="w-btn light" onclick="openAddMoneyModal()">+ Add Money</button>
+          <button type="button" class="w-btn ghost" onclick="openWithdrawModal()">↑ Withdraw</button>
         </div>
       </div>
 
       <div class="menu-list">
-        <button class="menu-item" onclick="openSubPage('wallet')"><div><strong>Wallet</strong><small>Balance, add money &amp; withdraw</small></div><span>›</span></button>
-        <button class="menu-item" onclick="openSubPage('myprofile')"><div><strong>My Profile</strong><small>Name, email, mobile, password</small></div><span>›</span></button>
-        <button class="menu-item" onclick="openSubPage('transactions')"><div><strong>My Transactions</strong><small>Deposits, withdrawals &amp; match entry</small></div><span>›</span></button>
-        <button class="menu-item" onclick="openSubPage('leaderboard')"><div><strong>Top Players</strong><small>Top 20 prize leaders</small></div><span>›</span></button>
-        <button class="menu-item" onclick="openSubPage('rules')"><div><strong>All Rules</strong><small>Match &amp; fair-play rules</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('wallet')"><div><strong>Wallet</strong><small>Balance, add money &amp; withdraw</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('myprofile')"><div><strong>My Profile</strong><small>Name, email, mobile, password</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('transactions')"><div><strong>My Transactions</strong><small>Deposits, withdrawals &amp; match entry</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('leaderboard')"><div><strong>Top Players</strong><small>Top 20 prize leaders</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('rules')"><div><strong>All Rules</strong><small>Match &amp; fair-play rules</small></div><span>›</span></button>
       </div>
 
       <div class="profile-top">
         <strong>Appearance</strong>
         <div class="brand-sub">Follows your phone's system theme</div>
         <div class="theme-seg">
-          <button id="theme-light" onclick="setThemeMode('light')">Light</button>
-          <button id="theme-dark" onclick="setThemeMode('dark')">Dark</button>
-          <button id="theme-auto" onclick="setThemeMode('auto')">Auto</button>
+          <button type="button" id="theme-light" onclick="setThemeMode('light')">Light</button>
+          <button type="button" id="theme-dark" onclick="setThemeMode('dark')">Dark</button>
+          <button type="button" id="theme-auto" onclick="setThemeMode('auto')">Auto</button>
         </div>
       </div>
 
       <div class="menu-list">
-        <button class="menu-item" onclick="openSubPage('developer')"><div><strong>Developer Profile</strong><small>About &amp; contact</small></div><span>›</span></button>
-        <button class="menu-item" onclick="handleSignOut()"><div style="color:var(--danger);font-weight:700;">Sign Out</div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('developer')"><div><strong>Developer Profile</strong><small>About &amp; contact</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="handleSignOut()"><div style="color:var(--danger);font-weight:700;">Sign Out</div><span>›</span></button>
       </div>
     </section>
 
@@ -560,7 +560,7 @@
     <section id="page-sub" class="page">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <button class="icon-btn" onclick="switchNav('profile')">←</button>
+          <button type="button" class="icon-btn" onclick="switchNav('profile')">←</button>
           <h2 class="section-title" id="subTitle">Sub Page</h2>
         </div>
         <span id="subRightBadge" class="count-chip" style="display:none;"></span>
@@ -568,13 +568,13 @@
       <div id="subContent"></div>
     </section>
 
-    <button class="fab-support" onclick="openSupportModal()" title="Support">🎧</button>
+    <button type="button" class="fab-support" onclick="openSupportModal()" title="Support">🎧</button>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" id="nav-play" onclick="switchNav('play')">🎮<span>Play</span></button>
-      <button class="nav-btn" id="nav-matches" onclick="switchNav('matches')">📋<span>My Matches</span></button>
-      <button class="nav-btn" id="nav-results" onclick="switchNav('results')">📊<span>Results</span></button>
-      <button class="nav-btn" id="nav-profile" onclick="switchNav('profile')">👤<span>Profile</span></button>
+      <button type="button" class="nav-btn active" id="nav-play" onclick="switchNav('play')">🎮<span>Play</span></button>
+      <button type="button" class="nav-btn" id="nav-matches" onclick="switchNav('matches')">📋<span>My Matches</span></button>
+      <button type="button" class="nav-btn" id="nav-results" onclick="switchNav('results')">📊<span>Results</span></button>
+      <button type="button" class="nav-btn" id="nav-profile" onclick="switchNav('profile')">👤<span>Profile</span></button>
     </nav>
   </div>
 
@@ -587,6 +587,29 @@
     const SYNC_KEY = "rbt_shared_sync_v1";
     const LOGO_KEY = "rbt_logo_data_v1";
     const SESSION_KEY = "rbt_active_user_v1";
+    const THEME_KEY = "rbt_theme_mode";
+
+    let memoryFallback = {};
+
+    function safeGet(key) {
+      try { const v = localStorage.getItem(key); if (v !== null) return v; } catch {}
+      try { const v = sessionStorage.getItem(key); if (v !== null) return v; } catch {}
+      return memoryFallback[key] || null;
+    }
+
+    function safeSet(key, val) {
+      let ok = false;
+      try { localStorage.setItem(key, val); ok = true; } catch {}
+      try { sessionStorage.setItem(key, val); ok = true; } catch {}
+      memoryFallback[key] = val;
+      return ok;
+    }
+
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch {}
+      try { sessionStorage.removeItem(key); } catch {}
+      delete memoryFallback[key];
+    }
 
     const DEFAULT_MODES = [
       { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=70" },
@@ -613,10 +636,10 @@
           joinMatch: "https://youtube.com"
         },
         modes: DEFAULT_MODES,
-        matches: [],       // { id, modeId, title, time, entryFee, perKill, winPrize, roomId, roomPass, status: 'upcoming'|'past', joinedUsers: [] }
-        results: [],       // { matchId, modeId, title, playedAt, winPrize, perKill, entryFee, published: true, standings: [{ username, uid, kills, won, rank }] }
-        users: [],         // { uid, username, email, phone, password, deposit, winning, notifications: [] }
-        transactions: [],  // { id, uid, username, type: 'add_money'|'match_entry'|'withdraw', method, amount, trxId, status: 'pending'|'credited'|'debited'|'approved'|'rejected', createdAt }
+        matches: [],
+        results: [],
+        users: [],
+        transactions: [],
         rulesUpdated: "2026-12-30",
         rules: {
           br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।\n• রুম আইডি ও পাসওয়ার্ড ম্যাচ শুরুর ৩-৪ মিনিট আগে অ্যাপে দেওয়া হবে।\n• কিক বা রুম ফুল হলে প্রমাণসহ ভিডিও রাখতে হবে।\n• বাইরে থেকে প্লেয়ার ডাকলে ব্যান করা হবে।",
@@ -637,7 +660,7 @@
     function loadState() {
       const base = defaultState();
       try {
-        const raw = localStorage.getItem(SYNC_KEY);
+        const raw = safeGet(SYNC_KEY);
         if (!raw) return base;
         const parsed = JSON.parse(raw);
         return {
@@ -647,19 +670,24 @@
           guides: { ...base.guides, ...(parsed.guides || {}) },
           rules: { ...base.rules, ...(parsed.rules || {}) },
           developer: { ...base.developer, ...(parsed.developer || {}) },
-          modes: Array.isArray(parsed.modes) && parsed.modes.length ? parsed.modes : base.modes
+          modes: Array.isArray(parsed.modes) && parsed.modes.length ? parsed.modes : base.modes,
+          users: Array.isArray(parsed.users) ? parsed.users : [],
+          matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+          results: Array.isArray(parsed.results) ? parsed.results : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
         };
       } catch {
         return base;
       }
     }
 
-    function saveState(state) {
-      try {
-        localStorage.setItem(SYNC_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn("Storage limit reached", e);
+    function saveState(nextState) {
+      state = nextState;
+      const ok = safeSet(SYNC_KEY, JSON.stringify(nextState));
+      if (!ok) {
+        alert("ব্রাউজার স্টোরেজ ব্লক করা আছে। সাধারণ ব্রাউজার বা লোকাল সার্ভারে খুলে চেষ্টা করুন।");
       }
+      return ok;
     }
 
     let state = loadState();
@@ -671,9 +699,10 @@
     let sliderIndex = 0;
 
     function getCurrentUser() {
-      const uid = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      state = loadState();
+      const uid = safeGet(SESSION_KEY);
       if (!uid) return null;
-      return state.users.find(u => u.uid === uid) || null;
+      return (state.users || []).find(u => String(u.uid) === String(uid)) || null;
     }
 
     function switchAuth(mode) {
@@ -689,61 +718,77 @@
     }
 
     function handleSignUp() {
-      const username = document.getElementById("regUsername").value.trim();
-      const email = document.getElementById("regEmail").value.trim().toLowerCase();
-      const phone = document.getElementById("regPhone").value.trim();
-      const password = document.getElementById("regPassword").value;
-      const agree = document.getElementById("regAgree").checked;
+      try {
+        const username = document.getElementById("regUsername").value.trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
+        const phone = document.getElementById("regPhone").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const agree = document.getElementById("regAgree").checked;
 
-      if (!username || !email || !phone || !password) return alert("সব ঘর পূরণ করুন।");
-      if (!agree) return alert("Terms & Conditions-এ টিক দিন।");
-      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase() || u.email === email)) {
-        return alert("এই ইউজারনেম বা ইমেল দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।");
+        if (!username || !email || !phone || !password) return alert("সব ঘর পূরণ করুন।");
+        if (!agree) return alert("Terms & Conditions-এ টিক দিন।");
+
+        state = loadState();
+        const exists = state.users.some(u =>
+          (u.username || "").toLowerCase() === username.toLowerCase() ||
+          (u.email || "").toLowerCase() === email
+        );
+        if (exists) return alert("এই ইউজারনেম বা ইমেল দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।");
+
+        const newUser = {
+          uid: String(Math.floor(100000 + Math.random() * 900000)),
+          username,
+          email,
+          phone,
+          password,
+          deposit: 0,
+          winning: 0,
+          notifications: [{ id: Date.now(), text: "Royal Bengal tour-এ আপনাকে স্বাগতম!", read: false, time: new Date().toLocaleString() }]
+        };
+
+        state.users.push(newUser);
+        saveState(state);
+        safeSet(SESSION_KEY, newUser.uid);
+        enterApp(newUser);
+      } catch (err) {
+        alert("রেজিস্ট্রেশন এরর: " + (err && err.message ? err.message : err));
       }
-
-      const newUser = {
-        uid: String(Math.floor(100000 + Math.random() * 900000)),
-        username,
-        email,
-        phone,
-        password,
-        deposit: 0,
-        winning: 0,
-        notifications: [{ id: Date.now(), text: "Royal Bengal tour-এ আপনাকে স্বাগতম!", read: false, time: new Date().toLocaleString() }]
-      };
-      state.users.push(newUser);
-      saveState(state);
-      localStorage.setItem(SESSION_KEY, newUser.uid);
-      enterApp(newUser);
     }
 
     function handleSignIn() {
-      const id = document.getElementById("loginId").value.trim().toLowerCase();
-      const password = document.getElementById("loginPassword").value;
-      const remember = document.getElementById("rememberMe").checked;
+      try {
+        const id = document.getElementById("loginId").value.trim().toLowerCase();
+        const password = document.getElementById("loginPassword").value;
+        if (!id || !password) return alert("Username/Email এবং Password দিন।");
 
-      const user = state.users.find(u =>
-        (u.username.toLowerCase() === id || u.email.toLowerCase() === id) && u.password === password
-      );
-      if (!user) return alert("ভুল ইউজারনেম/ইমেল বা পাসওয়ার্ড।");
+        state = loadState();
+        const user = (state.users || []).find(u =>
+          ((u.username || "").toLowerCase() === id || (u.email || "").toLowerCase() === id) &&
+          String(u.password) === String(password)
+        );
+        if (!user) return alert("ভুল ইউজারনেম/ইমেল বা পাসওয়ার্ড।");
 
-      if (remember) localStorage.setItem(SESSION_KEY, user.uid);
-      else sessionStorage.setItem(SESSION_KEY, user.uid);
-      enterApp(user);
+        safeSet(SESSION_KEY, user.uid);
+        enterApp(user);
+      } catch (err) {
+        alert("লগইন এরর: " + (err && err.message ? err.message : err));
+      }
     }
 
     function handleSignOut() {
-      localStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem(SESSION_KEY);
+      safeRemove(SESSION_KEY);
       currentUser = null;
       document.getElementById("appShell").style.display = "none";
       document.getElementById("authScreen").style.display = "flex";
+      switchAuth("signin");
     }
 
     function enterApp(user) {
       currentUser = user;
+      safeSet(SESSION_KEY, user.uid);
       document.getElementById("authScreen").style.display = "none";
       document.getElementById("appShell").style.display = "block";
+      switchNav("play");
       renderAll();
     }
 
@@ -762,12 +807,12 @@
     }
 
     function setThemeMode(mode) {
-      localStorage.setItem("rbt_theme_mode", mode);
+      safeSet(THEME_KEY, mode);
       applyTheme(mode);
     }
 
     function renderLogo() {
-      const customLogo = localStorage.getItem(LOGO_KEY);
+      const customLogo = safeGet(LOGO_KEY);
       const html = customLogo ? `<img src="${customLogo}" alt="Logo" />` : "RBT";
       document.getElementById("authLogo").innerHTML = html;
       document.getElementById("topLogo").innerHTML = html;
@@ -775,11 +820,11 @@
 
     function getUserStats(user) {
       const userResults = state.results.filter(r =>
-        (r.standings || []).some(s => s.uid === user.uid || s.username === user.username)
+        (r.standings || []).some(s => String(s.uid) === String(user.uid) || s.username === user.username)
       );
       let played = 0, kills = 0, won = 0;
       userResults.forEach(r => {
-        const row = (r.standings || []).find(s => s.uid === user.uid || s.username === user.username);
+        const row = (r.standings || []).find(s => String(s.uid) === String(user.uid) || s.username === user.username);
         if (row) {
           played += 1;
           kills += Number(row.kills || 0);
@@ -878,8 +923,8 @@
                   <div><small>ENTRY FEE</small><strong>৳${m.entryFee || 0}</strong></div>
                 </div>
                 ${joined
-                  ? `<button class="outline-btn" disabled>Joined ✓</button>`
-                  : `<button class="btn-grad" onclick="joinMatch('${m.id}')">Join Match (৳${m.entryFee || 0})</button>`}
+                  ? `<button type="button" class="outline-btn" disabled>Joined ✓</button>`
+                  : `<button type="button" class="btn-grad" onclick="joinMatch('${m.id}')">Join Match (৳${m.entryFee || 0})</button>`}
               </div>
             </div>
           `;
@@ -952,7 +997,7 @@
 
       if (!list.length) {
         box.innerHTML = currentMatchTab === "upcoming"
-          ? `<div class="empty-box"><div style="font-size:36px;">📅</div><h4>No upcoming matches</h4><p>Join a tournament from the Play tab and your room details will appear here.</p><button class="btn-grad" style="max-width:200px;margin:10px auto 0;" onclick="switchNav('play')">Browse Matches</button></div>`
+          ? `<div class="empty-box"><div style="font-size:36px;">📅</div><h4>No upcoming matches</h4><p>Join a tournament from the Play tab and your room details will appear here.</p><button type="button" class="btn-grad" style="max-width:200px;margin:10px auto 0;" onclick="switchNav('play')">Browse Matches</button></div>`
           : `<div class="empty-box">No past matches yet.</div>`;
         return;
       }
@@ -979,7 +1024,7 @@
                 <div><small>ENTRY PAID</small><strong>৳${m.entryFee || 0}</strong></div>
                 <div><small>WON AMOUNT</small><strong>৳${wonAmt}</strong></div>
               </div>
-              <button class="outline-btn" onclick="openRoomModal('${m.id}')">🔑 Room Details</button>
+              <button type="button" class="outline-btn" onclick="openRoomModal('${m.id}')">🔑 Room Details</button>
             </div>
           </div>
         `;
@@ -999,7 +1044,7 @@
     function renderResults() {
       const chips = [{ id: "all", name: "All" }, ...state.modes];
       document.getElementById("resultModeChips").innerHTML = chips.map(c =>
-        `<button class="chip-btn ${currentResultMode === c.id ? "active" : ""}" onclick="currentResultMode='${c.id}';renderResults();">${c.name}</button>`
+        `<button type="button" class="chip-btn ${currentResultMode === c.id ? "active" : ""}" onclick="currentResultMode='${c.id}';renderResults();">${c.name}</button>`
       ).join("");
 
       const filtered = state.results.filter(r => r.published !== false && (currentResultMode === "all" || r.modeId === currentResultMode));
@@ -1031,7 +1076,7 @@
                 <div><small>PER KILL</small><strong>৳${r.perKill || 0}</strong></div>
                 <div><small>ENTRY FEE</small><strong>৳${r.entryFee || 0}</strong></div>
               </div>
-              <button class="outline-btn" onclick="openResultDetail('${r.matchId}')">🏆 View Result &amp; Winners</button>
+              <button type="button" class="outline-btn" onclick="openResultDetail('${r.matchId}')">🏆 View Result &amp; Winners</button>
             </div>
           </div>
         `;
@@ -1126,8 +1171,8 @@
               <div class="wallet-box"><small>Winning</small><div><strong>৳ ${win}</strong></div></div>
             </div>
             <div class="wallet-btns">
-              <button class="w-btn light" onclick="openAddMoneyModal()">+ Add Money</button>
-              <button class="w-btn ghost" onclick="openWithdrawModal()">↑ Withdraw</button>
+              <button type="button" class="w-btn light" onclick="openAddMoneyModal()">+ Add Money</button>
+              <button type="button" class="w-btn ghost" onclick="openWithdrawModal()">↑ Withdraw</button>
             </div>
           </div>
           <div class="modes-grid">
@@ -1135,9 +1180,9 @@
             <div class="profile-top"><small style="color:var(--muted);font-weight:700;">WINNING CASH</small><div style="font-size:22px;font-weight:800;">৳ ${win}</div><div class="brand-sub">Withdrawable anytime</div></div>
           </div>
           <div class="menu-list">
-            <button class="menu-item" onclick="window.open('${state.guides.addMoney}','_blank')"><div><strong>কিভাবে টাকা অ্যাড করবেন</strong><small>How to add money?</small></div><span class="count-chip">Watch</span></button>
-            <button class="menu-item" onclick="window.open('${state.guides.roomId}','_blank')"><div><strong>কিভাবে রুম আইডি পাবেন</strong><small>How to collect Room ID?</small></div><span class="count-chip">Watch</span></button>
-            <button class="menu-item" onclick="window.open('${state.guides.joinMatch}','_blank')"><div><strong>কিভাবে ম্যাচে জয়েন করবেন</strong><small>How to join a match?</small></div><span class="count-chip">Watch</span></button>
+            <button type="button" class="menu-item" onclick="window.open('${state.guides.addMoney}','_blank')"><div><strong>কিভাবে টাকা অ্যাড করবেন</strong><small>How to add money?</small></div><span class="count-chip">Watch</span></button>
+            <button type="button" class="menu-item" onclick="window.open('${state.guides.roomId}','_blank')"><div><strong>কিভাবে রুম আইডি পাবেন</strong><small>How to collect Room ID?</small></div><span class="count-chip">Watch</span></button>
+            <button type="button" class="menu-item" onclick="window.open('${state.guides.joinMatch}','_blank')"><div><strong>কিভাবে ম্যাচে জয়েন করবেন</strong><small>How to join a match?</small></div><span class="count-chip">Watch</span></button>
           </div>
         `;
       } else if (name === "myprofile") {
@@ -1157,7 +1202,7 @@
             <input id="oldPass" type="password" class="input-light" placeholder="OldPassword" />
             <input id="newPass" type="password" class="input-light" placeholder="NewPassword" />
             <input id="confPass" type="password" class="input-light" placeholder="Confirm Password" />
-            <button class="btn-grad" onclick="changePassword()">Change Password</button>
+            <button type="button" class="btn-grad" onclick="changePassword()">Change Password</button>
           </div>
         `;
       } else if (name === "transactions") {
@@ -1211,9 +1256,9 @@
 
       box.innerHTML = `
         <div class="chips-scroll">
-          <button class="chip-btn ${currentTxTab === "add_money" ? "active" : ""}" onclick="currentTxTab='add_money';renderTransactionsPage();">Add Money</button>
-          <button class="chip-btn ${currentTxTab === "match_entry" ? "active" : ""}" onclick="currentTxTab='match_entry';renderTransactionsPage();">Match Entry</button>
-          <button class="chip-btn ${currentTxTab === "withdraw" ? "active" : ""}" onclick="currentTxTab='withdraw';renderTransactionsPage();">Withdraw</button>
+          <button type="button" class="chip-btn ${currentTxTab === "add_money" ? "active" : ""}" onclick="currentTxTab='add_money';renderTransactionsPage();">Add Money</button>
+          <button type="button" class="chip-btn ${currentTxTab === "match_entry" ? "active" : ""}" onclick="currentTxTab='match_entry';renderTransactionsPage();">Match Entry</button>
+          <button type="button" class="chip-btn ${currentTxTab === "withdraw" ? "active" : ""}" onclick="currentTxTab='withdraw';renderTransactionsPage();">Withdraw</button>
         </div>
         ${filtered.length ? filtered.map(t => {
           const sign = t.type === "add_money" ? "+" : "-";
@@ -1224,7 +1269,7 @@
               <div>
                 <strong>${t.method || t.type}</strong>
                 <div class="brand-sub">${t.createdAt || ""}</div>
-                ${t.trxId ? `<div class="brand-sub">TxnID: ${t.trxId} <button style="border:none;background:none;color:var(--accent);font-weight:700;cursor:pointer;" onclick="navigator.clipboard?.writeText('${t.trxId}');alert('Copied!')">Copy</button></div>` : ""}
+                ${t.trxId ? `<div class="brand-sub">TxnID: ${t.trxId} <button type="button" style="border:none;background:none;color:var(--accent);font-weight:700;cursor:pointer;" onclick="navigator.clipboard?.writeText('${t.trxId}');alert('Copied!')">Copy</button></div>` : ""}
               </div>
               <div style="text-align:right;">
                 <div class="tx-status ${st}">${sign}৳${t.amount}</div>
@@ -1269,7 +1314,7 @@
       const box = document.getElementById("subContent");
       box.innerHTML = `
         <div class="chips-scroll">
-          ${state.modes.map(m => `<button class="chip-btn ${currentRuleMode === m.id ? "active" : ""}" onclick="currentRuleMode='${m.id}';renderRulesPage();">${m.name}</button>`).join("")}
+          ${state.modes.map(m => `<button type="button" class="chip-btn ${currentRuleMode === m.id ? "active" : ""}" onclick="currentRuleMode='${m.id}';renderRulesPage();">${m.name}</button>`).join("")}
         </div>
         <div class="profile-top">
           <div class="brand-sub" style="margin-bottom:8px;">Updated ${state.rulesUpdated || ""}</div>
@@ -1286,7 +1331,7 @@
         <select id="amMethod" class="input-light"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
         <input id="amAmount" type="number" class="input-light" placeholder="Amount (BDT)" />
         <input id="amTrx" class="input-light" placeholder="Transaction ID (TxnID)" />
-        <button class="btn-grad" onclick="submitAddMoney()">Submit Request</button>
+        <button type="button" class="btn-grad" onclick="submitAddMoney()">Submit Request</button>
       `);
     }
 
@@ -1319,7 +1364,7 @@
         <select id="wdMethod" class="input-light"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
         <input id="wdNumber" class="input-light" placeholder="Account Number" />
         <input id="wdAmount" type="number" class="input-light" placeholder="Amount (BDT)" />
-        <button class="btn-grad" onclick="submitWithdraw()">Request Withdraw</button>
+        <button type="button" class="btn-grad" onclick="submitWithdraw()">Request Withdraw</button>
       `);
     }
 
@@ -1370,7 +1415,7 @@
       openModal(`
         <h3 style="margin:0 0 10px;">Support</h3>
         <p class="brand-sub">অ্যাডমিন বা সাপোর্ট চ্যানেলে যোগাযোগ করুন।</p>
-        <button class="btn-grad" onclick="window.open('${state.supportUrl || state.telegramUrl}','_blank')">Open Support</button>
+        <button type="button" class="btn-grad" onclick="window.open('${state.supportUrl || state.telegramUrl}','_blank')">Open Support</button>
       `);
     }
 
@@ -1378,7 +1423,7 @@
       openModal(`
         <h3 style="margin:0 0 10px;">Forgot Password</h3>
         <p class="brand-sub">অ্যাকাউন্ট রিকভারির জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
-        <button class="btn-grad" onclick="window.open('${state.telegramUrl}','_blank')">Contact Admin</button>
+        <button type="button" class="btn-grad" onclick="window.open('${state.telegramUrl}','_blank')">Contact Admin</button>
       `);
     }
 
@@ -1395,7 +1440,7 @@
       if (e.key === SYNC_KEY || e.key === LOGO_KEY) renderAll();
     });
 
-    const savedTheme = localStorage.getItem("rbt_theme_mode") || "auto";
+    const savedTheme = safeGet(THEME_KEY) || "auto";
     applyTheme(savedTheme);
     renderLogo();
 
