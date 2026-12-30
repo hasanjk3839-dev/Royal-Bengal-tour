@@ -91,42 +91,43 @@
       { id: "cs12", name: "CS 1v1 2v2", img: ASSETS_BASE + "/cs12.jpg" },
       { id: "lwhs", name: "LW HEADSHOT", img: ASSETS_BASE + "/lwhs.jpg" },
       { id: "cshs", name: "CS HEADSHOT", img: ASSETS_BASE + "/cshs.jpg" }
-    ];const RBT_IDB_NAME = "rbt_media_db_v1", RBT_IDB_STORE = "images";
-function rbtOpenDB() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open(RBT_IDB_NAME, 1);
-    r.onupgradeneeded = () => r.result.objectStoreNames.contains(RBT_IDB_STORE) || r.result.createObjectStore(RBT_IDB_STORE);
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-async function rbtSetImg(k, v) {
-  const db = await rbtOpenDB();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(RBT_IDB_STORE, "readwrite");
-    tx.objectStore(RBT_IDB_STORE).put(v, k);
-    tx.oncomplete = () => res(1);
-    tx.onerror = () => rej(tx.error);
-  });
-}
-async function rbtGetImg(k) {
-  const db = await rbtOpenDB();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(RBT_IDB_STORE, "readonly");
-    const r = tx.objectStore(RBT_IDB_STORE).get(k);
-    r.onsuccess = () => res(r.result || "");
-    r.onerror = () => rej(r.error);
-  });
-}
-async function rbtResolveSrc(val, fallback = "") {
-  if (!val) return fallback;
-  if (val.startsWith("idb:")) {
-    const data = await rbtGetImg(val);
-    return data || fallback;
-  }
-  return val;
-}
+    ];
 
+    const RBT_IDB_NAME = "rbt_media_db_v1", RBT_IDB_STORE = "images";
+    function rbtOpenDB() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(RBT_IDB_NAME, 1);
+        r.onupgradeneeded = () => r.result.objectStoreNames.contains(RBT_IDB_STORE) || r.result.createObjectStore(RBT_IDB_STORE);
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function rbtSetImg(k, v) {
+      const db = await rbtOpenDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(RBT_IDB_STORE, "readwrite");
+        tx.objectStore(RBT_IDB_STORE).put(v, k);
+        tx.oncomplete = () => res(1);
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function rbtGetImg(k) {
+      const db = await rbtOpenDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(RBT_IDB_STORE, "readonly");
+        const r = tx.objectStore(RBT_IDB_STORE).get(k);
+        r.onsuccess = () => res(r.result || "");
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function rbtResolveSrc(val, fallback = "") {
+      if (!val) return fallback;
+      if (val.startsWith("idb:")) {
+        const data = await rbtGetImg(val);
+        return data || fallback;
+      }
+      return val;
+    }
 
     let activeSection = "image_upload";
     let toastTimer = null;
@@ -315,15 +316,14 @@ async function rbtResolveSrc(val, fallback = "") {
     }
 
     async function renderChrome() {
-  const state = loadState();
-  const rawLogo = localStorage.getItem(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
-  const logo = await rbtResolveSrc(rawLogo, ASSETS_BASE + "/logo.jpg");
-  const img = document.getElementById("headerLogoImg");
-  if (img) img.src = logo;
-  const nameEl = document.getElementById("headerAppName");
-  if (nameEl) nameEl.textContent = `${state.appName} — Admin`;
-}
-
+      const state = loadState();
+      const rawLogo = localStorage.getItem(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
+      const logo = await rbtResolveSrc(rawLogo, ASSETS_BASE + "/logo.jpg");
+      const img = document.getElementById("headerLogoImg");
+      if (img) img.src = logo;
+      const nameEl = document.getElementById("headerAppName");
+      if (nameEl) nameEl.textContent = `${state.appName} — Admin`;
+    }
 
     function clearStorageImages() {
       const next = loadState();
@@ -358,11 +358,63 @@ async function rbtResolveSrc(val, fallback = "") {
         saveState(next, "Mode Logo URL সেভ হয়েছে!");
       }
     }
-}
-    `;
 
-        
-        
+    function openSection(sec, keepScroll = false) {
+      activeSection = sec || "image_upload";
+      const state = loadState();
+      const titleEl = document.getElementById("drawerTitle");
+      const bodyEl = document.getElementById("drawerBody");
+      if (!titleEl || !bodyEl) return;
+
+      if (sec === "image_upload") {
+        titleEl.textContent = "IMAGE UPLOAD (CROP + URL)";
+        const rawLogo = localStorage.getItem(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
+        const modeCards = (state.modes || []).map((m, i) => `
+          <div class="item-card" style="display:grid;gap:8px;">
+            <div class="row-2">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img class="thumb-11" src="${esc(m.img || "")}" alt="${esc(m.name)}" />
+                <div><strong>${esc(m.name)}</strong><div class="header-sub">${esc(m.id)}</div></div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('mode:${esc(m.id)}','${esc(m.name)} (1:1)',1,1,false)">Crop & Save</button>
+            </div>
+            <div class="row-2">
+              <input id="modeUrl_${i}" value="${esc(m.img || "")}" placeholder="Mode Image URL" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="saveAssetUrl('mode:${esc(m.id)}','modeUrl_${i}')">Save URL</button>
+            </div>
+          </div>
+        `).join("");
+
+        bodyEl.innerHTML = `
+          <div class="item-card" style="display:grid;gap:8px;">
+            <div class="row-2">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img class="thumb-11" src="${esc(rawLogo)}" alt="App Logo" />
+                <div><strong>App Logo</strong><div class="header-sub">1:1 Circle</div></div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('appLogo','App Logo (1:1)',1,1,true)">Crop & Save</button>
+            </div>
+            <div class="row-2">
+              <input id="appLogoUrl" value="${esc(rawLogo)}" placeholder="App Logo URL" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="saveAssetUrl('appLogo','appLogoUrl')">Save URL</button>
+            </div>
+          </div>
+
+          <div class="item-card" style="display:grid;gap:8px;">
+            <div class="row-2">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img class="thumb-11" src="${esc(state.supportLogo || "")}" alt="Support Logo" />
+                <div><strong>Support Logo</strong><div class="header-sub">1:1 Icon</div></div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('supportLogo','Support Logo (1:1)',1,1,false)">Crop & Save</button>
+            </div>
+            <div class="row-2">
+              <input id="supportLogoUrl" value="${esc(state.supportLogo || "")}" placeholder="Support Logo URL" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="saveAssetUrl('supportLogo','supportLogoUrl')">Save URL</button>
+            </div>
+          </div>
+          ${modeCards}
+        `;
       } else if (sec === "image_slider") {
         const s = state.sliders[0] || {};
         titleEl.textContent = "IMAGE SLIDER";
@@ -416,6 +468,8 @@ async function rbtResolveSrc(val, fallback = "") {
           ? state.transactions.map(t => `<div class="item-card"><strong>${esc(t.id)}</strong> — ${esc(t.status || "pending")}</div>`).join("")
           : `<div class="item-card header-sub">কোনো ট্রানজেকশন নেই।</div>`;
       }
+
+      if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function saveSlider() {
@@ -522,49 +576,48 @@ async function rbtResolveSrc(val, fallback = "") {
     }
 
     async function applyCropAndSave() {
-  if (!cropCtxState.img) return;
-  const srcCanvas = document.getElementById("cropCanvas");
-  const isWide = cropCtxState.ratioW === 16;
-  const outW = isWide ? 480 : 256;
-  const outH = Math.max(1, Math.round((outW * cropCtxState.ratioH) / cropCtxState.ratioW));
-  const out = document.createElement("canvas");
-  out.width = outW;
-  out.height = outH;
-  out.getContext("2d").drawImage(srcCanvas, 0, 0, outW, outH);
-  const dataUrl = out.toDataURL("image/jpeg", 0.78);
+      if (!cropCtxState.img) return;
+      const srcCanvas = document.getElementById("cropCanvas");
+      const isWide = cropCtxState.ratioW === 16;
+      const outW = isWide ? 480 : 256;
+      const outH = Math.max(1, Math.round((outW * cropCtxState.ratioH) / cropCtxState.ratioW));
+      const out = document.createElement("canvas");
+      out.width = outW;
+      out.height = outH;
+      out.getContext("2d").drawImage(srcCanvas, 0, 0, outW, outH);
+      const dataUrl = out.toDataURL("image/jpeg", 0.78);
 
-  const target = cropCtxState.target;
-  const idbKey = "idb:" + target;
+      const target = cropCtxState.target;
+      const idbKey = "idb:" + target;
 
-  try {
-    await rbtSetImg(idbKey, dataUrl);
-  } catch {
-    showToast("IndexedDB-তে লোগো সেভ করা যায়নি।");
-    return;
-  }
+      try {
+        await rbtSetImg(idbKey, dataUrl);
+      } catch {
+        showToast("IndexedDB-তে লোগো সেভ করা যায়নি।");
+        return;
+      }
 
-  if (target === "appLogo") {
-    try { localStorage.setItem(LOGO_KEY, idbKey); } catch {}
-    await renderChrome();
-    if (activeSection === "image_upload") openSection("image_upload", true);
-    showToast("App Logo ক্রপ ও সেভ হয়েছে!");
-  } else if (target === "supportLogo") {
-    const next = loadState();
-    next.supportLogo = idbKey;
-    saveState(next, "Support Logo সেভ হয়েছে!");
-  } else if (target === "slider0") {
-    const next = loadState();
-    next.sliders = [{ ...(next.sliders?.[0] || {}), img: idbKey }];
-    saveState(next, "Slider Banner সেভ হয়েছে!");
-  } else if (target.startsWith("mode:")) {
-    const modeId = target.split(":")[1];
-    const next = loadState();
-    next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: idbKey } : m);
-    saveState(next, "Mode Logo সেভ হয়েছে!");
-  }
-  closeCropModal();
-}
-
+      if (target === "appLogo") {
+        try { localStorage.setItem(LOGO_KEY, idbKey); } catch {}
+        await renderChrome();
+        if (activeSection === "image_upload") openSection("image_upload", true);
+        showToast("App Logo ক্রপ ও সেভ হয়েছে!");
+      } else if (target === "supportLogo") {
+        const next = loadState();
+        next.supportLogo = idbKey;
+        saveState(next, "Support Logo সেভ হয়েছে!");
+      } else if (target === "slider0") {
+        const next = loadState();
+        next.sliders = [{ ...(next.sliders?.[0] || {}), img: idbKey }];
+        saveState(next, "Slider Banner সেভ হয়েছে!");
+      } else if (target.startsWith("mode:")) {
+        const modeId = target.split(":")[1];
+        const next = loadState();
+        next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: idbKey } : m);
+        saveState(next, "Mode Logo সেভ হয়েছে!");
+      }
+      closeCropModal();
+    }
 
     (function bindDrag() {
       const c = document.getElementById("cropCanvas");
@@ -593,22 +646,23 @@ async function rbtResolveSrc(val, fallback = "") {
 
     if (isLoggedIn()) mountApp();
     else renderGate();
-      (function watchIdbImages() {
-  async function hydrate() {
-    for (const img of document.querySelectorAll("img")) {
-      const src = img.getAttribute("src") || "";
-      if (src.startsWith("idb:")) {
-        const data = await rbtGetImg(src);
-        if (data && img.src !== data) img.src = data;
-      }
-    }
-  }
-  document.addEventListener("DOMContentLoaded", hydrate);
-  if (document.body) {
-    new MutationObserver(hydrate).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
-  }
-})();
 
+    (function watchIdbImages() {
+      async function hydrate() {
+        for (const img of document.querySelectorAll("img")) {
+          const src = img.getAttribute("src") || "";
+          if (src.startsWith("idb:")) {
+            const data = await rbtGetImg(src);
+            if (data && img.src !== data) img.src = data;
+          }
+        }
+      }
+      hydrate();
+      document.addEventListener("DOMContentLoaded", hydrate);
+      if (document.body) {
+        new MutationObserver(hydrate).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+      }
+    })();
   </script>
 </body>
 </html>
