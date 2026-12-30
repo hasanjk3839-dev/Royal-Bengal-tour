@@ -631,13 +631,15 @@
     async function hydrateIdbImages(root = document) {
       const imgs = root.querySelectorAll ? root.querySelectorAll("img") : [];
       for (const img of imgs) {
+        if (img.dataset.rbtHydrated === "1") continue;
         const rawSrc = img.dataset.rbtSrc || img.getAttribute("src") || "";
         if (rawSrc.startsWith("idb:")) {
           img.dataset.rbtSrc = rawSrc;
           const data = await rbtGetImg(rawSrc);
-          if (data && img.src !== data) {
-            img.src = data;
-          } else if (!data && img.dataset.rbtFallback) {
+          if (data) {
+            img.dataset.rbtHydrated = "1";
+            if (img.src !== data) img.src = data;
+          } else if (img.dataset.rbtFallback) {
             img.src = img.dataset.rbtFallback;
           }
         }
@@ -874,16 +876,29 @@
       const customLogo = safeGet(LOGO_KEY);
       const authLogoEl = document.getElementById("authLogo");
       const topLogoEl = document.getElementById("topLogo");
-      if (!customLogo) {
+      const setFallback = () => {
         if (authLogoEl) authLogoEl.innerHTML = "RBT";
         if (topLogoEl) topLogoEl.innerHTML = "RBT";
-        return;
+      };
+      if (!customLogo) return setFallback();
+
+      const isIdb = customLogo.startsWith("idb:");
+      const makeHtml = () =>
+        `<img src="${isIdb ? "" : customLogo}" data-rbt-src="${customLogo}" data-rbt-hydrated="0" alt="Logo" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="if(!this.dataset.rbtSrc.startsWith('idb:')){this.parentElement.innerHTML='RBT';}" />`;
+
+      if (authLogoEl) authLogoEl.innerHTML = makeHtml();
+      if (topLogoEl) topLogoEl.innerHTML = makeHtml();
+
+      if (isIdb) {
+        rbtGetImg(customLogo).then((data) => {
+          if (!data) return setFallback();
+          idbCache.set(customLogo, data);
+          document.querySelectorAll("#authLogo img, #topLogo img").forEach((img) => {
+            img.dataset.rbtHydrated = "1";
+            img.src = data;
+          });
+        });
       }
-      const makeHtml = (fallback) =>
-        `<img src="${customLogo}" data-rbt-src="${customLogo}" data-rbt-fallback="" alt="Logo" onerror="if(this.dataset.rbtSrc&&this.dataset.rbtSrc.startsWith('idb:')){this.style.visibility='hidden';}else{this.parentElement.innerHTML='${fallback}';}" />`;
-      if (authLogoEl) authLogoEl.innerHTML = makeHtml("RBT");
-      if (topLogoEl) topLogoEl.innerHTML = makeHtml("RBT");
-      hydrateIdbImages(document);
     }
 
     function getUserStats(user) {
@@ -1550,7 +1565,9 @@
               });
             } else if (m.type === "attributes" && m.target && m.target.tagName === "IMG") {
               const src = m.target.getAttribute("src") || "";
-              if (src.startsWith("idb:")) hydrateIdbImages(m.target.parentElement || document);
+              if (src.startsWith("idb:") && m.target.dataset.rbtHydrated !== "1") {
+                hydrateIdbImages(m.target.parentElement || document);
+              }
             }
           }
         }).observe(document.body, {
