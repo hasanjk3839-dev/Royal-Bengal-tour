@@ -11,16 +11,16 @@
     :root{
       --bg1:#1d1538; --bg2:#0b0816; --card:#22174a; --card2:#2d1f61;
       --ink:#f5f2ff; --muted:#b8addb; --line:rgba(255,255,255,.12);
-      --accent:#ff7a00; --accent2:#ff9c2a; --ok:#22c55e; --bad:#ef4444; --info:#38bdf8;
+      --accent:#ff7a00; --accent2:#ff9c2a; --ok:#22c55e; --bad:#ef4444; --info:#38bdf8; --warn:#f59e0b;
     }
     *{box-sizing:border-box;font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at top,#2d1f61 0%,var(--bg1) 38%,var(--bg2) 100%)}
-    .wrap{max-width:560px;margin:0 auto;padding:14px 12px 64px}
+    .wrap{max-width:580px;margin:0 auto;padding:14px 12px 76px}
     .card{background:linear-gradient(180deg,rgba(45,31,97,.92),rgba(23,15,54,.96));border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
     .header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
     .brand{display:flex;align-items:center;gap:10px;min-width:0}
     .logo-btn{width:50px;height:50px;border-radius:50%;border:2px solid rgba(255,156,42,.55);background:#120c29;padding:0;overflow:hidden;cursor:pointer;flex:0 0 auto;display:grid;place-items:center}
-    .logo-btn img{width:100%;height:100%;object-fit:cover}
+    .logo-btn img{width:100%;height:100%;object-fit:cover;display:block}
     .header-title{font-weight:700;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .header-sub{font-size:12px;color:var(--muted)}
     .actions-top{display:flex;gap:6px;flex:0 0 auto}
@@ -30,27 +30,49 @@
     .btn-bad{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5}
     .btn-ghost{background:rgba(255,255,255,.05)}
     .btn-sm{padding:6px 10px;font-size:12px;border-radius:9px}
-    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-    .tile{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;cursor:pointer;color:var(--ink)}
-    .tile strong{display:block;font-size:14px}
-    .tile span{font-size:12px;color:var(--muted)}
-    .drawer{margin-top:12px;background:rgba(12,8,28,.82);border:1px solid var(--line);border-radius:16px;padding:12px}
-    .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+
+    .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+    .dash-card{
+      background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;
+      padding:13px 10px;text-align:center;cursor:pointer;color:var(--ink);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+      transition:transform .12s ease,border-color .15s ease,background .15s ease;
+    }
+    .dash-card:hover{border-color:rgba(255,156,42,.5);background:rgba(255,255,255,.08)}
+    .dash-card.active{background:linear-gradient(135deg,rgba(79,70,229,.88),rgba(59,130,246,.78));border-color:rgba(147,197,253,.65);box-shadow:0 8px 20px rgba(59,130,246,.25)}
+    .dash-card.span-2{grid-column:span 2}
+    .dash-ico{font-size:20px;line-height:1}
+    .dash-lbl{font-size:12.5px;font-weight:700;letter-spacing:.2px}
+
+    .quick-name-bar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+
+    .drawer{margin-top:8px;background:rgba(12,8,28,.86);border:1px solid var(--line);border-radius:16px;padding:12px}
+    .drawer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
     .item-card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
     .row-2{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
-    input,textarea,select{width:100%;background:rgba(10,6,24,.85);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);font-size:13px;outline:none}
+    .row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    input,textarea,select{width:100%;background:rgba(10,6,24,.88);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);font-size:13px;outline:none}
     input:focus,textarea:focus,select:focus{border-color:var(--accent2)}
     .thumb-11{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#120c29;border:1px solid var(--line);flex:0 0 auto}
-    .thumb-1610{width:76px;height:48px;border-radius:8px;object-fit:cover;background:#120c29;border:1px solid var(--line);flex:0 0 auto}
     .thumb-169{width:96px;height:54px;border-radius:8px;object-fit:cover;background:#120c29;border:1px solid var(--line);flex:0 0 auto}
     .gate{max-width:400px;margin:60px auto}
     .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#17102f;border:1px solid rgba(255,156,42,.55);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:9999;box-shadow:0 10px 26px rgba(0,0,0,.5);max-width:92vw;text-align:center}
     .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:9000}
     .modal-bg.open{display:flex}
-    .modal-box{width:100%;max-width:440px;background:#1a1138;border:1px solid var(--line);border-radius:16px;padding:14px}
+    .modal-box{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:#1a1138;border:1px solid var(--line);border-radius:16px;padding:14px}
     .crop-stage{display:grid;place-items:center;background:#090614;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
     canvas#cropCanvas{max-width:100%;border-radius:10px;touch-action:none;cursor:grab}
     .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(56,189,248,.16);color:#7dd3fc}
+    .pill-ok{background:rgba(34,197,94,.18);color:#86efac}
+    .pill-warn{background:rgba(245,158,11,.18);color:#fcd34d}
+    .pill-bad{background:rgba(239,68,68,.18);color:#fca5a5}
+    .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .chip{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer}
+    .chip.active{background:var(--accent);color:#160c00;border-color:transparent}
+    .kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;text-align:center}
+    .kv-box{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:7px}
+    .kv-box small{display:block;font-size:10px;color:var(--muted)}
+    .kv-box strong{font-size:13px}
   </style>
 </head>
 <body>
@@ -76,6 +98,10 @@
     </div>
   </div>
 
+  <div id="detailModal" class="modal-bg" role="dialog" aria-modal="true" onclick="if(event.target===this)closeDetailModal()">
+    <div class="modal-box" id="detailModalBox"></div>
+  </div>
+
   <script>
     const SYNC_KEY = "rbt_shared_sync_v1";
     const LOGO_KEY = "rbt_logo_data_v1";
@@ -85,15 +111,27 @@
     const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
 
     const DEFAULT_MODES = [
-      { id: "br", name: "BR MATCH", img: ASSETS_BASE + "/br.jpg" },
-      { id: "cs", name: "CLASH SQUAD", img: ASSETS_BASE + "/cs.jpg" },
-      { id: "lw", name: "LONE WOLF", img: ASSETS_BASE + "/lw.jpg" },
-      { id: "cs12", name: "CS 1v1 2v2", img: ASSETS_BASE + "/cs12.jpg" },
-      { id: "lwhs", name: "LW HEADSHOT", img: ASSETS_BASE + "/lwhs.jpg" },
-      { id: "cshs", name: "CS HEADSHOT", img: ASSETS_BASE + "/cshs.jpg" }
+      { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: ASSETS_BASE + "/br.jpg" },
+      { id: "cs", name: "CLASH SQUAD", sub: "CS 4V4 Bermuda", tag: "4v4", img: ASSETS_BASE + "/cs.jpg" },
+      { id: "lw", name: "LONE WOLF", sub: "2v2 Iron Cage", tag: "2v2", img: ASSETS_BASE + "/lw.jpg" },
+      { id: "cs12", name: "CS 1v1 2v2", sub: "CS 2V2 Bermuda", tag: "2v2", img: ASSETS_BASE + "/cs12.jpg" },
+      { id: "lwhs", name: "LW HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/lwhs.jpg" },
+      { id: "cshs", name: "CS HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/cshs.jpg" },
+      { id: "ludo", name: "LUDO REGULAR", sub: "Classic Board", tag: "BOARD", img: ASSETS_BASE + "/ludo.jpg" }
+    ];
+
+    const MATCH_MODE_CARDS = [
+      { key: "match_cs4v4", label: "CS 4VS4 MATCH", modeId: "cs", presetTitle: "CS 4v4 Tournament" },
+      { key: "match_br", label: "BR MATCH", modeId: "br", presetTitle: "BR Survival Match" },
+      { key: "match_cs", label: "CS MATCH", modeId: "cs12", presetTitle: "CS 1v1 / 2v2 Match" },
+      { key: "match_lw", label: "LONE WOLF", modeId: "lw", presetTitle: "Lone Wolf 2v2" },
+      { key: "match_ludo", label: "LUDO REGULAR", modeId: "ludo", presetTitle: "Ludo Regular Match" },
+      { key: "match_free", label: "FREE MATCH", modeId: "cshs", presetTitle: "Free Headshot Match" }
     ];
 
     const RBT_IDB_NAME = "rbt_media_db_v1", RBT_IDB_STORE = "images";
+    const idbCache = new Map();
+
     function rbtOpenDB() {
       return new Promise((res, rej) => {
         const r = indexedDB.open(RBT_IDB_NAME, 1);
@@ -107,16 +145,22 @@
       return new Promise((res, rej) => {
         const tx = db.transaction(RBT_IDB_STORE, "readwrite");
         tx.objectStore(RBT_IDB_STORE).put(v, k);
-        tx.oncomplete = () => res(1);
+        tx.oncomplete = () => { idbCache.set(k, v); res(1); };
         tx.onerror = () => rej(tx.error);
       });
     }
     async function rbtGetImg(k) {
+      if (!k) return "";
+      if (idbCache.has(k)) return idbCache.get(k);
       const db = await rbtOpenDB();
       return new Promise((res, rej) => {
         const tx = db.transaction(RBT_IDB_STORE, "readonly");
         const r = tx.objectStore(RBT_IDB_STORE).get(k);
-        r.onsuccess = () => res(r.result || "");
+        r.onsuccess = () => {
+          const val = r.result || "";
+          if (val) idbCache.set(k, val);
+          res(val);
+        };
         r.onerror = () => rej(r.error);
       });
     }
@@ -129,7 +173,9 @@
       return val;
     }
 
-    let activeSection = "image_upload";
+    let activeSection = "users";
+    let ruleModeTab = "br";
+    let userSearch = "";
     let toastTimer = null;
 
     function esc(s) {
@@ -171,15 +217,38 @@
     function defaultState() {
       return {
         appName: "Royal Bengal tour",
+        telegramUrl: "https://t.me/",
+        telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন এবং অ্যাডমিনের ইনবক্সে আপডেট দেখুন।",
+        supportUrl: "https://t.me/",
         supportLogo: ASSETS_BASE + "/support.jpg",
-        sliders: [{ title: "WATCH NOW", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }],
+        paymentNumbers: { bkash: "01700000000", nagad: "01800000000", rocket: "01900000000" },
+        payments: { bkash: "01700000000", nagad: "01800000000", rocket: "01900000000" },
+        sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }],
+        guides: {
+          addMoney: "https://youtube.com",
+          roomId: "https://youtube.com",
+          joinMatch: "https://youtube.com"
+        },
         modes: DEFAULT_MODES.map(m => ({ ...m })),
         users: [],
         transactions: [],
         matches: [],
         results: [],
-        rules: "সব নিয়ম মেনে খেলুন। হ্যাক বা টিমিং করলে অ্যাকাউন্ট ব্যান হবে।",
-        payments: { bkash: "", nagad: "", rocket: "" }
+        rulesUpdated: new Date().toISOString().slice(0, 10),
+        rules: {
+          br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।\n• রুম আইডি ও পাসওয়ার্ড ম্যাচ শুরুর ৩-৪ মিনিট আগে অ্যাপে দেওয়া হবে।",
+          cs: "‼️ Clash Squad নিয়মাবলি:\n• নির্ধারিত সময়ে রুমে প্রবেশ করতে হবে।",
+          lw: "‼️ Lone Wolf নিয়মাবলি:\n• সৎভাবে ম্যাচ খেলুন এবং স্ক্রিন রেকর্ড রাখুন।",
+          cs12: "‼️ CS 1v1 2v2 নিয়মাবলি:\n• ম্যাচ শেষে রেজাল্ট পাবলিশ হওয়া পর্যন্ত অপেক্ষা করুন।",
+          lwhs: "‼️ LW Headshot নিয়মাবলি:\n• শুধু হেডশট নিয়ম মানতে হবে।",
+          cshs: "‼️ CS Headshot নিয়মাবলি:\n• নির্ধারিত সময়ের বাইরে রুম আইডি দাবি করা যাবে না।",
+          ludo: "‼️ Ludo Regular নিয়মাবলি:\n• ফেয়ার প্লে বজায় রাখুন এবং স্ক্রিনশট সংরক্ষণ করুন।"
+        },
+        developer: {
+          about: "Hello! I'm a software developer with expertise in creating tournament management applications.",
+          email: "developer@example.com",
+          whatsapp: "https://wa.me/"
+        }
       };
     }
 
@@ -192,12 +261,29 @@
           const found = Array.isArray(raw.modes) ? raw.modes.find(x => x.id === dm.id) : null;
           return found ? { ...dm, ...found, img: found.img || dm.img } : dm;
         });
+        const mergedPayments = {
+          bkash: raw.paymentNumbers?.bkash ?? raw.payments?.bkash ?? base.paymentNumbers.bkash,
+          nagad: raw.paymentNumbers?.nagad ?? raw.payments?.nagad ?? base.paymentNumbers.nagad,
+          rocket: raw.paymentNumbers?.rocket ?? raw.payments?.rocket ?? base.paymentNumbers.rocket
+        };
+        const mergedRules = typeof raw.rules === "string"
+          ? { ...base.rules, br: raw.rules }
+          : { ...base.rules, ...(raw.rules || {}) };
+
         return {
           ...base,
           ...raw,
+          paymentNumbers: mergedPayments,
+          payments: mergedPayments,
+          guides: { ...base.guides, ...(raw.guides || {}) },
+          developer: { ...base.developer, ...(raw.developer || {}) },
+          rules: mergedRules,
           modes: mergedModes,
           sliders: Array.isArray(raw.sliders) && raw.sliders.length ? raw.sliders : base.sliders,
-          payments: { ...base.payments, ...(raw.payments || {}) }
+          users: Array.isArray(raw.users) ? raw.users : [],
+          transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+          matches: Array.isArray(raw.matches) ? raw.matches : [],
+          results: Array.isArray(raw.results) ? raw.results : []
         };
       } catch {
         return base;
@@ -205,16 +291,17 @@
     }
 
     function saveState(nextState, okMsg) {
+      nextState.payments = { ...(nextState.paymentNumbers || {}) };
       const payload = JSON.stringify(nextState);
       try {
         localStorage.setItem(SYNC_KEY, payload);
         renderChrome();
-        if (activeSection) openSection(activeSection, true);
+        mountApp(true);
         if (okMsg) showToast(okMsg);
       } catch {
         const trimmed = {
           ...nextState,
-          results: (nextState.results || []).slice(0, 10),
+          results: (nextState.results || []).slice(0, 12),
           users: (nextState.users || []).map(u => ({
             ...u,
             notifications: (u.notifications || []).slice(0, 5)
@@ -223,7 +310,7 @@
         try {
           localStorage.setItem(SYNC_KEY, JSON.stringify(trimmed));
           renderChrome();
-          if (activeSection) openSection(activeSection, true);
+          mountApp(true);
           showToast((okMsg || "সেভ হয়েছে") + " (হিস্টোরি হালকা করা হয়েছে)");
         } catch {
           showToast("স্টোরেজ সীমা পূর্ণ! GitHub assets URL ব্যবহার করুন।");
@@ -271,8 +358,26 @@
       `;
     }
 
-    function mountApp() {
+    function getCounts(state) {
+      const users = (state.users || []).length;
+      const pendingAdd = (state.transactions || []).filter(t => t.type === "add_money" && (t.status || "pending") === "pending").length;
+      const pendingWd = (state.transactions || []).filter(t => t.type === "withdraw" && (t.status || "pending") === "pending").length;
+      const uploads = (state.modes || []).filter(m => m.img && m.img.startsWith("idb:")).length + ((localStorage.getItem(LOGO_KEY) || "").startsWith("idb:") ? 1 : 0);
+      const sliders = (state.sliders || []).length;
+      return { users, pendingAdd, pendingWd, uploads, sliders };
+    }
+
+    function mountApp(keepScroll = false) {
+      const prevY = keepScroll ? window.scrollY : 0;
       const state = loadState();
+      const c = getCounts(state);
+
+      const tile = (sec, ico, lbl, extraCls = "") =>
+        `<button type="button" class="dash-card ${activeSection === sec ? "active" : ""} ${extraCls}" onclick="openSection('${sec}')">
+          <span class="dash-ico">${ico}</span>
+          <span class="dash-lbl">${esc(lbl)}</span>
+        </button>`;
+
       document.getElementById("app").innerHTML = `
         <div class="wrap">
           <div class="card">
@@ -292,13 +397,27 @@
               </div>
             </div>
 
-            <div class="grid-2">
-              <button class="tile" onclick="openSection('image_upload')"><strong>IMAGE UPLOAD</strong><span>YouTube Crop + URL</span></button>
-              <button class="tile" onclick="openSection('image_slider')"><strong>IMAGE SLIDER</strong><span>Banner & Link</span></button>
-              <button class="tile" onclick="openSection('password_id')"><strong>PASSWORD & ID</strong><span>Admin & Staff</span></button>
-              <button class="tile" onclick="openSection('rules')"><strong>RULES & APP</strong><span>Settings & Notice</span></button>
-              <button class="tile" onclick="openSection('users')"><strong>USERS</strong><span>Balance & List</span></button>
-              <button class="tile" onclick="openSection('transactions')"><strong>TRANSACTIONS</strong><span>Approve / Reject</span></button>
+            <div class="dash-grid">
+              ${tile("users", "👥", `TOTAL USERS (${c.users})`)}
+              ${tile("add_money", "💵", `ADD MONEY (${c.pendingAdd})`)}
+              ${tile("withdraw", "💸", `WITHDRAW (${c.pendingWd})`)}
+              ${tile("payment_numbers", "📱", "PAYMENT NUMBERS")}
+              ${tile("app_settings", "ℹ️", "APP SETTINGS")}
+              ${tile("rules", "🔑", "ALL RULES")}
+              ${tile("image_upload", "☁️", `IMAGE UPLOAD (${c.uploads})`)}
+              ${tile("image_slider", "🖼️", `IMAGE SLIDER (${c.sliders})`)}
+              ${tile("match_cs4v4", "🎮", "CS 4VS4 MATCH")}
+              ${tile("match_br", "🎮", "BR MATCH")}
+              ${tile("match_cs", "🎮", "CS MATCH")}
+              ${tile("match_lw", "🎮", "LONE WOLF")}
+              ${tile("match_ludo", "🎮", "LUDO REGULAR")}
+              ${tile("match_free", "🎮", "FREE MATCH")}
+              ${tile("password_id", "🔒", "PASSWORD & ID", "span-2")}
+            </div>
+
+            <div class="quick-name-bar">
+              <input id="quickAppName" value="${esc(state.appName)}" placeholder="App Name" />
+              <button type="button" class="btn btn-primary" onclick="saveQuickName()">Save Name</button>
             </div>
 
             <div class="drawer">
@@ -312,7 +431,8 @@
         </div>
       `;
       renderChrome();
-      openSection(activeSection || "image_upload", true);
+      openSection(activeSection || "users", true);
+      if (keepScroll) window.scrollTo(0, prevY);
     }
 
     async function renderChrome() {
@@ -320,16 +440,27 @@
       const rawLogo = localStorage.getItem(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
       const logo = await rbtResolveSrc(rawLogo, ASSETS_BASE + "/logo.jpg");
       const img = document.getElementById("headerLogoImg");
-      if (img) img.src = logo;
+      if (img) {
+        img.dataset.rbtHydrated = "1";
+        img.src = logo;
+      }
       const nameEl = document.getElementById("headerAppName");
       if (nameEl) nameEl.textContent = `${state.appName} — Admin`;
+    }
+
+    function saveQuickName() {
+      const next = loadState();
+      const val = (document.getElementById("quickAppName")?.value || "").trim();
+      if (!val) return showToast("অ্যাপের নাম দিন।");
+      next.appName = val;
+      saveState(next, "অ্যাপের নাম সেভ হয়েছে!");
     }
 
     function clearStorageImages() {
       const next = loadState();
       localStorage.removeItem(LOGO_KEY);
       next.supportLogo = ASSETS_BASE + "/support.jpg";
-      next.sliders = [{ ...(next.sliders?.[0] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: ASSETS_BASE + "/slider.jpg" }];
+      next.sliders = [{ ...(next.sliders?.[0] || { title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com" }), img: ASSETS_BASE + "/slider.jpg" }];
       next.modes = DEFAULT_MODES.map(m => ({ ...m }));
       saveState(next, "পুরোনো ভারী ছবি ক্লিয়ার করে assets লিংক বসানো হয়েছে!");
     }
@@ -338,14 +469,10 @@
       const url = (document.getElementById(inputId)?.value || "").trim();
       if (!url) return showToast("সঠিক URL দিন।");
       if (target === "appLogo") {
-        try {
-          localStorage.setItem(LOGO_KEY, url);
-          renderChrome();
-          if (activeSection === "image_upload") openSection("image_upload", true);
-          showToast("App Logo URL সেভ হয়েছে!");
-        } catch {
-          showToast("App Logo সেভ করা যায়নি।");
-        }
+        localStorage.setItem(LOGO_KEY, url);
+        renderChrome();
+        openSection("image_upload", true);
+        showToast("App Logo URL সেভ হয়েছে!");
         return;
       }
       const next = loadState();
@@ -360,14 +487,140 @@
     }
 
     function openSection(sec, keepScroll = false) {
-      activeSection = sec || "image_upload";
+      activeSection = sec || "users";
+      document.querySelectorAll(".dash-card").forEach(btn => {
+        const fn = btn.getAttribute("onclick") || "";
+        btn.classList.toggle("active", fn.includes(`'${activeSection}'`));
+      });
+
       const state = loadState();
       const titleEl = document.getElementById("drawerTitle");
       const bodyEl = document.getElementById("drawerBody");
       if (!titleEl || !bodyEl) return;
 
-      if (sec === "image_upload") {
-        titleEl.textContent = "IMAGE UPLOAD (CROP + URL)";
+      if (sec === "users") {
+        titleEl.textContent = `TOTAL USERS (${(state.users || []).length})`;
+        const q = userSearch.trim().toLowerCase();
+        const list = (state.users || []).filter(u =>
+          !q ||
+          String(u.uid || u.id || "").toLowerCase().includes(q) ||
+          String(u.username || u.name || "").toLowerCase().includes(q) ||
+          String(u.email || "").toLowerCase().includes(q) ||
+          String(u.phone || "").toLowerCase().includes(q)
+        );
+        bodyEl.innerHTML = `
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input placeholder="Search UID, Username, Email, Phone..." value="${esc(userSearch)}" oninput="userSearch=this.value;openSection('users',true)" />
+          </div>
+          ${list.length ? list.map(u => {
+            const uid = String(u.uid || u.id || "");
+            const name = u.username || u.name || "Player";
+            const dep = Number(u.deposit || 0);
+            const win = Number(u.winning || 0);
+            const bal = (u.deposit !== undefined || u.winning !== undefined) ? (dep + win) : Number(u.balance || 0);
+            return `
+              <div class="item-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <strong>${esc(name)}</strong> <span class="pill">#${esc(uid)}</span>
+                    <div class="header-sub">${esc(u.email || "-")} · ${esc(u.phone || "-")}</div>
+                  </div>
+                  <span class="pill pill-ok">৳${bal}</span>
+                </div>
+                <div class="kv-grid">
+                  <div class="kv-box"><small>Deposit</small><strong>৳${dep}</strong></div>
+                  <div class="kv-box"><small>Winning</small><strong>৳${win}</strong></div>
+                  <div class="kv-box"><small>Status</small><strong>${u.blocked ? "Blocked" : "Active"}</strong></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ok btn-sm" onclick="adjustUserBalance('${esc(uid)}', 50, 'deposit')">+৳50 Dep</button>
+                  <button type="button" class="btn btn-ok btn-sm" onclick="adjustUserBalance('${esc(uid)}', 50, 'winning')">+৳50 Win</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="openEditUserModal('${esc(uid)}')">Edit Balance / Pass</button>
+                  <button type="button" class="btn btn-bad btn-sm" onclick="deleteUser('${esc(uid)}')">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join("") : `<div class="item-card header-sub">কোনো ইউজার পাওয়া যায়নি।</div>`}
+        `;
+      } else if (sec === "add_money" || sec === "withdraw") {
+        const isAdd = sec === "add_money";
+        const txType = isAdd ? "add_money" : "withdraw";
+        titleEl.textContent = isAdd ? "ADD MONEY REQUESTS" : "WITHDRAW REQUESTS";
+        const list = (state.transactions || []).filter(t => t.type === txType);
+        bodyEl.innerHTML = list.length ? list.map(t => {
+          const st = (t.status || "pending").toLowerCase();
+          const pillCls = st === "approved" || st === "credited" ? "pill-ok" : (st === "rejected" ? "pill-bad" : "pill-warn");
+          return `
+            <div class="item-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong>${esc(t.username || t.uid)}</strong> <span class="pill ${pillCls}">${esc(st)}</span>
+                  <div class="header-sub">${esc(t.method || "")} · ৳${esc(t.amount)} · ${esc(t.createdAt || "")}</div>
+                  <div class="header-sub">${isAdd ? "TxnID" : "Number"}: <strong>${esc(t.trxId || "-")}</strong></div>
+                </div>
+                ${st === "pending" ? `
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-ok btn-sm" onclick="decideTx('${esc(t.id)}','approve')">Approve</button>
+                    <button type="button" class="btn btn-bad btn-sm" onclick="decideTx('${esc(t.id)}','reject')">Reject</button>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }).join("") : `<div class="item-card header-sub">কোনো রিকোয়েস্ট নেই।</div>`;
+      } else if (sec === "payment_numbers") {
+        const p = state.paymentNumbers || {};
+        titleEl.textContent = "PAYMENT NUMBERS";
+        bodyEl.innerHTML = `
+          <div class="item-card" style="display:grid;gap:8px;">
+            <label class="header-sub">bKash Number</label>
+            <input id="payBkash" value="${esc(p.bkash || "")}" placeholder="017xxxxxxxx" />
+            <label class="header-sub">Nagad Number</label>
+            <input id="payNagad" value="${esc(p.nagad || "")}" placeholder="018xxxxxxxx" />
+            <label class="header-sub">Rocket Number</label>
+            <input id="payRocket" value="${esc(p.rocket || "")}" placeholder="019xxxxxxxx" />
+            <button type="button" class="btn btn-ok" onclick="savePaymentNumbers()">Save Payment Numbers</button>
+          </div>
+        `;
+      } else if (sec === "app_settings") {
+        const g = state.guides || {};
+        titleEl.textContent = "APP SETTINGS & GUIDES";
+        bodyEl.innerHTML = `
+          <div class="item-card" style="display:grid;gap:8px;">
+            <label class="header-sub">App Name</label>
+            <input id="setAppName" value="${esc(state.appName)}" />
+            <label class="header-sub">Telegram / Notice Text</label>
+            <input id="setTgText" value="${esc(state.telegramText || "")}" />
+            <label class="header-sub">Telegram URL</label>
+            <input id="setTgUrl" value="${esc(state.telegramUrl || "")}" />
+            <label class="header-sub">Support URL</label>
+            <input id="setSupUrl" value="${esc(state.supportUrl || "")}" />
+            <label class="header-sub">Guide: Add Money YouTube</label>
+            <input id="setGuideAdd" value="${esc(g.addMoney || "")}" />
+            <label class="header-sub">Guide: Room ID YouTube</label>
+            <input id="setGuideRoom" value="${esc(g.roomId || "")}" />
+            <label class="header-sub">Guide: Join Match YouTube</label>
+            <input id="setGuideJoin" value="${esc(g.joinMatch || "")}" />
+            <button type="button" class="btn btn-ok" onclick="saveFullAppSettings()">Save App Settings</button>
+          </div>
+        `;
+      } else if (sec === "rules") {
+        titleEl.textContent = "ALL RULES (MODE-WISE)";
+        const modes = state.modes || DEFAULT_MODES;
+        if (!modes.some(m => m.id === ruleModeTab)) ruleModeTab = modes[0]?.id || "br";
+        bodyEl.innerHTML = `
+          <div class="chips">
+            ${modes.map(m => `<button type="button" class="chip ${ruleModeTab === m.id ? "active" : ""}" onclick="ruleModeTab='${esc(m.id)}';openSection('rules',true)">${esc(m.name)}</button>`).join("")}
+          </div>
+          <div class="item-card" style="display:grid;gap:8px;">
+            <label class="header-sub">Updated Date</label>
+            <input id="rulesDate" value="${esc(state.rulesUpdated || "")}" />
+            <textarea id="rulesText" rows="6">${esc((state.rules || {})[ruleModeTab] || "")}</textarea>
+            <button type="button" class="btn btn-ok" onclick="saveModeRule()">Save Rule</button>
+          </div>
+        `;
+      } else if (sec === "image_upload") {
+        titleEl.textContent = "IMAGE UPLOAD (CROP + URL + IDB)";
         const rawLogo = localStorage.getItem(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
         const modeCards = (state.modes || []).map((m, i) => `
           <div class="item-card" style="display:grid;gap:8px;">
@@ -416,18 +669,26 @@
           ${modeCards}
         `;
       } else if (sec === "image_slider") {
-        const s = state.sliders[0] || {};
-        titleEl.textContent = "IMAGE SLIDER";
+        const sliders = state.sliders || [];
+        titleEl.textContent = `IMAGE SLIDER (${sliders.length})`;
         bodyEl.innerHTML = `
-          <div class="item-card" style="display:grid;gap:8px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <img class="thumb-169" src="${esc(s.img || "")}" alt="Slider" />
-              <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('slider0','Slider Banner (16:9)',16,9,false)">Crop & Save</button>
+          ${sliders.map((s, idx) => `
+            <div class="item-card" style="display:grid;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <img class="thumb-169" src="${esc(s.img || "")}" alt="Slider" />
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('slider${idx}','Slider Banner (16:9)',16,9,false)">Crop & Save</button>
+                  ${sliders.length > 1 ? `<button type="button" class="btn btn-bad btn-sm" onclick="deleteSlider(${idx})">Del</button>` : ""}
+                </div>
+              </div>
+              <input id="slTitle_${idx}" placeholder="Title" value="${esc(s.title || "")}" />
+              <input id="slUrl_${idx}" placeholder="YouTube URL" value="${esc(s.youtubeUrl || "")}" />
+              <input id="slImg_${idx}" placeholder="Image URL" value="${esc(s.img || "")}" />
             </div>
-            <input id="sliderTitle" placeholder="Title" value="${esc(s.title || "")}" />
-            <input id="sliderUrl" placeholder="YouTube URL" value="${esc(s.youtubeUrl || "")}" />
-            <input id="sliderImg" placeholder="Image URL" value="${esc(s.img || "")}" />
-            <button type="button" class="btn btn-ok" onclick="saveSlider()">Save Slider</button>
+          `).join("")}
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-ghost" style="flex:1" onclick="addSliderItem()">+ Add Slide</button>
+            <button type="button" class="btn btn-ok" style="flex:1" onclick="saveAllSliders()">Save Sliders</button>
           </div>
         `;
       } else if (sec === "password_id") {
@@ -448,38 +709,325 @@
             <button type="button" class="btn btn-ghost" onclick="saveStaffCreds()">Save Staff Creds</button>
           </div>
         `;
-      } else if (sec === "rules") {
-        titleEl.textContent = "RULES & APP SETTINGS";
+      } else if (sec.startsWith("match_")) {
+        const cardCfg = MATCH_MODE_CARDS.find(x => x.key === sec) || MATCH_MODE_CARDS[0];
+        const modeMatches = (state.matches || []).filter(m => m.modeId === cardCfg.modeId);
+        titleEl.textContent = `${cardCfg.label} (${modeMatches.length})`;
         bodyEl.innerHTML = `
           <div class="item-card" style="display:grid;gap:8px;">
-            <input id="appNameInput" value="${esc(state.appName)}" placeholder="App Name" />
-            <textarea id="rulesInput" rows="4">${esc(state.rules || "")}</textarea>
-            <button type="button" class="btn btn-ok" onclick="saveAppSettings()">Save Settings</button>
+            <strong>Create New ${esc(cardCfg.label)}</strong>
+            <input id="mTitle" placeholder="Match Title" value="${esc(cardCfg.presetTitle)}" />
+            <div class="row-2">
+              <input id="mTime" placeholder="Time (e.g. Today 9:30 PM)" />
+              <input id="mSlots" type="number" placeholder="Slots" value="48" />
+            </div>
+            <div class="row-3">
+              <input id="mEntry" type="number" placeholder="Entry ৳" value="20" />
+              <input id="mPrize" type="number" placeholder="Win ৳" value="500" />
+              <input id="mKill" type="number" placeholder="Per Kill ৳" value="10" />
+            </div>
+            <div class="row-2">
+              <input id="mRoomId" placeholder="Room ID" />
+              <input id="mRoomPass" placeholder="Password" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="createMatch('${esc(cardCfg.modeId)}')">+ Create Match</button>
           </div>
+
+          ${modeMatches.length ? modeMatches.map(m => `
+            <div class="item-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong>${esc(m.title)}</strong> <span class="pill">#${esc(m.id)}</span>
+                  <div class="header-sub">${esc(m.time || "-")} · Joined: ${(m.joinedUsers || []).length}/${esc(m.slots || 48)}</div>
+                </div>
+                <span class="pill ${m.status === "past" ? "pill-ok" : "pill-warn"}">${esc(m.status || "upcoming")}</span>
+              </div>
+              <div class="kv-grid">
+                <div class="kv-box"><small>Entry</small><strong>৳${esc(m.entryFee || 0)}</strong></div>
+                <div class="kv-box"><small>Win</small><strong>৳${esc(m.winPrize || 0)}</strong></div>
+                <div class="kv-box"><small>Per Kill</small><strong>৳${esc(m.perKill || 0)}</strong></div>
+              </div>
+              <div class="row-2" style="margin-bottom:8px;">
+                <input id="rmId_${esc(m.id)}" value="${esc(m.roomId || "")}" placeholder="Room ID" />
+                <input id="rmPass_${esc(m.id)}" value="${esc(m.roomPass || "")}" placeholder="Room Pass" />
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="saveRoomInfo('${esc(m.id)}')">Save Room</button>
+                <button type="button" class="btn btn-ok btn-sm" onclick="openPublishResultModal('${esc(m.id)}')">Publish Result</button>
+                <button type="button" class="btn btn-bad btn-sm" onclick="deleteMatch('${esc(m.id)}')">Delete</button>
+              </div>
+            </div>
+          `).join("") : `<div class="item-card header-sub">এই মোডে এখনো কোনো ম্যাচ নেই।</div>`}
         `;
-      } else if (sec === "users") {
-        titleEl.textContent = "USERS";
-        bodyEl.innerHTML = state.users.length
-          ? state.users.map(u => `<div class="item-card"><strong>${esc(u.name || u.id)}</strong> <span class="pill">৳${esc(u.balance || 0)}</span></div>`).join("")
-          : `<div class="item-card header-sub">কোনো ইউজার নেই।</div>`;
-      } else {
-        titleEl.textContent = "TRANSACTIONS";
-        bodyEl.innerHTML = state.transactions.length
-          ? state.transactions.map(t => `<div class="item-card"><strong>${esc(t.id)}</strong> — ${esc(t.status || "pending")}</div>`).join("")
-          : `<div class="item-card header-sub">কোনো ট্রানজেকশন নেই।</div>`;
       }
 
       if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function saveSlider() {
+    function adjustUserBalance(uid, delta, bucket) {
       const next = loadState();
-      next.sliders = [{
-        title: (document.getElementById("sliderTitle")?.value || "WATCH NOW").trim(),
-        youtubeUrl: (document.getElementById("sliderUrl")?.value || "https://youtube.com").trim(),
-        img: (document.getElementById("sliderImg")?.value || ASSETS_BASE + "/slider.jpg").trim()
-      }];
-      saveState(next, "Slider সেভ হয়েছে!");
+      const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
+      if (!u) return;
+      u[bucket] = Math.max(0, Number(u[bucket] || 0) + delta);
+      saveState(next, `${u.username || u.name}-এর ${bucket} ৳${delta} আপডেট হয়েছে!`);
+    }
+
+    function deleteUser(uid) {
+      if (!confirm("এই ইউজার ডিলিট করবেন?")) return;
+      const next = loadState();
+      next.users = (next.users || []).filter(x => String(x.uid || x.id) !== String(uid));
+      saveState(next, "ইউজার ডিলিট হয়েছে।");
+    }
+
+    function openEditUserModal(uid) {
+      const state = loadState();
+      const u = (state.users || []).find(x => String(x.uid || x.id) === String(uid));
+      if (!u) return;
+      document.getElementById("detailModalBox").innerHTML = `
+        <div class="drawer-head">
+          <strong>Edit User #${esc(uid)}</strong>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeDetailModal()">Close</button>
+        </div>
+        <div style="display:grid;gap:8px;">
+          <label class="header-sub">Deposit Balance</label>
+          <input id="edDep" type="number" value="${Number(u.deposit || 0)}" />
+          <label class="header-sub">Winning Balance</label>
+          <input id="edWin" type="number" value="${Number(u.winning || 0)}" />
+          <label class="header-sub">Reset Password</label>
+          <input id="edPass" value="${esc(u.password || "")}" />
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;">
+            <input id="edBlock" type="checkbox" style="width:auto;" ${u.blocked ? "checked" : ""} /> Block User
+          </label>
+          <button type="button" class="btn btn-primary" onclick="saveEditedUser('${esc(uid)}')">Save User</button>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function saveEditedUser(uid) {
+      const next = loadState();
+      const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
+      if (!u) return;
+      u.deposit = Math.max(0, Number(document.getElementById("edDep")?.value || 0));
+      u.winning = Math.max(0, Number(document.getElementById("edWin")?.value || 0));
+      const np = document.getElementById("edPass")?.value;
+      if (np) u.password = np;
+      u.blocked = !!document.getElementById("edBlock")?.checked;
+      closeDetailModal();
+      saveState(next, "ইউজার তথ্য সেভ হয়েছে!");
+    }
+
+    function decideTx(txId, action) {
+      const next = loadState();
+      const tx = (next.transactions || []).find(t => String(t.id) === String(txId));
+      if (!tx || (tx.status || "pending") !== "pending") return;
+      const u = (next.users || []).find(x => String(x.uid || x.id) === String(tx.uid));
+      const amt = Number(tx.amount || 0);
+
+      if (tx.type === "add_money") {
+        if (action === "approve") {
+          tx.status = "approved";
+          if (u) {
+            u.deposit = Number(u.deposit || 0) + amt;
+            u.notifications = u.notifications || [];
+            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Add Money রিকোয়েস্ট Approve হয়েছে।`, read: false, time: new Date().toLocaleString() });
+          }
+          saveState(next, "Add Money Approve করা হয়েছে!");
+        } else {
+          tx.status = "rejected";
+          if (u) {
+            u.notifications = u.notifications || [];
+            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Add Money রিকোয়েস্ট Reject হয়েছে।`, read: false, time: new Date().toLocaleString() });
+          }
+          saveState(next, "Add Money Reject করা হয়েছে!");
+        }
+      } else if (tx.type === "withdraw") {
+        if (action === "approve") {
+          tx.status = "approved";
+          if (u) {
+            u.notifications = u.notifications || [];
+            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Withdraw রিকোয়েস্ট Paid/Approved হয়েছে।`, read: false, time: new Date().toLocaleString() });
+          }
+          saveState(next, "Withdraw Approve করা হয়েছে!");
+        } else {
+          tx.status = "rejected";
+          if (u) {
+            u.winning = Number(u.winning || 0) + amt;
+            u.notifications = u.notifications || [];
+            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Withdraw Reject হয়ে Winning ব্যালেন্সে ফেরত এসেছে।`, read: false, time: new Date().toLocaleString() });
+          }
+          saveState(next, "Withdraw Reject ও Refund করা হয়েছে!");
+        }
+      }
+    }
+
+    function savePaymentNumbers() {
+      const next = loadState();
+      const p = {
+        bkash: (document.getElementById("payBkash")?.value || "").trim(),
+        nagad: (document.getElementById("payNagad")?.value || "").trim(),
+        rocket: (document.getElementById("payRocket")?.value || "").trim()
+      };
+      next.paymentNumbers = p;
+      next.payments = p;
+      saveState(next, "Payment Numbers সেভ হয়েছে!");
+    }
+
+    function saveFullAppSettings() {
+      const next = loadState();
+      next.appName = (document.getElementById("setAppName")?.value || "Royal Bengal tour").trim();
+      next.telegramText = (document.getElementById("setTgText")?.value || "").trim();
+      next.telegramUrl = (document.getElementById("setTgUrl")?.value || "https://t.me/").trim();
+      next.supportUrl = (document.getElementById("setSupUrl")?.value || "https://t.me/").trim();
+      next.guides = {
+        addMoney: (document.getElementById("setGuideAdd")?.value || "https://youtube.com").trim(),
+        roomId: (document.getElementById("setGuideRoom")?.value || "https://youtube.com").trim(),
+        joinMatch: (document.getElementById("setGuideJoin")?.value || "https://youtube.com").trim()
+      };
+      saveState(next, "App Settings সেভ হয়েছে!");
+    }
+
+    function saveModeRule() {
+      const next = loadState();
+      next.rulesUpdated = (document.getElementById("rulesDate")?.value || new Date().toISOString().slice(0, 10)).trim();
+      next.rules = { ...(next.rules || {}), [ruleModeTab]: document.getElementById("rulesText")?.value || "" };
+      saveState(next, `${ruleModeTab.toUpperCase()} রুলস সেভ হয়েছে!`);
+    }
+
+    function addSliderItem() {
+      const next = loadState();
+      next.sliders = [...(next.sliders || []), { title: "New Banner", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }];
+      saveState(next, "নতুন স্লাইড যোগ হয়েছে!");
+    }
+
+    function deleteSlider(idx) {
+      const next = loadState();
+      next.sliders = (next.sliders || []).filter((_, i) => i !== idx);
+      if (!next.sliders.length) next.sliders = [{ title: "WATCH NOW", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }];
+      saveState(next, "স্লাইড ডিলিট হয়েছে!");
+    }
+
+    function saveAllSliders() {
+      const next = loadState();
+      next.sliders = (next.sliders || []).map((s, idx) => ({
+        title: (document.getElementById(`slTitle_${idx}`)?.value || s.title || "WATCH NOW").trim(),
+        youtubeUrl: (document.getElementById(`slUrl_${idx}`)?.value || s.youtubeUrl || "https://youtube.com").trim(),
+        img: (document.getElementById(`slImg_${idx}`)?.value || s.img || ASSETS_BASE + "/slider.jpg").trim()
+      }));
+      saveState(next, "সব Slider সেভ হয়েছে!");
+    }
+
+    function createMatch(modeId) {
+      const next = loadState();
+      const title = (document.getElementById("mTitle")?.value || "").trim() || "Tournament Match";
+      const match = {
+        id: String(Math.floor(1000 + Math.random() * 9000)),
+        modeId,
+        title,
+        time: (document.getElementById("mTime")?.value || "Today 9:00 PM").trim(),
+        slots: Number(document.getElementById("mSlots")?.value || 48),
+        entryFee: Number(document.getElementById("mEntry")?.value || 0),
+        winPrize: Number(document.getElementById("mPrize")?.value || 0),
+        perKill: Number(document.getElementById("mKill")?.value || 0),
+        roomId: (document.getElementById("mRoomId")?.value || "").trim(),
+        roomPass: (document.getElementById("mRoomPass")?.value || "").trim(),
+        status: "upcoming",
+        joinedUsers: []
+      };
+      next.matches.unshift(match);
+      saveState(next, `ম্যাচ #${match.id} তৈরি হয়েছে!`);
+    }
+
+    function saveRoomInfo(matchId) {
+      const next = loadState();
+      const m = (next.matches || []).find(x => String(x.id) === String(matchId));
+      if (!m) return;
+      m.roomId = (document.getElementById(`rmId_${matchId}`)?.value || "").trim();
+      m.roomPass = (document.getElementById(`rmPass_${matchId}`)?.value || "").trim();
+      saveState(next, `Room ID/Pass সেভ হয়েছে (#${matchId})!`);
+    }
+
+    function deleteMatch(matchId) {
+      if (!confirm("এই ম্যাচ ডিলিট করবেন?")) return;
+      const next = loadState();
+      next.matches = (next.matches || []).filter(x => String(x.id) !== String(matchId));
+      saveState(next, "ম্যাচ ডিলিট হয়েছে।");
+    }
+
+    function openPublishResultModal(matchId) {
+      const state = loadState();
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      if (!m) return;
+      const joined = (m.joinedUsers || []).map(uid => (state.users || []).find(u => String(u.uid || u.id) === String(uid))).filter(Boolean);
+      const rowsHtml = joined.length
+        ? joined.map((u, idx) => `
+          <div class="item-card" style="display:grid;gap:6px;">
+            <strong>${esc(u.username || u.name)} (#${esc(u.uid || u.id)})</strong>
+            <div class="row-3">
+              <input data-uid="${esc(u.uid || u.id)}" data-uname="${esc(u.username || u.name)}" class="res-rank" type="number" placeholder="Rank" value="${idx + 1}" />
+              <input class="res-kills" type="number" placeholder="Kills" value="0" />
+              <input class="res-won" type="number" placeholder="Won ৳" value="${idx === 0 ? Number(m.winPrize || 0) : 0}" />
+            </div>
+          </div>
+        `).join("")
+        : `<div class="header-sub">এই ম্যাচে এখনো কোনো প্লেয়ার জয়েন করেনি।</div>`;
+
+      document.getElementById("detailModalBox").innerHTML = `
+        <div class="drawer-head">
+          <strong>Publish Result — #${esc(matchId)}</strong>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeDetailModal()">Close</button>
+        </div>
+        <div id="resRows">${rowsHtml}</div>
+        <button type="button" class="btn btn-ok" style="width:100%;margin-top:8px;" onclick="submitPublishResult('${esc(matchId)}')">Publish & Credit Winnings</button>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function submitPublishResult(matchId) {
+      const next = loadState();
+      const m = (next.matches || []).find(x => String(x.id) === String(matchId));
+      if (!m) return;
+      const cards = document.querySelectorAll("#resRows .item-card");
+      const standings = [];
+      cards.forEach(card => {
+        const rankInp = card.querySelector(".res-rank");
+        const killsInp = card.querySelector(".res-kills");
+        const wonInp = card.querySelector(".res-won");
+        const uid = rankInp?.dataset.uid || "";
+        const username = rankInp?.dataset.uname || "";
+        const rank = Number(rankInp?.value || 1);
+        const kills = Number(killsInp?.value || 0);
+        const won = Number(wonInp?.value || 0);
+        standings.push({ uid, username, rank, kills, won });
+        if (won > 0 && uid) {
+          const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
+          if (u) {
+            u.winning = Number(u.winning || 0) + won;
+            u.notifications = u.notifications || [];
+            u.notifications.unshift({ id: Date.now() + Math.random(), text: `অভিনন্দন! #${matchId} ম্যাচে আপনি ৳${won} জিতেছেন।`, read: false, time: new Date().toLocaleString() });
+          }
+        }
+      });
+
+      m.status = "past";
+      next.results = (next.results || []).filter(r => String(r.matchId) !== String(matchId));
+      next.results.unshift({
+        matchId: m.id,
+        modeId: m.modeId,
+        title: m.title,
+        entryFee: m.entryFee || 0,
+        winPrize: m.winPrize || 0,
+        perKill: m.perKill || 0,
+        playedAt: new Date().toISOString().replace("T", " ").slice(0, 16),
+        published: true,
+        standings
+      });
+      closeDetailModal();
+      saveState(next, "রেজাল্ট পাবলিশ ও উইনিং বিতরণ সম্পন্ন হয়েছে!");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
     }
 
     function saveAdminCreds() {
@@ -494,13 +1042,6 @@
       const passcode = (document.getElementById("stfPass")?.value || "").trim() || "1111";
       localStorage.setItem(STAFF_AUTH_KEY, JSON.stringify({ id, passcode }));
       showToast("Staff ID & Passcode সেভ হয়েছে!");
-    }
-
-    function saveAppSettings() {
-      const next = loadState();
-      next.appName = (document.getElementById("appNameInput")?.value || "Royal Bengal tour").trim();
-      next.rules = document.getElementById("rulesInput")?.value || "";
-      saveState(next, "Settings সেভ হয়েছে!");
     }
 
     /* CROPPER ENGINE */
@@ -593,22 +1134,24 @@
       try {
         await rbtSetImg(idbKey, dataUrl);
       } catch {
-        showToast("IndexedDB-তে লোগো সেভ করা যায়নি।");
+        showToast("IndexedDB-তে ছবি সেভ করা যায়নি।");
         return;
       }
 
       if (target === "appLogo") {
-        try { localStorage.setItem(LOGO_KEY, idbKey); } catch {}
+        localStorage.setItem(LOGO_KEY, idbKey);
         await renderChrome();
-        if (activeSection === "image_upload") openSection("image_upload", true);
+        mountApp(true);
         showToast("App Logo ক্রপ ও সেভ হয়েছে!");
       } else if (target === "supportLogo") {
         const next = loadState();
         next.supportLogo = idbKey;
         saveState(next, "Support Logo সেভ হয়েছে!");
-      } else if (target === "slider0") {
+      } else if (target.startsWith("slider")) {
+        const idx = Number(target.replace("slider", "")) || 0;
         const next = loadState();
-        next.sliders = [{ ...(next.sliders?.[0] || {}), img: idbKey }];
+        next.sliders = next.sliders || [];
+        next.sliders[idx] = { ...(next.sliders[idx] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: idbKey };
         saveState(next, "Slider Banner সেভ হয়েছে!");
       } else if (target.startsWith("mode:")) {
         const modeId = target.split(":")[1];
@@ -639,8 +1182,8 @@
 
     window.addEventListener("storage", e => {
       if ([SYNC_KEY, LOGO_KEY, ADMIN_AUTH_KEY, STAFF_AUTH_KEY].includes(e.key) && isLoggedIn()) {
-        renderChrome();
-        openSection(activeSection, true);
+        idbCache.clear();
+        mountApp(true);
       }
     });
 
@@ -650,10 +1193,14 @@
     (function watchIdbImages() {
       async function hydrate() {
         for (const img of document.querySelectorAll("img")) {
+          if (img.dataset.rbtHydrated === "1") continue;
           const src = img.getAttribute("src") || "";
           if (src.startsWith("idb:")) {
             const data = await rbtGetImg(src);
-            if (data && img.src !== data) img.src = data;
+            if (data && img.src !== data) {
+              img.dataset.rbtHydrated = "1";
+              img.src = data;
+            }
           }
         }
       }
