@@ -39,7 +39,6 @@
       color: var(--text);
     }
 
-    /* Admin Gate */
     .gate-wrap {
       min-height: 100vh;
       display: flex;
@@ -59,7 +58,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
 
-    .shell { display: none; max-width: 1060px; margin: 0 auto; padding: 16px; }
+    .shell { display: none; max-width: 1080px; margin: 0 auto; padding: 16px; }
     .topbar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -84,11 +83,7 @@
       font-size: 13px;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     .panel { display: none; }
     .panel.active { display: block; }
@@ -129,6 +124,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
     .btn-primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -141,13 +137,7 @@
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
 
-    .badge {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      display: inline-block;
-    }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-block; }
     .badge.pending { background: rgba(217, 119, 6, 0.14); color: #d97706; }
     .badge.credited, .badge.published { background: rgba(18, 148, 90, 0.14); color: var(--success); }
     .badge.approved { background: rgba(29, 111, 242, 0.15); color: var(--blue); }
@@ -155,11 +145,25 @@
 
     .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .muted { color: var(--muted); font-size: 12px; }
+    .mode-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+    .mode-preview {
+      width: 68px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #1f2430;
+    }
   </style>
 </head>
 <body>
 
-  <!-- ADMIN LOGIN -->
   <section id="adminGate" class="gate-wrap">
     <div class="gate-card">
       <h2 style="margin:0 0 6px;">Royal Bengal tour Admin</h2>
@@ -167,20 +171,18 @@
       <label style="color:#d6cec7;">Admin Passcode</label>
       <input id="adminPassInput" type="password" placeholder="Default: admin123" value="admin123" />
       <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px;padding:13px;" onclick="unlockAdmin()">Enter Admin Panel</button>
-      <div style="margin-top:12px;font-size:12px;color:#a79f98;">নিরাপত্তার জন্য পরে প্যানেলের Settings থেকে Passcode পরিবর্তন করে নিন।</div>
+      <div style="margin-top:12px;font-size:12px;color:#a79f98;">ডিফল্ট পাসকোড: <code>admin123</code> (ভেতরের Security/Branding থেকে পরিবর্তন ও সেভ করতে পারবেন)।</div>
     </div>
   </section>
 
-  <!-- ADMIN SHELL -->
   <div id="adminShell" class="shell">
     <header class="topbar">
       <div>
         <h2 style="margin:0;">Admin Panel — <span id="hdrAppName">Royal Bengal tour</span></h2>
-        <div class="muted">Live Sync Key: <code>rbt_shared_sync_v1</code> · User App ও Staff Panel-এর সাথে যুক্ত</div>
+        <div class="muted">Sync Key: <code>rbt_shared_sync_v1</code> · আলাদা Admin প্যানেল</div>
       </div>
       <div class="row-actions">
         <a class="btn btn-ghost" href="index.html" target="_blank">Open User App</a>
-        <a class="btn btn-ghost" href="staff.html" target="_blank">Open Staff Panel</a>
         <button type="button" class="btn btn-danger" onclick="lockAdmin()">Lock</button>
       </div>
     </header>
@@ -189,12 +191,13 @@
 
     <div class="nav-tabs">
       <button type="button" class="tab-btn active" data-tab="matches" onclick="switchTab('matches')">Matches</button>
+      <button type="button" class="tab-btn" data-tab="modes" onclick="switchTab('modes')">Mode Logos</button>
       <button type="button" class="tab-btn" data-tab="results" onclick="switchTab('results')">Results</button>
       <button type="button" class="tab-btn" data-tab="transactions" onclick="switchTab('transactions')">Transactions</button>
       <button type="button" class="tab-btn" data-tab="users" onclick="switchTab('users')">Users</button>
       <button type="button" class="tab-btn" data-tab="rules" onclick="switchTab('rules')">Rules</button>
       <button type="button" class="tab-btn" data-tab="developer" onclick="switchTab('developer')">Developer Profile</button>
-      <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Branding &amp; Links</button>
+      <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Logo, Password &amp; Links</button>
     </div>
 
     <!-- MATCHES -->
@@ -230,6 +233,16 @@
             </table>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- MODE LOGOS -->
+    <section id="tab-modes" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">প্রতিটি মোডের লোগো / ব্যানার ছবি পরিবর্তন</h3>
+        <div class="muted" style="margin-bottom:12px;">ফাইল আপলোড বা ইমেজ URL দিলে ইউজার অ্যাপের Choose Your Mode কার্ডে সাথে সাথে আপডেট হবে।</div>
+        <div id="modeEditorsList"></div>
+        <button type="button" class="btn btn-primary" onclick="saveAllModes()">Save All Mode Logos</button>
       </div>
     </section>
 
@@ -279,7 +292,7 @@
     <section id="tab-transactions" class="panel">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <h3 style="margin:0;">Transactions (Add Money, Match Entry, Withdraw)</h3>
+          <h3 style="margin:0;">Transactions</h3>
           <div class="row-actions">
             <button type="button" class="tab-btn active" id="txf-all" onclick="setTxFilter('all')">All</button>
             <button type="button" class="tab-btn" id="txf-add_money" onclick="setTxFilter('add_money')">Add Money</button>
@@ -312,7 +325,7 @@
     <!-- RULES -->
     <section id="tab-rules" class="panel">
       <div class="card">
-        <h3 style="margin:0 0 8px;">Match Rules Editor (Admin Controlled)</h3>
+        <h3 style="margin:0 0 8px;">Match Rules Editor</h3>
         <label>Mode</label>
         <select id="ruleModeSelect" onchange="loadRuleEditor()"></select>
         <label>Last Updated Date</label>
@@ -327,7 +340,7 @@
     <section id="tab-developer" class="panel">
       <div class="card">
         <h3 style="margin:0 0 8px;">Developer Profile Editor</h3>
-        <label>About Me (যা খুশি লিখুন)</label>
+        <label>About Me</label>
         <textarea id="devAbout"></textarea>
         <label>Gmail / Email</label>
         <input id="devEmail" type="email" placeholder="yourname@gmail.com" />
@@ -337,14 +350,18 @@
       </div>
     </section>
 
-    <!-- BRANDING & LINKS -->
+    <!-- LOGO, PASSWORD & LINKS -->
     <section id="tab-settings" class="panel">
       <div class="grid-2">
         <div class="card">
-          <h3 style="margin:0 0 8px;">App Branding &amp; Payment Numbers</h3>
+          <h3 style="margin:0 0 8px;">App Logo, Name &amp; Payment Numbers</h3>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <img id="appLogoPreview" class="mode-preview" alt="App Logo" />
+            <div class="muted">বর্তমান অ্যাপ লোগো প্রিভিউ</div>
+          </div>
           <label>App Name</label>
           <input id="cfgAppName" />
-          <label>Upload Logo (PNG/JPG)</label>
+          <label>Upload App Logo (PNG/JPG)</label>
           <input id="cfgLogoFile" type="file" accept="image/*" onchange="handleLogoUpload(event)" />
           <label>Telegram URL</label>
           <input id="cfgTgUrl" />
@@ -362,23 +379,28 @@
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 8px;">Slider Banner &amp; How It Works Links</h3>
+          <h3 style="margin:0 0 8px;">Admin Password Change, Slider &amp; Guides</h3>
+          <label>Current Admin Passcode</label>
+          <input id="cfgOldPass" type="password" placeholder="বর্তমান পাসকোড" />
+          <label>New Admin Passcode</label>
+          <input id="cfgNewPass" type="password" placeholder="নতুন পাসকোড" />
+          <label>Confirm New Passcode</label>
+          <input id="cfgConfirmPass" type="password" placeholder="নতুন পাসকোড আবার লিখুন" />
+          <button type="button" class="btn btn-blue" style="margin-top:10px;" onclick="changeAdminPasscode()">Change &amp; Save Passcode</button>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
           <label>Slider Title</label>
           <input id="cfgSlideTitle" />
           <label>Slider Image URL</label>
           <input id="cfgSlideImg" />
           <label>Slider YouTube URL</label>
           <input id="cfgSlideYt" />
-          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
-          <label>Guide: কিভাবে টাকা অ্যাড করবেন (YouTube)</label>
+          <label>Guide: কিভাবে টাকা অ্যাড করবেন</label>
           <input id="cfgGuideAdd" />
-          <label>Guide: কিভাবে রুম আইডি পাবেন (YouTube)</label>
+          <label>Guide: কিভাবে রুম আইডি পাবেন</label>
           <input id="cfgGuideRoom" />
-          <label>Guide: কিভাবে ম্যাচে জয়েন করবেন (YouTube)</label>
+          <label>Guide: কিভাবে ম্যাচে জয়েন করবেন</label>
           <input id="cfgGuideJoin" />
-          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
-          <label>Admin Passcode</label>
-          <input id="cfgAdminPass" />
           <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="saveMediaGuides()">Save Slider &amp; Guides</button>
         </div>
       </div>
@@ -450,7 +472,11 @@
 
     function saveState(next) {
       state = next;
-      localStorage.setItem(SYNC_KEY, JSON.stringify(next));
+      try {
+        localStorage.setItem(SYNC_KEY, JSON.stringify(next));
+      } catch {
+        alert("স্টোরেজ পূর্ণ হয়ে গেছে। বড় ছবির বদলে ছোট সাইজের লোগো/ইমেজ দিন।");
+      }
       renderAll();
     }
 
@@ -484,6 +510,8 @@
     function renderAll() {
       state = loadState();
       document.getElementById("hdrAppName").textContent = state.appName || "Royal Bengal tour";
+      const logo = localStorage.getItem(LOGO_KEY);
+      if (logo) document.getElementById("appLogoPreview").src = logo;
 
       const pendingTx = state.transactions.filter(t => t.status === "pending").length;
       document.getElementById("kpiGrid").innerHTML = `
@@ -497,11 +525,50 @@
       document.getElementById("mMode").innerHTML = modeOptions;
       document.getElementById("ruleModeSelect").innerHTML = modeOptions;
 
+      renderModeEditors();
       renderMatchesTable();
       renderResultSelectors();
       renderResultsTable();
       renderTxTable();
       renderUsersTable();
+    }
+
+    function renderModeEditors() {
+      document.getElementById("modeEditorsList").innerHTML = state.modes.map((m, idx) => `
+        <div class="mode-row">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            <img id="modePrev_${idx}" class="mode-preview" src="${m.img || ""}" alt="${m.name}" />
+            <div><strong>${m.name}</strong><div class="muted">${m.sub || ""}</div></div>
+          </div>
+          <div class="grid-2">
+            <div><label>Image URL</label><input id="modeImg_${idx}" value="${m.img || ""}" oninput="document.getElementById('modePrev_${idx}').src=this.value" /></div>
+            <div><label>Upload Mode Logo/Image</label><input type="file" accept="image/*" onchange="handleModeFile(event, ${idx})" /></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function handleModeFile(e, idx) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const input = document.getElementById("modeImg_" + idx);
+        const prev = document.getElementById("modePrev_" + idx);
+        input.value = reader.result;
+        prev.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAllModes() {
+      const next = loadState();
+      next.modes = next.modes.map((m, idx) => {
+        const el = document.getElementById("modeImg_" + idx);
+        return { ...m, img: el ? el.value.trim() : m.img };
+      });
+      saveState(next);
+      alert("সব মোডের লোগো/ছবি সেভ হয়েছে!");
     }
 
     function createMatch() {
@@ -622,7 +689,6 @@
       const matchRef = next.matches.find(x => x.id === matchId);
       if (matchRef) matchRef.status = "past";
 
-      // Credit winning balance to users
       draftStandings.forEach(row => {
         const u = next.users.find(x => x.uid === row.uid);
         if (u && Number(row.won || 0) > 0) {
@@ -724,7 +790,7 @@
       const next = loadState();
       const tx = next.transactions.find(t => t.id === txId);
       if (!tx || tx.status !== "pending") return;
-      tx.status = "approved"; // Blue badge in user app
+      tx.status = "approved";
       const u = next.users.find(x => x.uid === tx.uid);
       if (u) {
         u.notifications = u.notifications || [];
@@ -805,7 +871,6 @@
       document.getElementById("cfgGuideAdd").value = state.guides.addMoney || "";
       document.getElementById("cfgGuideRoom").value = state.guides.roomId || "";
       document.getElementById("cfgGuideJoin").value = state.guides.joinMatch || "";
-      document.getElementById("cfgAdminPass").value = localStorage.getItem(ADMIN_PASS_KEY) || "admin123";
       loadRuleEditor();
     }
 
@@ -827,7 +892,8 @@
       reader.onload = () => {
         try {
           localStorage.setItem(LOGO_KEY, reader.result);
-          alert("লোগো আপডেট হয়েছে!");
+          document.getElementById("appLogoPreview").src = reader.result;
+          alert("অ্যাপ লোগো সেভ হয়েছে!");
         } catch {
           alert("ইমেজ সাইজ বড়; ছোট লোগো দিন।");
         }
@@ -850,6 +916,20 @@
       alert("Branding & Payment নম্বর সেভ হয়েছে!");
     }
 
+    function changeAdminPasscode() {
+      const currentSaved = localStorage.getItem(ADMIN_PASS_KEY) || "admin123";
+      const oldP = document.getElementById("cfgOldPass").value;
+      const newP = document.getElementById("cfgNewPass").value.trim();
+      const confP = document.getElementById("cfgConfirmPass").value.trim();
+      if (oldP !== currentSaved) return alert("বর্তমান পাসকোড সঠিক নয়।");
+      if (!newP || newP !== confP) return alert("নতুন পাসকোড ও কনফার্ম পাসকোড মিলছে না।");
+      localStorage.setItem(ADMIN_PASS_KEY, newP);
+      document.getElementById("cfgOldPass").value = "";
+      document.getElementById("cfgNewPass").value = "";
+      document.getElementById("cfgConfirmPass").value = "";
+      alert("Admin Passcode সফলভাবে পরিবর্তন ও সেভ হয়েছে!");
+    }
+
     function saveMediaGuides() {
       const next = loadState();
       next.sliders = [{
@@ -862,8 +942,6 @@
         roomId: document.getElementById("cfgGuideRoom").value.trim(),
         joinMatch: document.getElementById("cfgGuideJoin").value.trim()
       };
-      const newPass = document.getElementById("cfgAdminPass").value.trim();
-      if (newPass) localStorage.setItem(ADMIN_PASS_KEY, newPass);
       saveState(next);
       alert("Slider ও Guides সেভ হয়েছে!");
     }
