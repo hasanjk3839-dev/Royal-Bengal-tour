@@ -303,6 +303,11 @@
       const v = encodeURIComponent(String(ver || safeGet(LOCAL_UPDATED_KEY) || Date.now()));
       return `${s}${s.includes("?") ? "&" : "?"}v=${v}`;
     };
+    const toImgSrc = (raw, fallback) => {
+      if (isDataUrl(raw)) return String(raw).trim();
+      if (isHttpsUrl(raw)) return withCacheBust(raw);
+      return fallback;
+    };
     function showToast(msg) { const el = appToast; el.textContent = msg; el.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.style.display = "none", 2400); }
     let memoryFallback = {};
     const safeGet = k => { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch {} return memoryFallback[k] ?? null; };
@@ -311,6 +316,7 @@
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const getSavedAvatar = uid => { const v = safeGet(AVATAR_KEY_PREFIX + String(uid || "")); return isValidImg(v) ? v : ""; };
     const setSavedAvatar = (uid, src) => { if (uid && isValidImg(src)) safeSet(AVATAR_KEY_PREFIX + String(uid), src); };
+    function safeRender(fn, label) { try { fn(); } catch (err) { console.error(label || "Render error:", err); } }
 
     const DEFAULT_MODES = [
       { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: ASSETS_BASE + "/br.jpg" },
@@ -337,20 +343,23 @@
       const b = defaultState();
       if (!p || typeof p !== "object") return b;
       const mergedModes = b.modes.map(dm => {
-        const f = Array.isArray(p.modes) ? p.modes.find(x => x.id === dm.id) : null;
+        const f = Array.isArray(p.modes) ? p.modes.find(x => x && x.id === dm.id) : null;
         return f ? { ...dm, ...f, img: isValidImg(f.img) ? f.img : dm.img } : dm;
       });
       const sliders = Array.isArray(p.sliders) && p.sliders.length
-        ? p.sliders.map(s => ({ ...s, img: isValidImg(s.img) ? s.img : b.sliders[0].img }))
+        ? p.sliders.map(s => ({ ...(s || {}), img: isValidImg(s?.img) ? s.img : b.sliders[0].img }))
         : b.sliders;
       return {
         ...b, ...p,
+        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
+        rules: { ...b.rules, ...(p.rules || {}) },
+        developer: { ...b.developer, ...(p.developer || {}) },
         logoUrl: isValidImg(p.logoUrl) ? p.logoUrl : b.logoUrl,
         sliders, modes: mergedModes,
-        users: Array.isArray(p.users) ? p.users : [],
-        matches: Array.isArray(p.matches) ? p.matches : [],
-        results: Array.isArray(p.results) ? p.results : [],
-        transactions: Array.isArray(p.transactions) ? p.transactions : []
+        users: Array.isArray(p.users) ? p.users.filter(Boolean) : [],
+        matches: Array.isArray(p.matches) ? p.matches.filter(Boolean) : [],
+        results: Array.isArray(p.results) ? p.results.filter(Boolean) : [],
+        transactions: Array.isArray(p.transactions) ? p.transactions.filter(Boolean) : []
       };
     }
 
@@ -364,21 +373,25 @@
         });
         if (!res.ok) return null;
         const row = (await res.json())?.[0];
-        if (!row?.data) return null;
+        if (!row?.data || typeof row.data !== "object") return null;
 
         const prev = loadState();
         const normalized = normalizeState(row.data);
         const remoteTime = Date.parse(row.updated_at || 0) || 0;
         const localTime = Date.parse(safeGet(LOCAL_UPDATED_KEY) || 0) || 0;
 
-        if (localTime > remoteTime && (prev.matches.length || prev.sliders.length)) {
-          if (!normalized.matches.length) normalized.matches = prev.matches;
-          if (!normalized.sliders.length) normalized.sliders = prev.sliders;
+        if (localTime > remoteTime) {
+          if (!normalized.matches.length && prev.matches.length) normalized.matches = prev.matches;
+          if (!normalized.sliders.length && prev.sliders.length) normalized.sliders = prev.sliders;
+          if (!normalized.results.length && prev.results.length) normalized.results = prev.results;
+          if (!normalized.transactions.length && prev.transactions.length) normalized.transactions = prev.transactions;
+          if (!normalized.users.length && prev.users.length) normalized.users = prev.users;
+        } else {
+          if (!normalized.matches.length && prev.matches.length) normalized.matches = prev.matches;
+          if (!normalized.results.length && prev.results.length) normalized.results = prev.results;
+          if (!normalized.transactions.length && prev.transactions.length) normalized.transactions = prev.transactions;
+          if (!normalized.users.length && prev.users.length) normalized.users = prev.users;
         }
-        if (!normalized.matches.length && prev.matches.length) normalized.matches = prev.matches;
-        if (!normalized.results.length && prev.results.length) normalized.results = prev.results;
-        if (!normalized.transactions.length && prev.transactions.length) normalized.transactions = prev.transactions;
-        if (!normalized.users.length && prev.users.length) normalized.users = prev.users;
 
         const cleanRemoteLogo = isHttpsUrl(row.logo_url) ? row.logo_url.trim() : normalized.logoUrl;
         safeSet(LOGO_KEY, cleanRemoteLogo);
@@ -539,7 +552,7 @@
 
     function renderLogo() {
       const raw = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
-      const src = isHttpsUrl(raw) ? withCacheBust(raw) : (ASSETS_BASE + "/logo.jpg");
+      const src = toImgSrc(raw, ASSETS_BASE + "/logo.jpg");
       const html = `<img src="${esc(src)}" alt="Logo" onerror="this.onerror=null;this.src='${ASSETS_BASE}/logo.jpg';" />`;
       authLogo.innerHTML = html;
       topLogo.innerHTML = html;
@@ -549,22 +562,26 @@
       state = loadState();
       const freshUser = getCurrentUser();
       if (freshUser) currentUser = freshUser;
-      renderLogo();
+      safeRender(() => renderLogo(), "Logo");
       if (!currentUser) return;
       document.title = state.appName || "Royal Bengal tour";
       appTitle.textContent = state.appName || "Royal Bengal tour";
       telegramText.textContent = state.telegramText || "";
       topBalance.textContent = Number(currentUser.deposit || 0) + Number(currentUser.winning || 0);
-      renderSlider(); renderModes(); renderMyMatches(); renderResults(); renderProfile();
+      safeRender(() => renderSlider(), "Slider");
+      safeRender(() => renderModes(), "Modes");
+      safeRender(() => renderMyMatches(), "MyMatches");
+      safeRender(() => renderResults(), "Results");
+      safeRender(() => renderProfile(), "Profile");
     }
 
     function renderSlider() {
-      const list = state.sliders?.length ? state.sliders : defaultState().sliders;
-      const item = list[sliderIndex % list.length];
-      const fallback = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
-      const rawImg = isValidImg(item.img) ? item.img : fallback;
+      const list = Array.isArray(state.sliders) && state.sliders.length ? state.sliders : defaultState().sliders;
+      const item = list[sliderIndex % list.length] || defaultState().sliders[0];
+      const fallback = ASSETS_BASE + "/logo.jpg";
+      const rawImg = isValidImg(item.img) ? item.img : (isValidImg(state.logoUrl) ? state.logoUrl : fallback);
       sliderImg.onerror = () => { sliderImg.onerror = null; sliderImg.src = fallback; };
-      sliderImg.src = isHttpsUrl(rawImg) ? withCacheBust(rawImg) : rawImg;
+      sliderImg.src = toImgSrc(rawImg, fallback);
       sliderTitle.textContent = item.title || "WATCH NOW";
       sliderDots.innerHTML = list.map((_, i) => `<span class="dot ${i === sliderIndex % list.length ? "active" : ""}" onclick="event.stopPropagation();sliderIndex=${i};renderSlider();"></span>`).join("");
     }
@@ -572,23 +589,23 @@
     function openTelegram() { if (state.telegramUrl) window.open(state.telegramUrl, "_blank"); }
 
     function renderModes() {
-      const up = state.matches.filter(m => m.status !== "past");
+      const up = (state.matches || []).filter(m => m && m.status !== "past");
       availableCountText.textContent = `${up.length} matches available`;
       modeTotalChip.textContent = `${up.length} matches`;
       const modes = Array.isArray(state.modes) && state.modes.length ? state.modes : DEFAULT_MODES;
-      const fallback = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      const fallback = ASSETS_BASE + "/logo.jpg";
       modesGrid.innerHTML = modes.map(mode => {
         const def = DEFAULT_MODES.find(d => d.id === mode.id) || DEFAULT_MODES[0];
         const raw = isValidImg(mode.img) ? mode.img : def.img;
-        const src = isHttpsUrl(raw) ? withCacheBust(raw) : raw;
-        return `<div class="mode-card" onclick="openModeMatchesModal('${mode.id}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="mode-tag">${esc(mode.tag)}</span></div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
+        const src = toImgSrc(raw, def.img);
+        return `<div class="mode-card" onclick="openModeMatchesModal('${esc(mode.id)}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" onerror="this.onerror=null;this.src='${esc(def.img)}'||'${fallback}';" /><span class="mode-tag">${esc(mode.tag)}</span></div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
       }).join("");
     }
 
     function openModeMatchesModal(modeId) {
       const mode = state.modes.find(m => m.id === modeId);
       const list = state.matches.filter(m => m.modeId === modeId && m.status !== "past");
-      openModal(`<h3 style="margin:0 0 12px;">${esc(mode?.name || "Matches")} (${list.length})</h3>${list.length ? list.map(m => `<div class="match-card">${m.bannerImg ? `<div class="match-banner"><img src="${esc(withCacheBust(m.bannerImg))}" /></div>` : ""}<div class="match-body"><strong>${esc(m.title)}</strong><div class="stats-3"><div><small>WIN</small><strong>৳${m.winPrize||0}</strong></div><div><small>KILL</small><strong>৳${m.perKill||0}</strong></div><div><small>ENTRY</small><strong>৳${m.entryFee||0}</strong></div></div><button type="button" class="btn-green" style="width:100%;" onclick="confirmJoin('${esc(m.id)}')">${(m.joinedUsers||[]).includes(currentUser.uid) ? "Joined ✓" : "Join Match"}</button></div></div>`).join("") : `<div class="empty-box">কোনো ম্যাচ নেই।</div>`}`);
+      openModal(`<h3 style="margin:0 0 12px;">${esc(mode?.name || "Matches")} (${list.length})</h3>${list.length ? list.map(m => `<div class="match-card">${m.bannerImg ? `<div class="match-banner"><img src="${esc(toImgSrc(m.bannerImg, ASSETS_BASE + "/logo.jpg"))}" onerror="this.parentElement.style.display='none';" /></div>` : ""}<div class="match-body"><strong>${esc(m.title)}</strong><div class="stats-3"><div><small>WIN</small><strong>৳${m.winPrize||0}</strong></div><div><small>KILL</small><strong>৳${m.perKill||0}</strong></div><div><small>ENTRY</small><strong>৳${m.entryFee||0}</strong></div></div><button type="button" class="btn-green" style="width:100%;" onclick="confirmJoin('${esc(m.id)}')">${(m.joinedUsers||[]).includes(currentUser.uid) ? "Joined ✓" : "Join Match"}</button></div></div>`).join("") : `<div class="empty-box">কোনো ম্যাচ নেই।</div>`}`);
     }
 
     async function confirmJoin(matchId) {
@@ -629,7 +646,7 @@
       profName.textContent = currentUser.username || "Player";
       profUid.textContent = currentUser.uid || "000000";
       const av = isValidImg(currentUser.avatar) ? currentUser.avatar : getSavedAvatar(currentUser.uid);
-      const avSrc = isHttpsUrl(av) ? withCacheBust(av) : (isDataUrl(av) ? av : "");
+      const avSrc = toImgSrc(av, "");
       profAvatar.innerHTML = avSrc ? `<img src="${esc(avSrc)}" alt="Avatar" onerror="this.parentElement.textContent='${esc((currentUser.username||'P').slice(0,1).toUpperCase())}';" />` : esc((currentUser.username||"P").slice(0,1).toUpperCase());
       const dep = Number(currentUser.deposit||0), win = Number(currentUser.winning||0);
       profTotalBal.textContent = dep + win; profDeposit.textContent = dep; profWinning.textContent = win;
@@ -656,7 +673,8 @@
         subContent.innerHTML = top.map((u,i) => `<div class="tx-item"><div>#${i+1} <strong>${esc(u.username)}</strong></div><strong>৳${Number(u.winning||0)}</strong></div>`).join("") || `<div class="empty-box">খালি</div>`;
       } else if (name === "myprofile") {
         const av = isValidImg(currentUser.avatar) ? currentUser.avatar : getSavedAvatar(currentUser.uid);
-        subContent.innerHTML = `<div class="profile-top"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><div class="avatar-wrap" onclick="triggerAvatarUpload()"><div class="avatar">${isValidImg(av)?`<img src="${esc(isHttpsUrl(av)?withCacheBust(av):av)}" />`:esc((currentUser.username||'P').slice(0,1).toUpperCase())}</div><span class="avatar-cam">📷</span></div><button type="button" class="btn-green" onclick="triggerAvatarUpload()">ছবি বদলান</button></div><input id="editName" class="input-light" value="${esc(currentUser.username)}" /><input id="editPhone" class="input-light" value="${esc(currentUser.phone||"")}" /><input id="editPass" class="input-light" value="${esc(currentUser.password||"")}" /><button class="btn-grad" onclick="saveProfileEdit()">Save Profile</button></div>`;
+        const avSrc = toImgSrc(av, "");
+        subContent.innerHTML = `<div class="profile-top"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><div class="avatar-wrap" onclick="triggerAvatarUpload()"><div class="avatar">${avSrc?`<img src="${esc(avSrc)}" />`:esc((currentUser.username||'P').slice(0,1).toUpperCase())}</div><span class="avatar-cam">📷</span></div><button type="button" class="btn-green" onclick="triggerAvatarUpload()">ছবি বদলান</button></div><input id="editName" class="input-light" value="${esc(currentUser.username)}" /><input id="editPhone" class="input-light" value="${esc(currentUser.phone||"")}" /><input id="editPass" class="input-light" value="${esc(currentUser.password||"")}" /><button class="btn-grad" onclick="saveProfileEdit()">Save Profile</button></div>`;
       } else if (name === "rules") subContent.innerHTML = `<div class="profile-top" style="white-space:pre-line;">${esc(state.rules?.br || "")}</div>`;
       else if (name === "developer") {
         const d = state.developer || {};
