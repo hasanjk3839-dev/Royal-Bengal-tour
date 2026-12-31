@@ -72,11 +72,15 @@ jobs:
                   applicationId "{pkg}"
                   minSdk 23
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "1.1"
                 }}
                 buildTypes {{
                   release {{ minifyEnabled false }}
+                }}
+                compileOptions {{
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
                 }}
               }}
               ''')
@@ -87,8 +91,9 @@ jobs:
             with open(f"{folder}/app/src/main/AndroidManifest.xml", "w") as f:
               f.write(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
                 <uses-permission android:name="android.permission.INTERNET" />
+                <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
                 <application android:label="@string/app_name" android:usesCleartextTraffic="true">
-                  <activity android:name=".MainActivity" android:exported="true">
+                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                     <intent-filter>
                       <action android:name="android.intent.action.MAIN" />
                       <category android:name="android.intent.category.LAUNCHER" />
@@ -102,19 +107,32 @@ jobs:
               f.write(f'''package com.royalbengaltour.wrapper;
               import android.app.Activity;
               import android.os.Bundle;
+              import android.webkit.WebChromeClient;
               import android.webkit.WebSettings;
               import android.webkit.WebView;
               import android.webkit.WebViewClient;
+              import android.widget.Toast;
               public class MainActivity extends Activity {{
                 @Override protected void onCreate(Bundle savedInstanceState) {{
                   super.onCreate(savedInstanceState);
-                  WebView wv = new WebView(this);
-                  WebSettings s = wv.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  wv.setWebViewClient(new WebViewClient());
-                  wv.loadUrl("{url}");
-                  setContentView(wv);
+                  try {{
+                    WebView wv = new WebView(this);
+                    WebSettings s = wv.getSettings();
+                    s.setJavaScriptEnabled(true);
+                    s.setDomStorageEnabled(true);
+                    s.setLoadWithOverviewMode(true);
+                    s.setUseWideViewPort(true);
+                    wv.setWebChromeClient(new WebChromeClient());
+                    wv.setWebViewClient(new WebViewClient() {{
+                      @Override public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {{
+                        Toast.makeText(MainActivity.this, "Load error: " + description, Toast.LENGTH_SHORT).show();
+                      }}
+                    }});
+                    wv.loadUrl("{url}");
+                    setContentView(wv);
+                  }} catch (Throwable e) {{
+                    Toast.makeText(this, "App error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                  }}
                 }}
               }}
               ''')
