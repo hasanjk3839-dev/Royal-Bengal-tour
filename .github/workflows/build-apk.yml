@@ -166,6 +166,7 @@ jobs:
           (cd "$ROOT/user_app" && ./gradlew clean assembleDebug --no-daemon)
           APK="$ROOT/user_app/app/build/outputs/apk/debug/app-debug.apk"
           ls -lh "$APK"
+          unzip -l "$APK"
           SIZE=$(stat -c%s "$APK")
           echo "User APK bytes: $SIZE"
           test "$SIZE" -gt 100000
@@ -179,6 +180,7 @@ jobs:
           (cd "$ROOT/admin_app" && ./gradlew clean assembleDebug --no-daemon)
           APK="$ROOT/admin_app/app/build/outputs/apk/debug/app-debug.apk"
           ls -lh "$APK"
+          unzip -l "$APK"
           SIZE=$(stat -c%s "$APK")
           echo "Admin APK bytes: $SIZE"
           test "$SIZE" -gt 100000
