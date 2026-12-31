@@ -293,6 +293,12 @@
     const LOCAL_UPDATED_KEY = "rbt_local_updated_at_v1";
     const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
 
+    const getAuthHeaders = (extra = {}) => {
+      const h = { apikey: SUPABASE_KEY, ...extra };
+      if (/^eyJ/i.test(String(SUPABASE_KEY || ""))) h.Authorization = `Bearer ${SUPABASE_KEY}`;
+      return h;
+    };
+
     let isPushingCloud = false, isUploadingPhoto = false, toastTimer = null;
     const isHttpsUrl = v => /^https?:\/\//i.test(String(v || "").trim());
     const isDataUrl = v => /^data:image\//i.test(String(v || "").trim());
@@ -369,7 +375,7 @@
       if ((isPushingCloud || isUploadingPhoto) && !force) return null;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?id=eq.${encodeURIComponent(RBT_ROW_ID)}&select=data,logo_url,updated_at`, {
-          headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+          headers: getAuthHeaders()
         });
         if (!res.ok) return null;
         const row = (await res.json())?.[0];
@@ -426,7 +432,7 @@
         safeSet(LOCAL_UPDATED_KEY, updatedAt);
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Prefer": "resolution=merge-duplicates,return=representation" },
+          headers: getAuthHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=representation" }),
           body: JSON.stringify([{ id: RBT_ROW_ID, data: { ...(stateObj || {}), logoUrl: safeLogoUrl }, logo_url: safeLogoUrl, updated_at: updatedAt }])
         });
         return res.ok;
@@ -481,7 +487,7 @@
           const path = `avatar_${currentUser.uid}_${Date.now()}.${ext}`;
           const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
             method: "POST",
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": file.type || "image/jpeg", "x-upsert": "true" },
+            headers: getAuthHeaders({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
             body: file
           });
           if (upRes.ok) finalUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
@@ -598,7 +604,7 @@
         const def = DEFAULT_MODES.find(d => d.id === mode.id) || DEFAULT_MODES[0];
         const raw = isValidImg(mode.img) ? mode.img : def.img;
         const src = toImgSrc(raw, def.img);
-        return `<div class="mode-card" onclick="openModeMatchesModal('${esc(mode.id)}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" onerror="this.onerror=null;this.src='${esc(def.img)}'||'${fallback}';" /><span class="mode-tag">${esc(mode.tag)}</span></div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
+        return `<div class="mode-card" onclick="openModeMatchesModal('${esc(mode.id)}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="mode-tag">${esc(mode.tag)}</span></div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
       }).join("");
     }
 
@@ -662,10 +668,17 @@
     }
 
     function copyUid() { navigator.clipboard?.writeText(currentUser.uid); showToast("UID কপি হয়েছে!"); }
-    function switchNav(page) { ["play","matches","results","profile"].forEach(p => { document.getElementById("page-"+p).classList.toggle("active", p===page); document.getElementById("nav-"+p).classList.toggle("active", p===page); }); pageSub.classList.remove("active"); }
+    function switchNav(page) {
+      ["play","matches","results","profile"].forEach(p => {
+        document.getElementById("page-"+p).classList.toggle("active", p===page);
+        document.getElementById("nav-"+p).classList.toggle("active", p===page);
+      });
+      document.getElementById("page-sub").classList.remove("active");
+    }
     function openSubPage(name) {
       ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
-      pageSub.classList.add("active"); subTitle.textContent = name.toUpperCase();
+      document.getElementById("page-sub").classList.add("active");
+      subTitle.textContent = name.toUpperCase();
       if (name === "wallet") subContent.innerHTML = `<div class="wallet-hero"><div>৳ ${Number(currentUser.deposit||0)+Number(currentUser.winning||0)}</div><div class="wallet-btns" style="margin-top:10px;"><button class="w-btn light" onclick="openAddMoneyModal()">+ Add Money</button><button class="w-btn ghost" onclick="openWithdrawModal()">↑ Withdraw</button></div></div>`;
       else if (name === "transactions") subContent.innerHTML = state.transactions.filter(t => t.uid === currentUser.uid).map(t => `<div class="tx-item"><div><strong>${esc(t.method)}</strong><div class="brand-sub">${esc(t.status)}</div></div><strong>৳${t.amount}</strong></div>`).join("") || `<div class="empty-box">খালি</div>`;
       else if (name === "leaderboard") {
