@@ -135,7 +135,19 @@
 
     const RBT_IDB_NAME = "rbt_media_db_v1", RBT_IDB_STORE = "images";
     const idbCache = new Map();
+    const ADMIN_LOCKS = new Set();
     let isPushingCloud = false;
+
+    function rbtRunLocked(lockKey, fn) {
+      if (ADMIN_LOCKS.has(lockKey)) {
+        showToast("আগের কাজটি এখনো চলছে, একটু অপেক্ষা করুন।");
+        return null;
+      }
+      ADMIN_LOCKS.add(lockKey);
+      return Promise.resolve()
+        .then(fn)
+        .finally(() => ADMIN_LOCKS.delete(lockKey));
+    }
 
     function rbtOpenDB() {
       return new Promise((res, rej) => {
@@ -331,10 +343,16 @@
           }])
         });
         if (!res.ok) {
-          console.warn("Admin Supabase push failed:", await res.text());
+          const errText = await res.text().catch(() => "");
+          console.warn("Admin Supabase push failed:", res.status, errText);
+          showToast(`ক্লাউড সিঙ্ক ব্যর্থ (${res.status}) — RLS/Key চেক করুন`);
+          return false;
         }
+        return true;
       } catch (e) {
         console.warn("Admin Supabase push error:", e);
+        showToast("ক্লাউড সিঙ্কে নেটওয়ার্ক সমস্যা হয়েছে");
+        return false;
       } finally {
         isPushingCloud = false;
       }
@@ -352,7 +370,10 @@
             }
           }
         );
-        if (!res.ok) return null;
+        if (!res.ok) {
+          console.warn("Admin Supabase pull failed:", res.status);
+          return null;
+        }
         const rows = await res.json();
         const row = rows && rows[0];
         if (!row || !row.data || typeof row.data !== "object") return null;
@@ -385,10 +406,11 @@
       try {
         localStorage.setItem(SYNC_KEY, payload);
         localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
-        pushStateToCloud(normalized);
+        pushStateToCloud(normalized).then(ok => {
+          if (ok && okMsg) showToast(okMsg);
+        });
         renderChrome();
         mountApp(true);
-        if (okMsg) showToast(okMsg);
       } catch {
         const trimmed = normalizeState({
           ...normalized,
@@ -401,10 +423,11 @@
         try {
           localStorage.setItem(SYNC_KEY, JSON.stringify(trimmed));
           localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
-          pushStateToCloud(trimmed);
+          pushStateToCloud(trimmed).then(ok => {
+            if (ok) showToast((okMsg || "সেভ হয়েছে") + " (হিস্টোরি হালকা করা হয়েছে)");
+          });
           renderChrome();
           mountApp(true);
-          showToast((okMsg || "সেভ হয়েছে") + " (হিস্টোরি হালকা করা হয়েছে)");
         } catch {
           showToast("স্টোরেজ সীমা পূর্ণ! GitHub assets URL ব্যবহার করুন।");
         }
@@ -543,43 +566,49 @@
     }
 
     function saveQuickName() {
-      const next = loadState();
-      const val = (document.getElementById("quickAppName")?.value || "").trim();
-      if (!val) return showToast("অ্যাপের নাম দিন।");
-      next.appName = val;
-      saveState(next, "অ্যাপের নাম সেভ হয়েছে!");
+      return rbtRunLocked("saveQuickName", () => {
+        const next = loadState();
+        const val = (document.getElementById("quickAppName")?.value || "").trim();
+        if (!val) return showToast("অ্যাপের নাম দিন।");
+        next.appName = val;
+        saveState(next, "অ্যাপের নাম সেভ হয়েছে!");
+      });
     }
 
     function clearStorageImages() {
-      const next = loadState();
-      localStorage.removeItem(LOGO_KEY);
-      next.supportLogo = ASSETS_BASE + "/support.jpg";
-      next.sliders = [{ ...(next.sliders?.[0] || { title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com" }), img: ASSETS_BASE + "/slider.jpg" }];
-      next.modes = DEFAULT_MODES.map(m => ({ ...m }));
-      saveState(next, "পুরোনো ভারী ছবি ক্লিয়ার করে assets লিংক বসানো হয়েছে!");
+      return rbtRunLocked("clearStorageImages", () => {
+        const next = loadState();
+        localStorage.removeItem(LOGO_KEY);
+        next.supportLogo = ASSETS_BASE + "/support.jpg";
+        next.sliders = [{ ...(next.sliders?.[0] || { title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com" }), img: ASSETS_BASE + "/slider.jpg" }];
+        next.modes = DEFAULT_MODES.map(m => ({ ...m }));
+        saveState(next, "পুরোনো ভারী ছবি ক্লিয়ার করে assets লিংক বসানো হয়েছে!");
+      });
     }
 
     function saveAssetUrl(target, inputId) {
-      const url = (document.getElementById(inputId)?.value || "").trim();
-      if (!url) return showToast("সঠিক URL দিন।");
-      if (target === "appLogo") {
-        localStorage.setItem(LOGO_KEY, url);
-        localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
-        pushStateToCloud(loadState());
-        renderChrome();
-        openSection("image_upload", true, false);
-        showToast("App Logo URL সেভ হয়েছে!");
-        return;
-      }
-      const next = loadState();
-      if (target === "supportLogo") {
-        next.supportLogo = url;
-        saveState(next, "Support Logo URL সেভ হয়েছে!");
-      } else if (target.startsWith("mode:")) {
-        const modeId = target.split(":")[1];
-        next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: url } : m);
-        saveState(next, "Mode Logo URL সেভ হয়েছে!");
-      }
+      return rbtRunLocked("saveAssetUrl:" + target, async () => {
+        const url = (document.getElementById(inputId)?.value || "").trim();
+        if (!url) return showToast("সঠিক URL দিন।");
+        if (target === "appLogo") {
+          localStorage.setItem(LOGO_KEY, url);
+          localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
+          const ok = await pushStateToCloud(loadState());
+          renderChrome();
+          openSection("image_upload", true, false);
+          if (ok) showToast("App Logo URL সেভ হয়েছে!");
+          return;
+        }
+        const next = loadState();
+        if (target === "supportLogo") {
+          next.supportLogo = url;
+          saveState(next, "Support Logo URL সেভ হয়েছে!");
+        } else if (target.startsWith("mode:")) {
+          const modeId = target.split(":")[1];
+          next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: url } : m);
+          saveState(next, "Mode Logo URL সেভ হয়েছে!");
+        }
+      });
     }
 
     async function openSection(sec, keepScroll = false, shouldPull = true) {
@@ -862,18 +891,22 @@
     }
 
     function adjustUserBalance(uid, delta, bucket) {
-      const next = loadState();
-      const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
-      if (!u) return;
-      u[bucket] = Math.max(0, Number(u[bucket] || 0) + delta);
-      saveState(next, `${u.username || u.name}-এর ${bucket} ৳${delta} আপডেট হয়েছে!`);
+      return rbtRunLocked("bal:" + uid + ":" + bucket, () => {
+        const next = loadState();
+        const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
+        if (!u) return;
+        u[bucket] = Math.max(0, Number(u[bucket] || 0) + delta);
+        saveState(next, `${u.username || u.name}-এর ${bucket} ৳${delta} আপডেট হয়েছে!`);
+      });
     }
 
     function deleteUser(uid) {
       if (!confirm("এই ইউজার ডিলিট করবেন?")) return;
-      const next = loadState();
-      next.users = (next.users || []).filter(x => String(x.uid || x.id) !== String(uid));
-      saveState(next, "ইউজার ডিলিট হয়েছে।");
+      return rbtRunLocked("delUser:" + uid, () => {
+        const next = loadState();
+        next.users = (next.users || []).filter(x => String(x.uid || x.id) !== String(uid));
+        saveState(next, "ইউজার ডিলিট হয়েছে।");
+      });
     }
 
     function openEditUserModal(uid) {
@@ -902,93 +935,103 @@
     }
 
     function saveEditedUser(uid) {
-      const next = loadState();
-      const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
-      if (!u) return;
-      u.deposit = Math.max(0, Number(document.getElementById("edDep")?.value || 0));
-      u.winning = Math.max(0, Number(document.getElementById("edWin")?.value || 0));
-      const np = (document.getElementById("edPass")?.value || "").trim();
-      if (np) u.password = np;
-      u.blocked = !!document.getElementById("edBlock")?.checked;
-      closeDetailModal();
-      saveState(next, "ইউজার তথ্য সেভ হয়েছে!");
+      return rbtRunLocked("editUser:" + uid, () => {
+        const next = loadState();
+        const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
+        if (!u) return;
+        u.deposit = Math.max(0, Number(document.getElementById("edDep")?.value || 0));
+        u.winning = Math.max(0, Number(document.getElementById("edWin")?.value || 0));
+        const np = (document.getElementById("edPass")?.value || "").trim();
+        if (np) u.password = np;
+        u.blocked = !!document.getElementById("edBlock")?.checked;
+        closeDetailModal();
+        saveState(next, "ইউজার তথ্য সেভ হয়েছে!");
+      });
     }
 
     function decideTx(txId, action) {
-      const next = loadState();
-      const tx = (next.transactions || []).find(t => String(t.id) === String(txId));
-      if (!tx || (tx.status || "pending") !== "pending") return;
-      const u = (next.users || []).find(x => String(x.uid || x.id) === String(tx.uid));
-      const amt = Number(tx.amount || 0);
+      return rbtRunLocked("tx:" + txId, () => {
+        const next = loadState();
+        const tx = (next.transactions || []).find(t => String(t.id) === String(txId));
+        if (!tx || (tx.status || "pending") !== "pending") return;
+        const u = (next.users || []).find(x => String(x.uid || x.id) === String(tx.uid));
+        const amt = Number(tx.amount || 0);
 
-      if (tx.type === "add_money") {
-        if (action === "approve") {
-          tx.status = "approved";
-          if (u) {
-            u.deposit = Number(u.deposit || 0) + amt;
-            u.notifications = u.notifications || [];
-            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Add Money রিকোয়েস্ট Approve হয়েছে।`, read: false, time: new Date().toLocaleString() });
+        if (tx.type === "add_money") {
+          if (action === "approve") {
+            tx.status = "approved";
+            if (u) {
+              u.deposit = Number(u.deposit || 0) + amt;
+              u.notifications = u.notifications || [];
+              u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Add Money রিকোয়েস্ট Approve হয়েছে।`, read: false, time: new Date().toLocaleString() });
+            }
+            saveState(next, "Add Money Approve করা হয়েছে!");
+          } else {
+            tx.status = "rejected";
+            if (u) {
+              u.notifications = u.notifications || [];
+              u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Add Money রিকোয়েস্ট Reject হয়েছে।`, read: false, time: new Date().toLocaleString() });
+            }
+            saveState(next, "Add Money Reject করা হয়েছে!");
           }
-          saveState(next, "Add Money Approve করা হয়েছে!");
-        } else {
-          tx.status = "rejected";
-          if (u) {
-            u.notifications = u.notifications || [];
-            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Add Money রিকোয়েস্ট Reject হয়েছে।`, read: false, time: new Date().toLocaleString() });
+        } else if (tx.type === "withdraw") {
+          if (action === "approve") {
+            tx.status = "approved";
+            if (u) {
+              u.notifications = u.notifications || [];
+              u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Withdraw রিকোয়েস্ট Paid/Approved হয়েছে।`, read: false, time: new Date().toLocaleString() });
+            }
+            saveState(next, "Withdraw Approve করা হয়েছে!");
+          } else {
+            tx.status = "rejected";
+            if (u) {
+              u.winning = Number(u.winning || 0) + amt;
+              u.notifications = u.notifications || [];
+              u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Withdraw Reject হয়ে Winning ব্যালেন্সে ফেরত এসেছে।`, read: false, time: new Date().toLocaleString() });
+            }
+            saveState(next, "Withdraw Reject ও Refund করা হয়েছে!");
           }
-          saveState(next, "Add Money Reject করা হয়েছে!");
         }
-      } else if (tx.type === "withdraw") {
-        if (action === "approve") {
-          tx.status = "approved";
-          if (u) {
-            u.notifications = u.notifications || [];
-            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Withdraw রিকোয়েস্ট Paid/Approved হয়েছে।`, read: false, time: new Date().toLocaleString() });
-          }
-          saveState(next, "Withdraw Approve করা হয়েছে!");
-        } else {
-          tx.status = "rejected";
-          if (u) {
-            u.winning = Number(u.winning || 0) + amt;
-            u.notifications = u.notifications || [];
-            u.notifications.unshift({ id: Date.now(), text: `আপনার ৳${amt} Withdraw Reject হয়ে Winning ব্যালেন্সে ফেরত এসেছে।`, read: false, time: new Date().toLocaleString() });
-          }
-          saveState(next, "Withdraw Reject ও Refund করা হয়েছে!");
-        }
-      }
+      });
     }
 
     function savePaymentNumbers() {
-      const next = loadState();
-      const p = {
-        bkash: (document.getElementById("payBkash")?.value || "").trim(),
-        nagad: (document.getElementById("payNagad")?.value || "").trim(),
-        rocket: (document.getElementById("payRocket")?.value || "").trim()
-      };
-      next.paymentNumbers = p;
-      next.payments = p;
-      saveState(next, "Payment Numbers সেভ হয়েছে!");
+      return rbtRunLocked("savePaymentNumbers", () => {
+        const next = loadState();
+        const p = {
+          bkash: (document.getElementById("payBkash")?.value || "").trim(),
+          nagad: (document.getElementById("payNagad")?.value || "").trim(),
+          rocket: (document.getElementById("payRocket")?.value || "").trim()
+        };
+        next.paymentNumbers = p;
+        next.payments = p;
+        saveState(next, "Payment Numbers সেভ হয়েছে!");
+      });
     }
 
     function saveFullAppSettings() {
-      const next = loadState();
-      next.appName = (document.getElementById("setAppName")?.value || "Royal Bengal tour").trim();
-      next.telegramText = (document.getElementById("setTgText")?.value || "").trim();
-      next.telegramUrl = (document.getElementById("setTgUrl")?.value || "https://t.me/").trim();
-      next.supportUrl = (document.getElementById("setSupUrl")?.value || "https://t.me/").trim();
-      next.guides = {
-        addMoney: (document.getElementById("setGuideAdd")?.value || "https://youtube.com").trim(),
-        roomId: (document.getElementById("setGuideRoom")?.value || "https://youtube.com").trim(),
-        joinMatch: (document.getElementById("setGuideJoin")?.value || "https://youtube.com").trim()
-      };
-      saveState(next, "App Settings সেভ হয়েছে!");
+      return rbtRunLocked("saveFullAppSettings", () => {
+        const next = loadState();
+        next.appName = (document.getElementById("setAppName")?.value || "Royal Bengal tour").trim();
+        next.telegramText = (document.getElementById("setTgText")?.value || "").trim();
+        next.telegramUrl = (document.getElementById("setTgUrl")?.value || "https://t.me/").trim();
+        next.supportUrl = (document.getElementById("setSupUrl")?.value || "https://t.me/").trim();
+        next.guides = {
+          addMoney: (document.getElementById("setGuideAdd")?.value || "https://youtube.com").trim(),
+          roomId: (document.getElementById("setGuideRoom")?.value || "https://youtube.com").trim(),
+          joinMatch: (document.getElementById("setGuideJoin")?.value || "https://youtube.com").trim()
+        };
+        saveState(next, "App Settings সেভ হয়েছে!");
+      });
     }
 
     function saveModeRule() {
-      const next = loadState();
-      next.rulesUpdated = (document.getElementById("rulesDate")?.value || new Date().toISOString().slice(0, 10)).trim();
-      next.rules = { ...(next.rules || {}), [ruleModeTab]: document.getElementById("rulesText")?.value || "" };
-      saveState(next, `${ruleModeTab.toUpperCase()} রুলস সেভ হয়েছে!`);
+      return rbtRunLocked("saveModeRule:" + ruleModeTab, () => {
+        const next = loadState();
+        next.rulesUpdated = (document.getElementById("rulesDate")?.value || new Date().toISOString().slice(0, 10)).trim();
+        next.rules = { ...(next.rules || {}), [ruleModeTab]: document.getElementById("rulesText")?.value || "" };
+        saveState(next, `${ruleModeTab.toUpperCase()} রুলস সেভ হয়েছে!`);
+      });
     }
 
     function addSliderItem() {
@@ -1005,52 +1048,60 @@
     }
 
     function saveAllSliders() {
-      const next = loadState();
-      next.sliders = (next.sliders || []).map((s, idx) => ({
-        title: (document.getElementById(`slTitle_${idx}`)?.value || s.title || "WATCH NOW").trim(),
-        youtubeUrl: (document.getElementById(`slUrl_${idx}`)?.value || s.youtubeUrl || "https://youtube.com").trim(),
-        img: (document.getElementById(`slImg_${idx}`)?.value || s.img || ASSETS_BASE + "/slider.jpg").trim()
-      }));
-      saveState(next, "সব Slider সেভ হয়েছে!");
+      return rbtRunLocked("saveAllSliders", () => {
+        const next = loadState();
+        next.sliders = (next.sliders || []).map((s, idx) => ({
+          title: (document.getElementById(`slTitle_${idx}`)?.value || s.title || "WATCH NOW").trim(),
+          youtubeUrl: (document.getElementById(`slUrl_${idx}`)?.value || s.youtubeUrl || "https://youtube.com").trim(),
+          img: (document.getElementById(`slImg_${idx}`)?.value || s.img || ASSETS_BASE + "/slider.jpg").trim()
+        }));
+        saveState(next, "সব Slider সেভ হয়েছে!");
+      });
     }
 
     function createMatch(modeId) {
-      const next = loadState();
-      const title = (document.getElementById("mTitle")?.value || "").trim() || "Tournament Match";
-      const roomId = (document.getElementById("mRoomId")?.value || "").trim();
-      const roomPass = (document.getElementById("mRoomPass")?.value || "").trim();
-      const match = {
-        id: String(Math.floor(1000 + Math.random() * 9000)),
-        modeId,
-        title,
-        time: (document.getElementById("mTime")?.value || "Today 9:00 PM").trim(),
-        slots: Math.max(1, Number(document.getElementById("mSlots")?.value || 48)),
-        entryFee: Math.max(0, Number(document.getElementById("mEntry")?.value || 0)),
-        winPrize: Math.max(0, Number(document.getElementById("mPrize")?.value || 0)),
-        perKill: Math.max(0, Number(document.getElementById("mKill")?.value || 0)),
-        roomId,
-        roomPass,
-        status: "upcoming",
-        joinedUsers: []
-      };
-      next.matches.unshift(match);
-      saveState(next, `ম্যাচ #${match.id} তৈরি হয়েছে!`);
+      return rbtRunLocked("createMatch:" + modeId, () => {
+        const next = loadState();
+        const title = (document.getElementById("mTitle")?.value || "").trim() || "Tournament Match";
+        const roomId = (document.getElementById("mRoomId")?.value || "").trim();
+        const roomPass = (document.getElementById("mRoomPass")?.value || "").trim();
+        const match = {
+          id: String(Math.floor(1000 + Math.random() * 9000)),
+          modeId,
+          title,
+          time: (document.getElementById("mTime")?.value || "Today 9:00 PM").trim(),
+          slots: Math.max(1, Number(document.getElementById("mSlots")?.value || 48)),
+          entryFee: Math.max(0, Number(document.getElementById("mEntry")?.value || 0)),
+          winPrize: Math.max(0, Number(document.getElementById("mPrize")?.value || 0)),
+          perKill: Math.max(0, Number(document.getElementById("mKill")?.value || 0)),
+          roomId,
+          roomPass,
+          status: "upcoming",
+          joinedUsers: []
+        };
+        next.matches.unshift(match);
+        saveState(next, `ম্যাচ #${match.id} তৈরি হয়েছে!`);
+      });
     }
 
     function saveRoomInfo(matchId) {
-      const next = loadState();
-      const m = (next.matches || []).find(x => String(x.id) === String(matchId));
-      if (!m) return;
-      m.roomId = (document.getElementById(`rmId_${matchId}`)?.value || "").trim();
-      m.roomPass = (document.getElementById(`rmPass_${matchId}`)?.value || "").trim();
-      saveState(next, `Room ID/Pass সেভ হয়েছে (#${matchId})!`);
+      return rbtRunLocked("saveRoom:" + matchId, () => {
+        const next = loadState();
+        const m = (next.matches || []).find(x => String(x.id) === String(matchId));
+        if (!m) return;
+        m.roomId = (document.getElementById(`rmId_${matchId}`)?.value || "").trim();
+        m.roomPass = (document.getElementById(`rmPass_${matchId}`)?.value || "").trim();
+        saveState(next, `Room ID/Pass সেভ হয়েছে (#${matchId})!`);
+      });
     }
 
     function deleteMatch(matchId) {
       if (!confirm("এই ম্যাচ ডিলিট করবেন?")) return;
-      const next = loadState();
-      next.matches = (next.matches || []).filter(x => String(x.id) !== String(matchId));
-      saveState(next, "ম্যাচ ডিলিট হয়েছে।");
+      return rbtRunLocked("delMatch:" + matchId, () => {
+        const next = loadState();
+        next.matches = (next.matches || []).filter(x => String(x.id) !== String(matchId));
+        saveState(next, "ম্যাচ ডিলিট হয়েছে।");
+      });
     }
 
     function openPublishResultModal(matchId) {
@@ -1083,46 +1134,48 @@
     }
 
     function submitPublishResult(matchId) {
-      const next = loadState();
-      const m = (next.matches || []).find(x => String(x.id) === String(matchId));
-      if (!m) return;
-      const cards = document.querySelectorAll("#resRows .item-card");
-      const standings = [];
-      cards.forEach(card => {
-        const rankInp = card.querySelector(".res-rank");
-        const killsInp = card.querySelector(".res-kills");
-        const wonInp = card.querySelector(".res-won");
-        const uid = rankInp?.dataset.uid || "";
-        const username = rankInp?.dataset.uname || "";
-        const rank = Number(rankInp?.value || 1);
-        const kills = Number(killsInp?.value || 0);
-        const won = Number(wonInp?.value || 0);
-        standings.push({ uid, username, rank, kills, won });
-        if (won > 0 && uid) {
-          const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
-          if (u) {
-            u.winning = Number(u.winning || 0) + won;
-            u.notifications = u.notifications || [];
-            u.notifications.unshift({ id: Date.now() + Math.random(), text: `অভিনন্দন! #${matchId} ম্যাচে আপনি ৳${won} জিতেছেন।`, read: false, time: new Date().toLocaleString() });
+      return rbtRunLocked("publishResult:" + matchId, () => {
+        const next = loadState();
+        const m = (next.matches || []).find(x => String(x.id) === String(matchId));
+        if (!m) return;
+        const cards = document.querySelectorAll("#resRows .item-card");
+        const standings = [];
+        cards.forEach(card => {
+          const rankInp = card.querySelector(".res-rank");
+          const killsInp = card.querySelector(".res-kills");
+          const wonInp = card.querySelector(".res-won");
+          const uid = rankInp?.dataset.uid || "";
+          const username = rankInp?.dataset.uname || "";
+          const rank = Number(rankInp?.value || 1);
+          const kills = Number(killsInp?.value || 0);
+          const won = Number(wonInp?.value || 0);
+          standings.push({ uid, username, rank, kills, won });
+          if (won > 0 && uid) {
+            const u = (next.users || []).find(x => String(x.uid || x.id) === String(uid));
+            if (u) {
+              u.winning = Number(u.winning || 0) + won;
+              u.notifications = u.notifications || [];
+              u.notifications.unshift({ id: Date.now() + Math.random(), text: `অভিনন্দন! #${matchId} ম্যাচে আপনি ৳${won} জিতেছেন।`, read: false, time: new Date().toLocaleString() });
+            }
           }
-        }
-      });
+        });
 
-      m.status = "past";
-      next.results = (next.results || []).filter(r => String(r.matchId) !== String(matchId));
-      next.results.unshift({
-        matchId: m.id,
-        modeId: m.modeId,
-        title: m.title,
-        entryFee: m.entryFee || 0,
-        winPrize: m.winPrize || 0,
-        perKill: m.perKill || 0,
-        playedAt: new Date().toISOString().replace("T", " ").slice(0, 16),
-        published: true,
-        standings
+        m.status = "past";
+        next.results = (next.results || []).filter(r => String(r.matchId) !== String(matchId));
+        next.results.unshift({
+          matchId: m.id,
+          modeId: m.modeId,
+          title: m.title,
+          entryFee: m.entryFee || 0,
+          winPrize: m.winPrize || 0,
+          perKill: m.perKill || 0,
+          playedAt: new Date().toISOString().replace("T", " ").slice(0, 16),
+          published: true,
+          standings
+        });
+        closeDetailModal();
+        saveState(next, "রেজাল্ট পাবলিশ ও উইনিং বিতরণ সম্পন্ন হয়েছে!");
       });
-      closeDetailModal();
-      saveState(next, "রেজাল্ট পাবলিশ ও উইনিং বিতরণ সম্পন্ন হয়েছে!");
     }
 
     function closeDetailModal() {
@@ -1241,10 +1294,10 @@
       if (target === "appLogo") {
         localStorage.setItem(LOGO_KEY, idbKey);
         localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
-        await pushStateToCloud(loadState());
+        const ok = await pushStateToCloud(loadState());
         await renderChrome();
         mountApp(true);
-        showToast("App Logo ক্রপ ও ক্লাউডে সেভ হয়েছে!");
+        if (ok) showToast("App Logo ক্রপ ও ক্লাউডে সেভ হয়েছে!");
       } else if (target === "supportLogo") {
         const next = loadState();
         next.supportLogo = idbKey;
@@ -1299,6 +1352,13 @@
       pullStateFromCloud(false);
       renderGate();
     }
+
+    setInterval(() => {
+      if (!isLoggedIn()) return;
+      pullStateFromCloud(false).then(remote => {
+        if (remote) mountApp(true);
+      });
+    }, 15000);
 
     (function watchIdbImages() {
       async function hydrate() {
