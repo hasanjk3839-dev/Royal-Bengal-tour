@@ -36,127 +36,161 @@ jobs:
 
       - name: Create User & Admin Android projects
         run: |
-          mkdir -p build_src
-          cat << 'EOF' > build_src/gen.py
-          import os, subprocess
+          set -e
+          rm -rf user_app admin_app dist
+          mkdir -p dist
 
-          configs = [
-            ("user_app", "com.royalbengaltour.app", "Royal Bengal tour", "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/"),
-            ("admin_app", "com.royalbengaltour.admin", "RBT Admin", "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/admin.html"),
-          ]
+          create_app() {
+            DIR="$1"
+            PKG="$2"
+            NAME="$3"
+            URL="$4"
+            PKG_PATH=$(echo "$PKG" | tr '.' '/')
 
-          for folder, pkg, app_name, url in configs:
-            os.makedirs(f"{folder}/app/src/main/java/com/royalbengaltour/wrapper", exist_ok=True)
-            os.makedirs(f"{folder}/app/src/main/res/values", exist_ok=True)
+            mkdir -p "$DIR/app/src/main/java/$PKG_PATH"
+            mkdir -p "$DIR/app/src/main/res/values"
 
-            with open(f"{folder}/local.properties", "w") as f:
-              f.write("sdk.dir=/usr/local/lib/android/sdk\n")
+            echo "sdk.dir=/usr/local/lib/android/sdk" > "$DIR/local.properties"
+            printf 'rootProject.name = "%s"\ninclude(":app")\n' "$DIR" > "$DIR/settings.gradle"
 
-            with open(f"{folder}/settings.gradle", "w") as f:
-              f.write(f'rootProject.name = "{folder}"\ninclude(":app")\n')
+            cat <<'EOF' > "$DIR/build.gradle"
+buildscript {
+  repositories { google(); mavenCentral() }
+  dependencies { classpath "com.android.tools.build:gradle:8.5.2" }
+}
+allprojects {
+  repositories { google(); mavenCentral() }
+}
+EOF
 
-            with open(f"{folder}/build.gradle", "w") as f:
-              f.write('''buildscript {
-                repositories { google(); mavenCentral() }
-                dependencies { classpath "com.android.tools.build:gradle:8.5.2" }
-              }
-              allprojects { repositories { google(); mavenCentral() } }
-              ''')
+            cat <<EOF > "$DIR/app/build.gradle"
+plugins { id "com.android.application" }
+android {
+  namespace "$PKG"
+  compileSdk 34
+  defaultConfig {
+    applicationId "$PKG"
+    minSdk 23
+    targetSdk 34
+    versionCode 3
+    versionName "1.2"
+  }
+  buildTypes {
+    release { minifyEnabled false }
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+EOF
 
-            with open(f"{folder}/app/build.gradle", "w") as f:
-              f.write(f'''plugins {{ id "com.android.application" }}
-              android {{
-                namespace "{pkg}"
-                compileSdk 34
-                defaultConfig {{
-                  applicationId "{pkg}"
-                  minSdk 23
-                  targetSdk 34
-                  versionCode 2
-                  versionName "1.1"
-                }}
-                buildTypes {{
-                  release {{ minifyEnabled false }}
-                }}
-                compileOptions {{
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-                }}
-              }}
-              ''')
+            cat <<EOF > "$DIR/app/src/main/res/values/strings.xml"
+<resources><string name="app_name">$NAME</string></resources>
+EOF
 
-            with open(f"{folder}/app/src/main/res/values/strings.xml", "w") as f:
-              f.write(f'<resources><string name="app_name">{app_name}</string></resources>\n')
+            cat <<'EOF' > "$DIR/app/src/main/res/values/styles.xml"
+<resources>
+  <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
+EOF
 
-            with open(f"{folder}/app/src/main/AndroidManifest.xml", "w") as f:
-              f.write(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-                <uses-permission android:name="android.permission.INTERNET" />
-                <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-                <application android:label="@string/app_name" android:usesCleartextTraffic="true">
-                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
-                    <intent-filter>
-                      <action android:name="android.intent.action.MAIN" />
-                      <category android:name="android.intent.category.LAUNCHER" />
-                    </intent-filter>
-                  </activity>
-                </application>
-              </manifest>
-              ''')
+            cat <<'EOF' > "$DIR/app/src/main/AndroidManifest.xml"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <application
+    android:label="@string/app_name"
+    android:theme="@style/AppTheme"
+    android:usesCleartextTraffic="true">
+    <activity
+      android:name=".MainActivity"
+      android:exported="true"
+      android:configChanges="orientation|screenSize|keyboardHidden">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.action.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
+EOF
 
-            with open(f"{folder}/app/src/main/java/com/royalbengaltour/wrapper/MainActivity.java", "w") as f:
-              f.write(f'''package com.royalbengaltour.wrapper;
-              import android.app.Activity;
-              import android.os.Bundle;
-              import android.webkit.WebChromeClient;
-              import android.webkit.WebSettings;
-              import android.webkit.WebView;
-              import android.webkit.WebViewClient;
-              import android.widget.Toast;
-              public class MainActivity extends Activity {{
-                @Override protected void onCreate(Bundle savedInstanceState) {{
-                  super.onCreate(savedInstanceState);
-                  try {{
-                    WebView wv = new WebView(this);
-                    WebSettings s = wv.getSettings();
-                    s.setJavaScriptEnabled(true);
-                    s.setDomStorageEnabled(true);
-                    s.setLoadWithOverviewMode(true);
-                    s.setUseWideViewPort(true);
-                    wv.setWebChromeClient(new WebChromeClient());
-                    wv.setWebViewClient(new WebViewClient() {{
-                      @Override public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {{
-                        Toast.makeText(MainActivity.this, "Load error: " + description, Toast.LENGTH_SHORT).show();
-                      }}
-                    }});
-                    wv.loadUrl("{url}");
-                    setContentView(wv);
-                  }} catch (Throwable e) {{
-                    Toast.makeText(this, "App error: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                  }}
-                }}
-              }}
-              ''')
+            cat <<EOF > "$DIR/app/src/main/java/$PKG_PATH/MainActivity.java"
+package $PKG;
 
-            subprocess.run(["gradle", "wrapper", "--gradle-version", "8.7", "--no-daemon"], cwd=folder, check=True)
-          EOF
-          python3 build_src/gen.py
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+public class MainActivity extends Activity {
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    try {
+      WebView wv = new WebView(this);
+      WebSettings s = wv.getSettings();
+      s.setJavaScriptEnabled(true);
+      s.setDomStorageEnabled(true);
+      wv.setWebChromeClient(new WebChromeClient());
+      wv.setWebViewClient(new WebViewClient() {
+        @Override
+        public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+          Toast.makeText(MainActivity.this, "Load error: " + description, Toast.LENGTH_SHORT).show();
+        }
+      });
+      wv.loadUrl("$URL");
+      setContentView(wv);
+    } catch (Throwable e) {
+      Toast.makeText(this, "App error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+    }
+  }
+}
+EOF
+            gradle wrapper --gradle-version 8.7 --no-daemon -p "$DIR"
+          }
+
+          create_app "user_app" "com.royalbengaltour.app" "Royal Bengal tour" "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/"
+          create_app "admin_app" "com.royalbengaltour.admin" "RBT Admin" "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/admin.html"
 
       - name: Build User APK
         run: |
-          cd user_app && ./gradlew assembleDebug --no-daemon
+          set -e
+          (cd user_app && ./gradlew clean assembleDebug --no-daemon)
+          APK=$(find user_app -type f -name "*.apk" | sort | tail -n 1)
+          echo "User APK: $APK"
+          test -n "$APK" && test -f "$APK"
+          ls -lh "$APK"
+          SIZE=$(stat -c%s "$APK")
+          test "$SIZE" -gt 100000
+          cp "$APK" "dist/Royal-Bengal-tour-User.apk"
 
       - name: Build Admin APK
         run: |
-          cd admin_app && ./gradlew assembleDebug --no-daemon
+          set -e
+          (cd admin_app && ./gradlew clean assembleDebug --no-daemon)
+          APK=$(find admin_app -type f -name "*.apk" | sort | tail -n 1)
+          echo "Admin APK: $APK"
+          test -n "$APK" && test -f "$APK"
+          ls -lh "$APK"
+          SIZE=$(stat -c%s "$APK")
+          test "$SIZE" -gt 100000
+          cp "$APK" "dist/RBT-Admin.apk"
 
       - name: Upload User APK
         uses: actions/upload-artifact@v4
         with:
           name: Royal-Bengal-tour-User-APK
-          path: user_app/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/Royal-Bengal-tour-User.apk
+          if-no-files-found: error
 
       - name: Upload Admin APK
         uses: actions/upload-artifact@v4
         with:
           name: RBT-Admin-APK
-          path: admin_app/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/RBT-Admin.apk
+          if-no-files-found: error
