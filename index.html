@@ -41,7 +41,6 @@
       min-height: 100vh;
     }
 
-    /* Auth Screen */
     .auth-wrap {
       min-height: 100vh;
       background: radial-gradient(circle at top, #3b1d08 0%, #140c06 60%, #0b0805 100%);
@@ -80,9 +79,7 @@
       background: none; border: none; color: #d6cec7; cursor: pointer; font-size: 15px;
       width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     }
-    .gmail-pick-btn {
-      background: #fff; color: #1a73e8; font-weight: 900; font-size: 14px;
-    }
+    .gmail-pick-btn { background: #fff; color: #1a73e8; font-weight: 900; font-size: 14px; }
     .auth-row {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 13px; color: #d6cec7; margin: 6px 0 18px; gap: 10px;
@@ -100,7 +97,6 @@
     .auth-switch { text-align: center; margin-top: 16px; font-size: 13px; color: #cfc7c0; }
     .auth-switch a { color: #ff9c38; text-decoration: none; font-weight: 700; cursor: pointer; }
 
-    /* App Shell */
     .app-shell { display: none; max-width: 540px; margin: 0 auto; min-height: 100vh; padding-bottom: 92px; }
     .topbar {
       position: sticky; top: 0; z-index: 20;
@@ -138,7 +134,6 @@
     .page { display: none; padding: 14px 16px; }
     .page.active { display: block; }
 
-    /* Slider & Telegram */
     .slider-box {
       position: relative; border-radius: var(--radius); overflow: hidden;
       background: #1b1e26; aspect-ratio: 16 / 8.2; box-shadow: var(--shadow); cursor: pointer;
@@ -189,7 +184,6 @@
     .mode-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
     .mode-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--accent); }
 
-    /* Tabs & Match Cards */
     .tabs {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
       background: var(--surface); border: 1px solid var(--border);
@@ -247,7 +241,6 @@
       color: var(--accent); font-weight: 800; font-size: 13px; cursor: pointer;
     }
 
-    /* Profile & Wallet */
     .profile-top {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
@@ -302,7 +295,6 @@
     }
     .theme-seg button.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
 
-    /* Add Money / Withdraw UI */
     .method-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .method-card {
       border-radius: 14px; padding: 12px; color: #fff; cursor: pointer; border: 2px solid transparent;
@@ -335,7 +327,6 @@
       border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
     }
 
-    /* Room ID & Pass separate boxes */
     .room-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .room-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
@@ -343,7 +334,6 @@
     .room-box small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
     .room-box strong { font-size: 16px; display: block; margin-top: 4px; user-select: all; }
 
-    /* Tx Status & Podium */
     .tx-item {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 13px 14px; margin-bottom: 10px;
@@ -361,7 +351,6 @@
     }
     .pod-card.first { border-color: var(--accent); background: var(--surface-2); padding: 16px 8px; }
 
-    /* Bottom Nav & Support */
     .fab-support {
       position: fixed; right: 16px; bottom: 82px; z-index: 25;
       width: 50px; height: 50px; border-radius: 16px; border: none;
@@ -379,7 +368,6 @@
     }
     .nav-btn.active { color: var(--accent); }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55);
       display: none; align-items: flex-end; justify-content: center;
@@ -410,7 +398,6 @@
 </head>
 <body>
 
-  <!-- AUTH SCREEN -->
   <section id="authScreen" class="auth-wrap">
     <div class="auth-card">
       <div class="auth-logo" id="authLogo">RBT</div>
@@ -452,7 +439,6 @@
     </div>
   </section>
 
-  <!-- MAIN USER APP -->
   <div id="appShell" class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -472,7 +458,6 @@
       </div>
     </header>
 
-    <!-- PLAY / HOMEPAGE -->
     <main id="page-play" class="page active">
       <div class="slider-box" id="sliderBox" onclick="openSliderLink()">
         <img id="sliderImg" src="" alt="Banner" />
@@ -499,7 +484,6 @@
       <div class="modes-grid" id="modesGrid"></div>
     </main>
 
-    <!-- MY MATCHES -->
     <section id="page-matches" class="page">
       <h2 class="section-title" style="margin-bottom:4px;">My Matches</h2>
       <div class="brand-sub" id="myMatchSummary" style="margin-bottom:12px;">0 upcoming · 0 past</div>
@@ -510,7 +494,6 @@
       <div id="myMatchesList"></div>
     </section>
 
-    <!-- RESULTS -->
     <section id="page-results" class="page">
       <h2 class="section-title" style="margin-bottom:4px;">Results</h2>
       <div class="brand-sub" id="resultSummary" style="margin-bottom:10px;">0 published results</div>
@@ -518,7 +501,6 @@
       <div id="resultsList"></div>
     </section>
 
-    <!-- PROFILE -->
     <section id="page-profile" class="page">
       <div class="profile-top">
         <div class="profile-head">
@@ -577,7 +559,6 @@
       </div>
     </section>
 
-    <!-- SUB PAGES -->
     <section id="page-sub" class="page">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -599,7 +580,6 @@
     </nav>
   </div>
 
-  <!-- MODAL -->
   <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal-sheet" id="modalSheet"></div>
   </div>
@@ -611,10 +591,17 @@
     const THEME_KEY = "rbt_theme_mode";
     const GMAIL_LIST_KEY = "rbt_known_gmails_v1";
 
+    const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
+    const RBT_ROW_ID = "main";
+    const LOCAL_UPDATED_KEY = "rbt_local_updated_at_v1";
+    const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
+
     const RBT_IDB_NAME = "rbt_media_db_v1";
     const RBT_IDB_STORE = "images";
     const idbCache = new Map();
     let idbPromise = null;
+    let isPushingCloud = false;
 
     function rbtOpenDB() {
       if (idbPromise) return idbPromise;
@@ -700,12 +687,12 @@
     }
 
     const DEFAULT_MODES = [
-      { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=70" },
-      { id: "cs", name: "CLASH SQUAD", sub: "CS 4V4 Bermuda", tag: "4v4", img: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&q=70" },
-      { id: "lw", name: "LONE WOLF", sub: "2v2 Iron Cage", tag: "2v2", img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&q=70" },
-      { id: "cs12", name: "CS 1v1 2v2", sub: "CS 2V2 Bermuda", tag: "2v2", img: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800&q=70" },
-      { id: "lwhs", name: "LW HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: "https://images.unsplash.com/photo-1560253023-3ec5d502959f?w=800&q=70" },
-      { id: "cshs", name: "CS HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=800&q=70" }
+      { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: ASSETS_BASE + "/br.jpg" },
+      { id: "cs", name: "CLASH SQUAD", sub: "CS 4V4 Bermuda", tag: "4v4", img: ASSETS_BASE + "/cs.jpg" },
+      { id: "lw", name: "LONE WOLF", sub: "2v2 Iron Cage", tag: "2v2", img: ASSETS_BASE + "/lw.jpg" },
+      { id: "cs12", name: "CS 1v1 2v2", sub: "CS 2V2 Bermuda", tag: "2v2", img: ASSETS_BASE + "/cs12.jpg" },
+      { id: "lwhs", name: "LW HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/lwhs.jpg" },
+      { id: "cshs", name: "CS HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/cshs.jpg" }
     ];
 
     function defaultState() {
@@ -716,7 +703,7 @@
         supportUrl: "https://t.me/",
         paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
         minWithdraw: 100,
-        sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&q=70" }],
+        sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }],
         guides: { addMoney: "https://youtube.com", roomId: "https://youtube.com", joinMatch: "https://youtube.com" },
         modes: DEFAULT_MODES,
         matches: [],
@@ -740,35 +727,115 @@
       };
     }
 
-    function loadState() {
+    function normalizeState(parsed) {
       const base = defaultState();
+      if (!parsed || typeof parsed !== "object") return base;
+      const mergedModes = base.modes.map(dm => {
+        const found = Array.isArray(parsed.modes) ? parsed.modes.find(x => x.id === dm.id) : null;
+        return found ? { ...dm, ...found, img: found.img || dm.img } : dm;
+      });
+      const normalizedMatches = (Array.isArray(parsed.matches) ? parsed.matches : []).map(m => ({
+        ...m,
+        roomId: m.roomId ?? m.room_id ?? "",
+        roomPass: m.roomPass ?? m.room_password ?? "",
+        joinedUsers: Array.isArray(m.joinedUsers) ? m.joinedUsers : []
+      }));
+      return {
+        ...base,
+        ...parsed,
+        paymentNumbers: { ...base.paymentNumbers, ...(parsed.paymentNumbers || {}) },
+        guides: { ...base.guides, ...(parsed.guides || {}) },
+        rules: { ...base.rules, ...(parsed.rules || {}) },
+        developer: { ...base.developer, ...(parsed.developer || {}) },
+        modes: mergedModes,
+        users: Array.isArray(parsed.users) ? parsed.users : [],
+        matches: normalizedMatches,
+        results: Array.isArray(parsed.results) ? parsed.results : [],
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+      };
+    }
+
+    function loadState() {
       try {
         const raw = safeGet(SYNC_KEY);
-        if (!raw) return base;
-        const parsed = JSON.parse(raw);
-        const mergedModes = base.modes.map(dm => {
-          const found = Array.isArray(parsed.modes) ? parsed.modes.find(x => x.id === dm.id) : null;
-          return found ? { ...dm, ...found, img: found.img || dm.img } : dm;
+        if (!raw) return defaultState();
+        return normalizeState(JSON.parse(raw));
+      } catch { return defaultState(); }
+    }
+
+    async function pushCloudState(stateObj) {
+      isPushingCloud = true;
+      try {
+        const updatedAt = new Date().toISOString();
+        const rawLogo = safeGet(LOGO_KEY) || "";
+        const resolvedLogo = rawLogo.startsWith("idb:") ? (await rbtGetImg(rawLogo)) : rawLogo;
+        const safeLogoUrl = resolvedLogo && resolvedLogo.length <= 350000 ? resolvedLogo : "";
+        safeSet(LOCAL_UPDATED_KEY, updatedAt);
+        await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Prefer": "resolution=merge-duplicates,return=representation"
+          },
+          body: JSON.stringify([{
+            id: RBT_ROW_ID,
+            data: stateObj || {},
+            logo_url: safeLogoUrl,
+            updated_at: updatedAt
+          }])
         });
-        return {
-          ...base,
-          ...parsed,
-          paymentNumbers: { ...base.paymentNumbers, ...(parsed.paymentNumbers || {}) },
-          guides: { ...base.guides, ...(parsed.guides || {}) },
-          rules: { ...base.rules, ...(parsed.rules || {}) },
-          developer: { ...base.developer, ...(parsed.developer || {}) },
-          modes: mergedModes,
-          users: Array.isArray(parsed.users) ? parsed.users : [],
-          matches: Array.isArray(parsed.matches) ? parsed.matches : [],
-          results: Array.isArray(parsed.results) ? parsed.results : [],
-          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
-        };
-      } catch { return base; }
+      } catch (e) {
+        console.warn("User Supabase push error:", e);
+      } finally {
+        isPushingCloud = false;
+      }
+    }
+
+    async function pullCloudState(force = false) {
+      if (isPushingCloud && !force) return null;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/rbt_state?id=eq.${encodeURIComponent(RBT_ROW_ID)}&select=data,logo_url,updated_at`,
+          {
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`
+            }
+          }
+        );
+        if (!res.ok) return null;
+        const rows = await res.json();
+        const row = rows && rows[0];
+        if (!row || !row.data || typeof row.data !== "object") return null;
+
+        const remoteTs = Date.parse(row.updated_at || "") || 0;
+        const localTs = Date.parse(safeGet(LOCAL_UPDATED_KEY) || "") || 0;
+        if (!force && localTs > remoteTs + 2000) {
+          return loadState();
+        }
+
+        const normalized = normalizeState(row.data);
+        safeSet(SYNC_KEY, JSON.stringify(normalized));
+        if (row.updated_at) safeSet(LOCAL_UPDATED_KEY, row.updated_at);
+
+        const currentLogo = safeGet(LOGO_KEY) || "";
+        if (row.logo_url && (!currentLogo || !currentLogo.startsWith("idb:"))) {
+          safeSet(LOGO_KEY, row.logo_url);
+        }
+        return normalized;
+      } catch (e) {
+        console.warn("User Supabase pull error:", e);
+      }
+      return null;
     }
 
     function saveState(nextState) {
-      state = nextState;
-      const ok = safeSet(SYNC_KEY, JSON.stringify(nextState));
+      const normalized = normalizeState(nextState);
+      state = normalized;
+      const ok = safeSet(SYNC_KEY, JSON.stringify(normalized));
+      pushCloudState(normalized);
       if (!ok) alert("ব্রাউজার স্টোরেজ ব্লক করা আছে।");
       return ok;
     }
@@ -869,11 +936,8 @@
     let sliderIndex = 0;
     let activeModeModalId = null;
 
-    // 2-step Join state
     let joinDraft = { matchId: null, entryType: "solo", players: [""] };
-    // Add money draft
     let addMoneyDraft = { method: "bKash", mode: "auto", amount: 50, trxId: "" };
-    // Withdraw draft
     let withdrawDraft = { method: "bKash", number: "", amount: "" };
 
     function getCurrentUser() {
@@ -974,7 +1038,7 @@
     }
 
     function renderLogo() {
-      const customLogo = safeGet(LOGO_KEY);
+      const customLogo = safeGet(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
       const authLogoEl = document.getElementById("authLogo");
       const topLogoEl = document.getElementById("topLogo");
       const setFallback = () => {
@@ -1215,7 +1279,6 @@
       `);
     }
 
-    // 2-Step Join Match Flow (Separate Sub-Page Views)
     function openJoinStep1(matchId) {
       const m = state.matches.find(x => String(x.id) === String(matchId));
       if (!m) return;
@@ -1256,7 +1319,6 @@
             <div><small>PER PLAYER</small><strong>৳${fee}</strong></div>
           </div>
         </div>
-
         <div class="profile-top">
           <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
             <strong>Select Entry Type</strong>
@@ -1267,11 +1329,7 @@
             <button type="button" class="sub-action-btn" style="${joinDraft.entryType === "duo" ? "border-color:var(--accent);background:var(--surface-2);color:var(--accent);" : ""}" onclick="setJoinEntryType('duo')">Duo · ৳${fee * 2}</button>
           </div>
         </div>
-
-        <div class="warn-banner">
-          ⚠ অবশ্যই গেমের সঠিক ইন-গেম নাম কপি করে দিবেন — ভুল নাম দিলে রিওয়ার্ড পাবেন না।
-        </div>
-
+        <div class="warn-banner">⚠ অবশ্যই গেমের সঠিক ইন-গেম নাম কপি করে দিবেন — ভুল নাম দিলে রিওয়ার্ড পাবেন না।</div>
         <div class="profile-top">
           <strong>In-Game Player Names</strong>
           <div style="margin-top:10px;">
@@ -1280,7 +1338,6 @@
             `).join("")}
           </div>
         </div>
-
         <div class="sticky-footer-bar">
           <div><small class="brand-sub">TOTAL FEE</small><div style="font-weight:900;font-size:18px;">৳${totalFee} <span class="brand-sub">· ${count} Players</span></div></div>
           <button type="button" class="btn-grad" style="width:auto;padding:12px 22px;" onclick="goJoinStep2()">Continue →</button>
@@ -1328,33 +1385,21 @@
             <div><small>PER PLAYER</small><strong>৳${fee}</strong></div>
           </div>
         </div>
-
         <div class="profile-top">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <strong>Registered Players</strong>
             <button type="button" style="border:none;background:none;color:var(--accent);font-weight:800;cursor:pointer;" onclick="renderJoinStep1Page()">Edit</button>
           </div>
           ${joinDraft.players.map((p, i) => `
-            <div class="tx-item" style="margin-bottom:8px;">
-              <span><strong>${i + 1}</strong> &nbsp; ${esc(p)}</span>
-              <strong>৳${fee}</strong>
-            </div>
+            <div class="tx-item" style="margin-bottom:8px;"><span><strong>${i + 1}</strong> &nbsp; ${esc(p)}</span><strong>৳${fee}</strong></div>
           `).join("")}
         </div>
-
         <div class="profile-top">
           <strong>Payment Summary</strong>
-          <div style="display:flex;justify-content:space-between;margin-top:10px;">
-            <span class="brand-sub">Entry Fee (৳${fee} × ${count} player)</span>
-            <strong>৳${total}</strong>
-          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;"><span class="brand-sub">Entry Fee (৳${fee} × ${count} player)</span><strong>৳${total}</strong></div>
           <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
-          <div style="display:flex;justify-content:space-between;font-size:16px;">
-            <strong>Total Payable</strong>
-            <strong style="color:var(--accent);">৳${total}</strong>
-          </div>
+          <div style="display:flex;justify-content:space-between;font-size:16px;"><strong>Total Payable</strong><strong style="color:var(--accent);">৳${total}</strong></div>
         </div>
-
         <div class="sticky-footer-bar">
           <div><small class="brand-sub">TOTAL FEE</small><div style="font-weight:900;font-size:18px;">৳${total} <span class="brand-sub">· ${count} Player</span></div></div>
           <button type="button" class="btn-grad" style="width:auto;padding:12px 20px;" onclick="confirmJoinStep2()">Confirm &amp; Pay ৳${total}</button>
@@ -1385,10 +1430,8 @@
       match.playerEntries.push({ uid: user.uid, username: user.username, players: joinDraft.players, joinedAt: new Date().toISOString() });
 
       state.transactions.unshift({
-        id: "TX" + Date.now(),
-        uid: user.uid, username: user.username,
-        type: "match_entry", method: "MatchEntry",
-        amount: fee, trxId: "MATCH#" + match.id,
+        id: "TX" + Date.now(), uid: user.uid, username: user.username,
+        type: "match_entry", method: "MatchEntry", amount: fee, trxId: "MATCH#" + match.id,
         status: "debited", createdAt: new Date().toISOString().replace("T", " ").slice(0, 19)
       });
       user.notifications = user.notifications || [];
@@ -1416,21 +1459,17 @@
       const joinedAll = state.matches.filter(m => (m.joinedUsers || []).includes(currentUser.uid));
       const upcoming = joinedAll.filter(m => m.status !== "past");
       const past = joinedAll.filter(m => m.status === "past");
-
       document.getElementById("myMatchSummary").textContent = `${upcoming.length} upcoming · ${past.length} past`;
       document.getElementById("upCount").textContent = upcoming.length;
       document.getElementById("pastCount").textContent = past.length;
-
       const list = currentMatchTab === "upcoming" ? upcoming : past;
       const box = document.getElementById("myMatchesList");
-
       if (!list.length) {
         box.innerHTML = currentMatchTab === "upcoming"
           ? `<div class="empty-box"><div style="font-size:36px;">📅</div><h4>No upcoming matches</h4><p>Join a tournament from the Play tab and your room details will appear here.</p><button type="button" class="btn-grad" style="max-width:200px;margin:10px auto 0;" onclick="switchNav('play')">Browse Matches</button></div>`
           : `<div class="empty-box">No past matches yet.</div>`;
         return;
       }
-
       box.innerHTML = list.map(m => {
         const res = state.results.find(r => r.matchId === m.id);
         const myRow = res && (res.standings || []).find(s => s.uid === currentUser.uid || s.username === currentUser.username);
@@ -1468,16 +1507,13 @@
       document.getElementById("resultModeChips").innerHTML = chips.map(c =>
         `<button type="button" class="chip-btn ${currentResultMode === c.id ? "active" : ""}" onclick="currentResultMode='${c.id}';renderResults();">${esc(c.name)}</button>`
       ).join("");
-
       const filtered = state.results.filter(r => r.published !== false && (currentResultMode === "all" || r.modeId === currentResultMode));
       document.getElementById("resultSummary").textContent = `${filtered.length} published results`;
-
       const box = document.getElementById("resultsList");
       if (!filtered.length) {
         box.innerHTML = `<div class="empty-box">কোনো পাবলিশড রেজাল্ট নেই।</div>`;
         return;
       }
-
       box.innerHTML = filtered.map(r => {
         const mode = state.modes.find(m => m.id === r.modeId);
         const defMode = DEFAULT_MODES.find(d => d.id === r.modeId) || DEFAULT_MODES[0];
@@ -1515,7 +1551,6 @@
       const top3 = sorted.slice(0, 3);
       const myRow = sorted.find(s => s.uid === currentUser.uid || s.username === currentUser.username);
       const net = myRow ? (Number(myRow.won || 0) - Number(r.entryFee || 0)) : null;
-
       openModal(`
         <h3 style="margin:0 0 4px;">${esc(r.title)}</h3>
         <div class="brand-sub" style="margin-bottom:10px;">Match #${esc(r.matchId)} · ${esc(r.playedAt || "")}</div>
@@ -1527,18 +1562,12 @@
         </div>
         <h4 style="margin:12px 0 8px;">🏆 TOP WINNERS</h4>
         ${top3.length ? top3.map((p, idx) => `
-          <div class="tx-item">
-            <div><strong>#${idx + 1} ${esc(p.username)}</strong><div class="brand-sub">${p.kills || 0} kills</div></div>
-            <strong style="color:var(--success);">৳${Number(p.won || 0)}</strong>
-          </div>
+          <div class="tx-item"><div><strong>#${idx + 1} ${esc(p.username)}</strong><div class="brand-sub">${p.kills || 0} kills</div></div><strong style="color:var(--success);">৳${Number(p.won || 0)}</strong></div>
         `).join("") : `<div class="brand-sub">কোনো উইনার ডেটা নেই।</div>`}
         <h4 style="margin:14px 0 8px;">FULL STANDINGS (${sorted.length} players)</h4>
-        <table>
-          <thead><tr><th>#</th><th>Player</th><th>Kills</th><th>Won</th></tr></thead>
-          <tbody>
-            ${sorted.map((p, i) => `<tr><td>${p.rank || i + 1}</td><td>${esc(p.username)}</td><td>${p.kills || 0}</td><td style="color:var(--success);font-weight:700;">৳${Number(p.won || 0)}</td></tr>`).join("")}
-          </tbody>
-        </table>
+        <table><thead><tr><th>#</th><th>Player</th><th>Kills</th><th>Won</th></tr></thead><tbody>
+          ${sorted.map((p, i) => `<tr><td>${p.rank || i + 1}</td><td>${esc(p.username)}</td><td>${p.kills || 0}</td><td style="color:var(--success);font-weight:700;">৳${Number(p.won || 0)}</td></tr>`).join("")}
+        </tbody></table>
       `);
     }
 
@@ -1546,7 +1575,6 @@
       const stats = getUserStats(currentUser);
       const dep = Number(currentUser.deposit || 0);
       const win = Number(currentUser.winning || 0);
-
       const avEl = document.getElementById("profAvatar");
       const avSrc = currentUser.avatar || "";
       if (avSrc) {
@@ -1555,7 +1583,6 @@
       } else {
         avEl.textContent = (currentUser.username || "R")[0].toUpperCase();
       }
-
       document.getElementById("profName").textContent = currentUser.username;
       document.getElementById("profUid").textContent = currentUser.uid;
       document.getElementById("statPlayed").textContent = stats.played;
@@ -1587,11 +1614,8 @@
           canvas.width = size; canvas.height = size;
           const ctx = canvas.getContext("2d");
           const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-
           state = loadState();
           const u = state.users.find(x => x.uid === currentUser.uid);
           if (!u) return;
@@ -1731,7 +1755,6 @@
       const filtered = mine.filter(t => t.type === currentTxTab);
       badge.style.display = "inline-block";
       badge.textContent = `${filtered.length} items`;
-
       box.innerHTML = `
         <div class="chips-scroll">
           <button type="button" class="chip-btn ${currentTxTab === "add_money" ? "active" : ""}" onclick="currentTxTab='add_money';renderTransactionsPage();">Add Money</button>
@@ -1744,38 +1767,24 @@
           const label = st === "approved" ? "Paid / Approved" : st.charAt(0).toUpperCase() + st.slice(1);
           return `
             <div class="tx-item">
-              <div>
-                <strong>${esc(t.method || t.type)}</strong>
-                <div class="brand-sub">${esc(t.createdAt || "")}</div>
-                ${t.trxId ? `<div class="brand-sub">TxnID/Acc: ${esc(t.trxId)}</div>` : ""}
-              </div>
-              <div style="text-align:right;">
-                <div class="tx-status ${st}">${sign}৳${Number(t.amount || 0)}</div>
-                <div class="tx-status ${st}">${esc(label)}</div>
-              </div>
+              <div><strong>${esc(t.method || t.type)}</strong><div class="brand-sub">${esc(t.createdAt || "")}</div>${t.trxId ? `<div class="brand-sub">TxnID/Acc: ${esc(t.trxId)}</div>` : ""}</div>
+              <div style="text-align:right;"><div class="tx-status ${st}">${sign}৳${Number(t.amount || 0)}</div><div class="tx-status ${st}">${esc(label)}</div></div>
             </div>
           `;
         }).join("") : `<div class="empty-box">No ${currentTxTab.replace("_", " ")} history</div>`}
       `;
     }
 
-    // Withdraw-based Top 20 Leaderboard
     function renderLeaderboardPage() {
       const box = document.getElementById("subContent");
       const totals = (state.users || [])
-        .map(u => ({
-          uid: u.uid,
-          username: (u.username || "").trim() || `Player#${u.uid}`,
-          withdrawn: getUserWithdrawTotal(u.uid)
-        }))
+        .map(u => ({ uid: u.uid, username: (u.username || "").trim() || `Player#${u.uid}`, withdrawn: getUserWithdrawTotal(u.uid) }))
         .sort((a, b) => b.withdrawn - a.withdrawn)
         .slice(0, 20);
-
       if (!totals.length) {
         box.innerHTML = `<div class="empty-box">এখনো কোনো প্লেয়ারের উইথড্রো রেকর্ড নেই।</div>`;
         return;
       }
-
       const [first, second, third] = totals;
       box.innerHTML = `
         <div class="brand-sub" style="margin-bottom:10px;">All-time withdraw leaders (Top 20)</div>
@@ -1785,10 +1794,7 @@
           <div class="pod-card">${third ? `<div>#3</div><strong>${esc(third.username)}</strong><div style="color:var(--success);font-weight:800;">৳${third.withdrawn}</div>` : `<div>#3</div><span class="brand-sub">-</span>`}</div>
         </div>
         ${totals.slice(3).map((p, i) => `
-          <div class="tx-item">
-            <div><strong>#${i + 4}</strong> &nbsp; ${esc(p.username)} <span class="brand-sub">(#${esc(p.uid)})</span></div>
-            <strong style="color:var(--success);">৳${p.withdrawn}</strong>
-          </div>
+          <div class="tx-item"><div><strong>#${i + 4}</strong> &nbsp; ${esc(p.username)} <span class="brand-sub">(#${esc(p.uid)})</span></div><strong style="color:var(--success);">৳${p.withdrawn}</strong></div>
         `).join("")}
       `;
     }
@@ -1806,7 +1812,6 @@
       `;
     }
 
-    // Add Money Flow (1/2 Method Selection + bKash Auto/EPS Sheet + 2/2 Manual Send Money)
     function openAddMoneyModal() {
       addMoneyDraft = { method: "bKash", mode: "auto", amount: 50, trxId: "" };
       renderAddMoneyStep1();
@@ -1814,33 +1819,14 @@
 
     function renderAddMoneyStep1() {
       openModal(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;">টাকা যোগ করুন</h3>
-          <span class="count-chip">1 / 2</span>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">টাকা যোগ করুন</h3><span class="count-chip">1 / 2</span></div>
         <div class="brand-sub" style="margin-bottom:12px;">পেমেন্টের মাধ্যম নির্বাচন করুন</div>
         <div class="method-grid-2">
-          <div class="method-card bkash" onclick="openBkashChoiceSheet()">
-            <div style="font-size:20px;font-weight:900;">বিকাশ</div>
-            <div style="font-size:12px;opacity:0.92;">Auto · Payment</div>
-            <span class="method-badge">Instant</span>
-          </div>
-          <div class="method-card nagad" onclick="renderAddMoneyManualStep2('Nagad')">
-            <div style="font-size:20px;font-weight:900;">নগদ</div>
-            <div style="font-size:12px;opacity:0.92;">Send Money</div>
-            <span class="method-badge">Instant</span>
-          </div>
+          <div class="method-card bkash" onclick="openBkashChoiceSheet()"><div style="font-size:20px;font-weight:900;">বিকাশ</div><div style="font-size:12px;opacity:0.92;">Auto · Payment</div><span class="method-badge">Instant</span></div>
+          <div class="method-card nagad" onclick="renderAddMoneyManualStep2('Nagad')"><div style="font-size:20px;font-weight:900;">নগদ</div><div style="font-size:12px;opacity:0.92;">Send Money</div><span class="method-badge">Instant</span></div>
         </div>
-        <div class="method-card rocket" style="margin-bottom:12px;" onclick="renderAddMoneyManualStep2('Rocket')">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><strong style="font-size:18px;">রকেট</strong><div style="font-size:12px;opacity:0.92;">Send Money</div></div>
-            <span class="method-badge">Instant</span>
-          </div>
-        </div>
-        <div class="tx-item" style="cursor:pointer;" onclick="window.open('${esc(state.guides.addMoney || "https://youtube.com")}','_blank')">
-          <div><strong>কিভাবে টাকা অ্যাড করবেন?</strong><div class="brand-sub">Watch video tutorial</div></div>
-          <span class="count-chip">Watch</span>
-        </div>
+        <div class="method-card rocket" style="margin-bottom:12px;" onclick="renderAddMoneyManualStep2('Rocket')"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:18px;">রকেট</strong><div style="font-size:12px;opacity:0.92;">Send Money</div></div><span class="method-badge">Instant</span></div></div>
+        <div class="tx-item" style="cursor:pointer;" onclick="window.open('${esc(state.guides.addMoney || "https://youtube.com")}','_blank')"><div><strong>কিভাবে টাকা অ্যাড করবেন?</strong><div class="brand-sub">Watch video tutorial</div></div><span class="count-chip">Watch</span></div>
       `);
     }
 
@@ -1848,12 +1834,7 @@
       openModal(`
         <h3 style="margin:0 0 6px;">বিকাশে কীভাবে টাকা পাঠাবেন?</h3>
         <div class="brand-sub" style="margin-bottom:12px;">যে মাধ্যমে টাকা পাঠাবেন, সেটি নির্বাচন করুন।</div>
-        <div class="method-card bkash" style="margin-bottom:10px;" onclick="renderBkashAutoSheet()">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><strong style="font-size:17px;">অটো পেমেন্ট</strong><div style="font-size:12px;">তাৎক্ষণিক · TrxID লাগবে না</div></div>
-            <span class="method-badge">EPS</span>
-          </div>
-        </div>
+        <div class="method-card bkash" style="margin-bottom:10px;" onclick="renderBkashAutoSheet()"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:17px;">অটো পেমেন্ট</strong><div style="font-size:12px;">তাৎক্ষণিক · TrxID লাগবে না</div></div><span class="method-badge">EPS</span></div></div>
         <button type="button" class="btn-grad" style="background:linear-gradient(90deg,#e2136e,#ff4d94);" onclick="renderAddMoneyManualStep2('bKash')">বিকাশ পেমেন্ট (Send Money / TrxID)</button>
       `);
     }
@@ -1861,16 +1842,11 @@
     function renderBkashAutoSheet() {
       const chips = [50, 100, 200, 500, 1000];
       openModal(`
-        <div class="method-card bkash" style="margin-bottom:12px;">
-          <strong style="font-size:17px;">অটো পেমেন্ট</strong>
-          <div style="font-size:12px;">তাৎক্ষণিক · TrxID লাগবে না · EPS</div>
-        </div>
+        <div class="method-card bkash" style="margin-bottom:12px;"><strong style="font-size:17px;">অটো পেমেন্ট</strong><div style="font-size:12px;">তাৎক্ষণিক · TrxID লাগবে না · EPS</div></div>
         <h4 style="margin:0 0 4px;">বিকাশ অনলাইন পেমেন্ট</h4>
         <div class="brand-sub" style="margin-bottom:10px;">সর্বনিম্ন ৳5 · সর্বোচ্চ ৳25000 · কোনো চার্জ নেই</div>
-        <div class="chip-row-5">
-          ${chips.map(c => `<button type="button" class="amt-chip ${addMoneyDraft.amount === c ? "active" : ""}" onclick="addMoneyDraft.amount=${c};renderBkashAutoSheet();">৳${c}</button>`).join("")}
-        </div>
-        <input id="bkashAutoAmt" type="number" class="input-light" value="${addMoneyDraft.amount}" placeholder="টাকার পরিমাণ লিখুন (যেমন 100)" oninput="addMoneyDraft.amount=Number(this.value||0);document.getElementById('bkashCalc').textContent='ওয়ালেটে যোগ হবে: ৳'+addMoneyDraft.amount+' · মোট পরিশোধ: ৳'+addMoneyDraft.amount;" />
+        <div class="chip-row-5">${chips.map(c => `<button type="button" class="amt-chip ${addMoneyDraft.amount === c ? "active" : ""}" onclick="addMoneyDraft.amount=${c};renderBkashAutoSheet();">৳${c}</button>`).join("")}</div>
+        <input id="bkashAutoAmt" type="number" class="input-light" value="${addMoneyDraft.amount}" placeholder="টাকার পরিমাণ লিখুন" oninput="addMoneyDraft.amount=Number(this.value||0);document.getElementById('bkashCalc').textContent='ওয়ালেটে যোগ হবে: ৳'+addMoneyDraft.amount+' · মোট পরিশোধ: ৳'+addMoneyDraft.amount;" />
         <div class="brand-sub" id="bkashCalc" style="margin-bottom:12px;">ওয়ালেটে যোগ হবে: ৳${addMoneyDraft.amount} · মোট পরিশোধ: ৳${addMoneyDraft.amount}</div>
         <button type="button" class="btn-grad" style="background:linear-gradient(90deg,#e2136e,#ff4d94);" onclick="submitBkashAutoRequest()">পেমেন্ট করুন</button>
       `);
@@ -1881,49 +1857,29 @@
       if (!amount || amount < 5) return alert("সর্বনিম্ন ৳5 লিখুন।");
       state = loadState();
       state.transactions.unshift({
-        id: "TX" + Date.now(),
-        uid: currentUser.uid, username: currentUser.username,
-        type: "add_money", method: "bKash Auto (EPS)",
-        amount, trxId: "AUTO-EPS",
+        id: "TX" + Date.now(), uid: currentUser.uid, username: currentUser.username,
+        type: "add_money", method: "bKash Auto (EPS)", amount, trxId: "AUTO-EPS",
         status: "pending", createdAt: new Date().toISOString().replace("T", " ").slice(0, 19)
       });
       saveState(state);
       closeModal();
-      alert("বিকাশ অটো পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন চেক করে ব্যালেন্স যোগ করবে।");
+      alert("বিকাশ অটো পেমেন্ট রিকোয়েস্ট পাঠানো হয়েছে।");
     }
 
     function renderAddMoneyManualStep2(method) {
       addMoneyDraft.method = method;
       const p = state.paymentNumbers || {};
       const num = method === "bKash" ? (p.bkash || "01700000000") : method === "Nagad" ? (p.nagad || "01356704476") : (p.rocket || "01900000000");
-
       openModal(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;">টাকা যোগ করুন</h3>
-          <span class="count-chip">2 / 2</span>
-        </div>
-        <div class="tx-item">
-          <div><strong>${esc(method)} সেন্ড মানি</strong><div class="brand-sub">Personal Number</div></div>
-          <button type="button" class="sub-action-btn" onclick="renderAddMoneyStep1()">পরিবর্তন</button>
-        </div>
-        <div class="tx-item" style="background:#fef2f2;border-color:#fca5a5;">
-          <div><small style="color:#b91c1c;font-weight:700;">প্রাপক নম্বর</small><div style="font-size:18px;font-weight:900;color:#b91c1c;">${esc(num)}</div></div>
-          <button type="button" class="btn-green" style="background:#dc2626;" onclick="navigator.clipboard?.writeText('${esc(num)}');alert('নম্বর কপি হয়েছে!')">কপি করুন</button>
-        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">টাকা যোগ করুন</h3><span class="count-chip">2 / 2</span></div>
+        <div class="tx-item"><div><strong>${esc(method)} সেন্ড মানি</strong><div class="brand-sub">Personal Number</div></div><button type="button" class="sub-action-btn" onclick="renderAddMoneyStep1()">পরিবর্তন</button></div>
+        <div class="tx-item" style="background:#fef2f2;border-color:#fca5a5;"><div><small style="color:#b91c1c;font-weight:700;">প্রাপক নম্বর</small><div style="font-size:18px;font-weight:900;color:#b91c1c;">${esc(num)}</div></div><button type="button" class="btn-green" style="background:#dc2626;" onclick="navigator.clipboard?.writeText('${esc(num)}');alert('নম্বর কপি হয়েছে!')">কপি করুন</button></div>
         <input id="manualAmt" type="number" class="input-light" placeholder="টাকার পরিমাণ (BDT)" />
         <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <input id="manualTrx" class="input-light" style="margin-bottom:0;flex:1;" placeholder="ট্রানজেকশন আইডি (যেমন: 8K92M4LPQ1)" />
+          <input id="manualTrx" class="input-light" style="margin-bottom:0;flex:1;" placeholder="ট্রানজেকশন আইডি" />
           <button type="button" class="sub-action-btn" onclick="navigator.clipboard?.readText().then(t=>{if(t)document.getElementById('manualTrx').value=t.trim();}).catch(()=>alert('ম্যানুয়ালি পেস্ট করুন'));">পেস্ট</button>
         </div>
         <button type="button" class="btn-grad" style="background:#dc2626;" onclick="submitManualAddMoney('${esc(method)}')">যাচাই করুন</button>
-        <div class="profile-top" style="margin-top:12px;">
-          <strong>নির্দেশনা (How to pay)</strong>
-          <ol style="padding-left:18px;margin:8px 0 0;font-size:13px;line-height:1.7;">
-            <li>মোবাইল অ্যাপে লগইন করে <strong>Send Money</strong> অপশনে যান।</li>
-            <li>প্রাপক নম্বর <strong>${esc(num)}</strong> লিখে পিন দিয়ে টাকা পাঠান।</li>
-            <li>এসএমএস থেকে পাওয়া ট্রানজেকশন আইডি ও অ্যামাউন্ট দিয়ে <strong>যাচাই করুন</strong> চাপুন।</li>
-          </ol>
-        </div>
       `);
     }
 
@@ -1933,18 +1889,15 @@
       if (!amount || amount <= 0 || !trxId) return alert("সঠিক টাকার পরিমাণ ও ট্রানজেকশন আইডি দিন।");
       state = loadState();
       state.transactions.unshift({
-        id: "TX" + Date.now(),
-        uid: currentUser.uid, username: currentUser.username,
-        type: "add_money", method,
-        amount, trxId,
+        id: "TX" + Date.now(), uid: currentUser.uid, username: currentUser.username,
+        type: "add_money", method, amount, trxId,
         status: "pending", createdAt: new Date().toISOString().replace("T", " ").slice(0, 19)
       });
       saveState(state);
       closeModal();
-      alert("Add Money রিকোয়েস্ট পাঠানো হয়েছে। অ্যাডমিন চেক করে ব্যালেন্স যোগ করবে।");
+      alert("Add Money রিকোয়েস্ট পাঠানো হয়েছে।");
     }
 
-    // Withdraw System
     function openWithdrawModal() {
       withdrawDraft = { method: "bKash", number: "", amount: "" };
       renderWithdrawModal();
@@ -1955,18 +1908,8 @@
       const minWd = Number(state.minWithdraw || 100);
       openModal(`
         <h3 style="margin:0 0 12px;">Withdraw Money</h3>
-        <div class="wd-card-dark">
-          <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.75;"><span>ROYAL BENGAL TOUR</span><span>WALLET</span></div>
-          <div style="font-size:12px;opacity:0.8;margin-top:12px;">Available Balance</div>
-          <div style="font-size:28px;font-weight:900;margin-top:2px;">BDT ${win}</div>
-        </div>
-        <strong style="display:block;margin-bottom:8px;">Select Payment Method</strong>
-        <div class="wd-method-3">
-          ${["bKash", "Nagad", "Rocket"].map(m => `
-            <button type="button" class="wd-m-btn ${withdrawDraft.method === m ? "active" : ""}" onclick="withdrawDraft.method='${m}';withdrawDraft.number=document.getElementById('wdNumber').value;withdrawDraft.amount=document.getElementById('wdAmount').value;renderWithdrawModal();">${m}</button>
-          `).join("")}
-        </div>
-        <strong style="display:block;margin-bottom:8px;">Withdrawal Details</strong>
+        <div class="wd-card-dark"><div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.75;"><span>ROYAL BENGAL TOUR</span><span>WALLET</span></div><div style="font-size:12px;opacity:0.8;margin-top:12px;">Available Balance</div><div style="font-size:28px;font-weight:900;margin-top:2px;">BDT ${win}</div></div>
+        <div class="wd-method-3">${["bKash", "Nagad", "Rocket"].map(m => `<button type="button" class="wd-m-btn ${withdrawDraft.method === m ? "active" : ""}" onclick="withdrawDraft.method='${m}';withdrawDraft.number=document.getElementById('wdNumber').value;withdrawDraft.amount=document.getElementById('wdAmount').value;renderWithdrawModal();">${m}</button>`).join("")}</div>
         <input id="wdNumber" class="input-light" value="${esc(withdrawDraft.number)}" placeholder="Mobile Number" />
         <input id="wdAmount" type="number" class="input-light" value="${esc(withdrawDraft.amount)}" placeholder="Amount to Withdraw" />
         <div class="warn-banner">ⓘ Minimum withdrawal amount is ৳${minWd}</div>
@@ -1981,17 +1924,13 @@
       const minWd = Number(state.minWithdraw || 100);
       if (!number || !amount || amount <= 0) return alert("সঠিক মোবাইল নম্বর ও অ্যামাউন্ট দিন।");
       if (amount < minWd) return alert(`সর্বনিম্ন উইথড্রো অ্যামাউন্ট ৳${minWd}।`);
-
       state = loadState();
       const u = state.users.find(x => x.uid === currentUser.uid);
-      if (Number(u.winning || 0) < amount) return alert("পর্যাপ্ত Winning (Withdrawable) ব্যালেন্স নেই।");
-
+      if (Number(u.winning || 0) < amount) return alert("পর্যাপ্ত Winning ব্যালেন্স নেই।");
       u.winning = Number(u.winning || 0) - amount;
       state.transactions.unshift({
-        id: "TX" + Date.now(),
-        uid: u.uid, username: u.username,
-        type: "withdraw", method,
-        amount, trxId: number,
+        id: "TX" + Date.now(), uid: u.uid, username: u.username,
+        type: "withdraw", method, amount, trxId: number,
         status: "pending", createdAt: new Date().toISOString().replace("T", " ").slice(0, 19)
       });
       saveState(state);
@@ -2008,26 +1947,15 @@
       if (u && u.notifications) u.notifications.forEach(n => n.read = true);
       saveState(state);
       renderAll();
-      openModal(`
-        <h3 style="margin:0 0 10px;">Notifications</h3>
-        ${list.length ? list.map(n => `<div class="tx-item"><div><div>${esc(n.text)}</div><div class="brand-sub">${esc(n.time || "")}</div></div></div>`).join("") : `<div class="empty-box">কোনো নোটিফিকেশন নেই।</div>`}
-      `);
+      openModal(`<h3 style="margin:0 0 10px;">Notifications</h3>${list.length ? list.map(n => `<div class="tx-item"><div><div>${esc(n.text)}</div><div class="brand-sub">${esc(n.time || "")}</div></div></div>`).join("") : `<div class="empty-box">কোনো নোটিফিকেশন নেই।</div>`}`);
     }
 
     function openSupportModal() {
-      openModal(`
-        <h3 style="margin:0 0 10px;">Support</h3>
-        <p class="brand-sub">অ্যাডমিন বা সাপোর্ট চ্যানেলে যোগাযোগ করুন।</p>
-        <button type="button" class="btn-grad" onclick="window.open('${esc(state.supportUrl || state.telegramUrl)}','_blank')">Open Support</button>
-      `);
+      openModal(`<h3 style="margin:0 0 10px;">Support</h3><p class="brand-sub">অ্যাডমিন বা সাপোর্ট চ্যানেলে যোগাযোগ করুন।</p><button type="button" class="btn-grad" onclick="window.open('${esc(state.supportUrl || state.telegramUrl)}','_blank')">Open Support</button>`);
     }
 
     function openForgotModal() {
-      openModal(`
-        <h3 style="margin:0 0 10px;">Forgot Password</h3>
-        <p class="brand-sub">অ্যাকাউন্ট রিকভারির জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
-        <button type="button" class="btn-grad" onclick="window.open('${esc(state.telegramUrl)}','_blank')">Contact Admin</button>
-      `);
+      openModal(`<h3 style="margin:0 0 10px;">Forgot Password</h3><p class="brand-sub">অ্যাকাউন্ট রিকভারির জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।</p><button type="button" class="btn-grad" onclick="window.open('${esc(state.telegramUrl)}','_blank')">Contact Admin</button>`);
     }
 
     function openModal(html) {
@@ -2079,6 +2007,20 @@
     const activeUser = getCurrentUser();
     if (activeUser) enterApp(activeUser);
     else switchAuth("signin");
+
+    pullCloudState(false).then((remote) => {
+      if (remote) {
+        const u = getCurrentUser();
+        if (u) enterApp(u);
+        else renderLogo();
+      }
+    });
+
+    setInterval(() => {
+      pullCloudState(false).then((remote) => {
+        if (remote && currentUser) renderAll();
+      });
+    }, 15000);
   </script>
 </body>
 </html>
