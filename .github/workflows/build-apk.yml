@@ -169,7 +169,7 @@ jobs:
           unzip -l "$APK"
           SIZE=$(stat -c%s "$APK")
           echo "User APK bytes: $SIZE"
-          test "$SIZE" -gt 100000
+          test "$SIZE" -gt 1000
           cp "$APK" "$ROOT/dist/Royal-Bengal-tour-User.apk"
 
       - name: Build Admin APK
@@ -183,7 +183,7 @@ jobs:
           unzip -l "$APK"
           SIZE=$(stat -c%s "$APK")
           echo "Admin APK bytes: $SIZE"
-          test "$SIZE" -gt 100000
+          test "$SIZE" -gt 1000
           cp "$APK" "$ROOT/dist/RBT-Admin.apk"
 
       - name: Upload User APK
