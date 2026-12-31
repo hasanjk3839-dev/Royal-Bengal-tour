@@ -297,6 +297,8 @@
 
     let isPushingCloud = false, isUploadingPhoto = false, pendingPhotoTarget = null, toastTimer = null;
     const isHttpsUrl = v => /^https?:\/\//i.test(String(v || "").trim());
+    const isDataUrl = v => /^data:image\//i.test(String(v || "").trim());
+    const isValidImg = v => isHttpsUrl(v) || isDataUrl(v);
     const withCacheBust = (url, ver) => {
       const s = String(url || "").trim();
       if (!isHttpsUrl(s)) return s;
@@ -324,7 +326,7 @@
         appName: "Royal Bengal tour", logoUrl: ASSETS_BASE + "/logo.jpg",
         telegramUrl: "https://t.me/", telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
         supportUrl: "https://t.me/", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
-        minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }],
+        minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
@@ -336,10 +338,20 @@
       if (!p || typeof p !== "object") return b;
       const mergedModes = b.modes.map(dm => {
         const f = Array.isArray(p.modes) ? p.modes.find(x => x.id === dm.id) : null;
-        return f ? { ...dm, ...f, img: isHttpsUrl(f.img) ? f.img : dm.img } : dm;
+        return f ? { ...dm, ...f, img: isValidImg(f.img) ? f.img : dm.img } : dm;
       });
-      const sliders = Array.isArray(p.sliders) && p.sliders.length ? p.sliders.map(s => ({ ...s, img: isHttpsUrl(s.img) ? s.img : b.sliders[0].img })) : b.sliders;
-      return { ...b, ...p, logoUrl: isHttpsUrl(p.logoUrl) ? p.logoUrl : b.logoUrl, sliders, modes: mergedModes, users: Array.isArray(p.users)?p.users:[], matches: Array.isArray(p.matches)?p.matches:[], results: Array.isArray(p.results)?p.results:[], transactions: Array.isArray(p.transactions)?p.transactions:[] };
+      const sliders = Array.isArray(p.sliders) && p.sliders.length
+        ? p.sliders.map(s => ({ ...s, img: isValidImg(s.img) ? s.img : b.sliders[0].img }))
+        : b.sliders;
+      return {
+        ...b, ...p,
+        logoUrl: isValidImg(p.logoUrl) ? p.logoUrl : b.logoUrl,
+        sliders, modes: mergedModes,
+        users: Array.isArray(p.users) ? p.users : [],
+        matches: Array.isArray(p.matches) ? p.matches : [],
+        results: Array.isArray(p.results) ? p.results : [],
+        transactions: Array.isArray(p.transactions) ? p.transactions : []
+      };
     }
 
     function loadState() { try { return normalizeState(JSON.parse(safeGet(SYNC_KEY) || "null")); } catch { return defaultState(); } }
@@ -351,16 +363,17 @@
         const rawLogo = safeGet(LOGO_KEY) || stateObj?.logoUrl || (ASSETS_BASE + "/logo.jpg");
         const safeLogoUrl = isHttpsUrl(rawLogo) ? rawLogo : (ASSETS_BASE + "/logo.jpg");
         safeSet(LOCAL_UPDATED_KEY, updatedAt);
-        await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Prefer": "resolution=merge-duplicates,return=representation" },
           body: JSON.stringify([{ id: RBT_ROW_ID, data: { ...(stateObj || {}), logoUrl: safeLogoUrl }, logo_url: safeLogoUrl, updated_at: updatedAt }])
         });
-      } finally { isPushingCloud = false; }
+        return res.ok;
+      } catch { return false; } finally { isPushingCloud = false; }
     }
 
     async function pullCloudState(force = false) {
-      if (isPushingCloud && !force) return null;
+      if ((isPushingCloud || isUploadingPhoto) && !force) return null;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?id=eq.${encodeURIComponent(RBT_ROW_ID)}&select=data,logo_url,updated_at`, {
           headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
@@ -372,6 +385,15 @@
         const cleanRemoteLogo = isHttpsUrl(row.logo_url) ? row.logo_url.trim() : normalized.logoUrl;
         safeSet(LOGO_KEY, cleanRemoteLogo);
         normalized.logoUrl = cleanRemoteLogo;
+        const localUsers = (loadState().users || []);
+        if (localUsers.length && currentUser) {
+          const lu = localUsers.find(x => String(x.uid) === String(currentUser.uid));
+          const ru = normalized.users.find(x => String(x.uid) === String(currentUser.uid));
+          if (lu && isValidImg(lu.avatar) && (!ru || !isValidImg(ru.avatar))) {
+            if (ru) ru.avatar = lu.avatar;
+            else normalized.users.push(lu);
+          }
+        }
         if (row.updated_at) safeSet(LOCAL_UPDATED_KEY, row.updated_at);
         safeSet(SYNC_KEY, JSON.stringify(normalized));
         state = normalized;
@@ -382,8 +404,31 @@
     async function saveState(nextState, msg) {
       state = normalizeState(nextState);
       safeSet(SYNC_KEY, JSON.stringify(state));
-      await pushCloudState(state);
-      if (msg) showToast(msg);
+      const ok = await pushCloudState(state);
+      if (msg) showToast(ok ? msg : (msg + " (লোকালি সেভ হয়েছে)"));
+      return ok;
+    }
+
+    function compressImageToDataUrl(file, maxSize = 420, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve(null);
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
     }
 
     function isAdminUnlocked() { return safeGet("rbt_admin_session_v1") === "1"; }
@@ -393,16 +438,10 @@
     }
 
     function triggerPhotoChange(target) {
+      if (target === "avatar" && !currentUser) return alert("আগে লগইন করুন।");
       pendingPhotoTarget = target;
       try { universalPhotoInput.value = ""; } catch {}
-      setTimeout(() => {
-        try {
-          if (typeof universalPhotoInput.showPicker === "function") universalPhotoInput.showPicker();
-          else universalPhotoInput.click();
-        } catch {
-          universalPhotoInput.click();
-        }
-      }, 0);
+      universalPhotoInput.click();
     }
 
     universalPhotoInput.addEventListener("change", async (e) => {
@@ -414,37 +453,55 @@
       isUploadingPhoto = true;
       showToast("ছবি আপলোড হচ্ছে...");
       try {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        const path = `${target.replace(/[^a-zA-Z0-9_-]/g, "_")}_${Date.now()}.${ext}`;
-        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
-          method: "POST",
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": file.type || "image/jpeg", "x-upsert": "true" },
-          body: file
-        });
-        if (!upRes.ok) throw new Error("Storage upload failed");
-        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+        let finalUrl = "";
+        try {
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+          const path = `${target.replace(/[^a-zA-Z0-9_-]/g, "_")}_${Date.now()}.${ext}`;
+          const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": file.type || "image/jpeg", "x-upsert": "true" },
+            body: file
+          });
+          if (upRes.ok) {
+            finalUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+          }
+        } catch {}
 
-        await pullCloudState(true);
+        if (!finalUrl && target === "avatar") {
+          const dataUrl = await compressImageToDataUrl(file, 360, 0.75);
+          if (!dataUrl) throw new Error("ছবি প্রসেস করা যায়নি");
+          finalUrl = dataUrl;
+        } else if (!finalUrl) {
+          throw new Error("Storage আপলোড ব্যর্থ (Bucket/Policy চেক করুন)");
+        }
+
+        state = loadState();
         if (target === "avatar" && currentUser) {
-          const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
-          if (u) { u.avatar = publicUrl; currentUser = u; }
-          await saveState(state, "প্রোফাইল ছবি আপডেট হয়েছে!");
+          let u = state.users.find(x => String(x.uid) === String(currentUser.uid));
+          if (!u) { u = { ...currentUser }; state.users.push(u); }
+          u.avatar = finalUrl;
+          currentUser = u;
+          if (isHttpsUrl(finalUrl)) await saveState(state, "প্রোফাইল ছবি আপডেট ও সিঙ্ক হয়েছে!");
+          else {
+            safeSet(SYNC_KEY, JSON.stringify(state));
+            showToast("প্রোফাইল ছবি সেভ হয়েছে!");
+          }
         } else if (target === "logo") {
-          safeSet(LOGO_KEY, publicUrl);
-          state.logoUrl = publicUrl;
+          safeSet(LOGO_KEY, finalUrl);
+          state.logoUrl = finalUrl;
           await saveState(state, "অ্যাপ লোগো আপডেট ও সিঙ্ক হয়েছে!");
         } else if (target.startsWith("mode:")) {
           const modeId = target.split(":")[1];
-          state.modes = state.modes.map(m => m.id === modeId ? { ...m, img: publicUrl } : m);
+          state.modes = state.modes.map(m => m.id === modeId ? { ...m, img: finalUrl } : m);
           await saveState(state, "মোড ছবি আপডেট হয়েছে!");
         } else if (target.startsWith("slider:")) {
           const idx = Number(target.split(":")[1] || 0);
-          if (!state.sliders[idx]) state.sliders[idx] = { title: "Banner", youtubeUrl: "https://youtube.com", img: publicUrl };
-          else state.sliders[idx].img = publicUrl;
+          if (!state.sliders[idx]) state.sliders[idx] = { title: "Banner", youtubeUrl: "https://youtube.com", img: finalUrl };
+          else state.sliders[idx].img = finalUrl;
           await saveState(state, "স্লাইডার ছবি আপডেট হয়েছে!");
         } else if (target.startsWith("match:")) {
           const mid = target.split(":")[1];
-          state.matches = state.matches.map(m => String(m.id) === String(mid) ? { ...m, bannerImg: publicUrl } : m);
+          state.matches = state.matches.map(m => String(m.id) === String(mid) ? { ...m, bannerImg: finalUrl } : m);
           await saveState(state, "ম্যাচ ব্যানার আপডেট হয়েছে!");
         }
         renderAll();
@@ -492,13 +549,15 @@
     function renderLogo() {
       const raw = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
       const src = isHttpsUrl(raw) ? withCacheBust(raw) : (ASSETS_BASE + "/logo.jpg");
-      const html = `<img src="${esc(src)}" alt="Logo" onerror="this.parentElement.textContent='RBT';" />`;
+      const html = `<img src="${esc(src)}" alt="Logo" onerror="this.onerror=null;this.src='${ASSETS_BASE}/logo.jpg';" />`;
       authLogo.innerHTML = html;
       topLogo.innerHTML = html;
     }
 
     function renderAll() {
-      state = loadState(); currentUser = getCurrentUser();
+      state = loadState();
+      const freshUser = getCurrentUser();
+      if (freshUser) currentUser = freshUser;
       renderLogo();
       if (!currentUser) return;
       document.title = state.appName || "Royal Bengal tour";
@@ -511,7 +570,10 @@
     function renderSlider() {
       const list = state.sliders?.length ? state.sliders : defaultState().sliders;
       const item = list[sliderIndex % list.length];
-      sliderImg.src = withCacheBust(item.img || defaultState().sliders[0].img);
+      const fallback = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      const rawImg = isValidImg(item.img) ? item.img : fallback;
+      sliderImg.onerror = () => { sliderImg.onerror = null; sliderImg.src = fallback; };
+      sliderImg.src = isHttpsUrl(rawImg) ? withCacheBust(rawImg) : rawImg;
       sliderTitle.textContent = item.title || "WATCH NOW";
       sliderDots.innerHTML = list.map((_, i) => `<span class="dot ${i === sliderIndex % list.length ? "active" : ""}" onclick="event.stopPropagation();sliderIndex=${i};renderSlider();"></span>`).join("");
     }
@@ -522,10 +584,13 @@
       const up = state.matches.filter(m => m.status !== "past");
       availableCountText.textContent = `${up.length} matches available`;
       modeTotalChip.textContent = `${up.length} matches`;
-      modesGrid.innerHTML = state.modes.map(mode => {
+      const modes = Array.isArray(state.modes) && state.modes.length ? state.modes : DEFAULT_MODES;
+      const fallback = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      modesGrid.innerHTML = modes.map(mode => {
         const def = DEFAULT_MODES.find(d => d.id === mode.id) || DEFAULT_MODES[0];
-        const src = isHttpsUrl(mode.img) ? withCacheBust(mode.img) : def.img;
-        return `<div class="mode-card" onclick="openModeMatchesModal('${mode.id}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" /><span class="mode-tag">${esc(mode.tag)}</span>${isAdminUnlocked() ? `<button type="button" class="photo-edit-badge" onclick="event.stopPropagation();triggerPhotoChange('mode:${mode.id}')">📷</button>` : ""}</div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
+        const raw = isValidImg(mode.img) ? mode.img : def.img;
+        const src = isHttpsUrl(raw) ? withCacheBust(raw) : raw;
+        return `<div class="mode-card" onclick="openModeMatchesModal('${mode.id}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="mode-tag">${esc(mode.tag)}</span>${isAdminUnlocked() ? `<button type="button" class="photo-edit-badge" onclick="event.stopPropagation();triggerPhotoChange('mode:${mode.id}')">📷</button>` : ""}</div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
       }).join("");
     }
 
@@ -569,8 +634,12 @@
     }
 
     function renderProfile() {
-      profName.textContent = currentUser.username; profUid.textContent = currentUser.uid;
-      profAvatar.innerHTML = isHttpsUrl(currentUser.avatar) ? `<img src="${esc(withCacheBust(currentUser.avatar))}" alt="Avatar" />` : esc(currentUser.username.slice(0,1).toUpperCase());
+      if (!currentUser) return;
+      profName.textContent = currentUser.username || "Player";
+      profUid.textContent = currentUser.uid || "000000";
+      const av = currentUser.avatar;
+      const avSrc = isHttpsUrl(av) ? withCacheBust(av) : (isDataUrl(av) ? av : "");
+      profAvatar.innerHTML = avSrc ? `<img src="${esc(avSrc)}" alt="Avatar" onerror="this.parentElement.textContent='${esc((currentUser.username||'P').slice(0,1).toUpperCase())}';" />` : esc((currentUser.username||"P").slice(0,1).toUpperCase());
       const dep = Number(currentUser.deposit||0), win = Number(currentUser.winning||0);
       profTotalBal.textContent = dep + win; profDeposit.textContent = dep; profWinning.textContent = win;
       const joinedMatches = state.matches.filter(m => (m.joinedUsers||[]).includes(currentUser.uid));
@@ -598,7 +667,7 @@
         const top = [...state.users].sort((a,b) => Number(b.winning||0) - Number(a.winning||0)).slice(0,20);
         subContent.innerHTML = top.map((u,i) => `<div class="tx-item"><div>#${i+1} <strong>${esc(u.username)}</strong></div><strong>৳${Number(u.winning||0)}</strong></div>`).join("") || `<div class="empty-box">খালি</div>`;
       } else if (name === "myprofile") {
-        subContent.innerHTML = `<div class="profile-top"><input id="editName" class="input-light" value="${esc(currentUser.username)}" /><input id="editPhone" class="input-light" value="${esc(currentUser.phone||"")}" /><input id="editPass" class="input-light" value="${esc(currentUser.password||"")}" /><button class="btn-grad" onclick="saveProfileEdit()">Save Profile</button></div>`;
+        subContent.innerHTML = `<div class="profile-top"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><div class="avatar-wrap" onclick="triggerPhotoChange('avatar')"><div class="avatar">${isValidImg(currentUser.avatar)?`<img src="${esc(isHttpsUrl(currentUser.avatar)?withCacheBust(currentUser.avatar):currentUser.avatar)}" />`:esc((currentUser.username||'P').slice(0,1).toUpperCase())}</div><span class="avatar-cam">📷</span></div><button type="button" class="btn-green" onclick="triggerPhotoChange('avatar')">ছবি বদলান</button></div><input id="editName" class="input-light" value="${esc(currentUser.username)}" /><input id="editPhone" class="input-light" value="${esc(currentUser.phone||"")}" /><input id="editPass" class="input-light" value="${esc(currentUser.password||"")}" /><button class="btn-grad" onclick="saveProfileEdit()">Save Profile</button></div>`;
       } else if (name === "rules") subContent.innerHTML = `<div class="profile-top" style="white-space:pre-line;">${esc(state.rules?.br || "")}</div>`;
       else if (name === "developer") {
         const d = state.developer || {};
