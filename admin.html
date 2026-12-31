@@ -409,8 +409,7 @@
         pushStateToCloud(normalized).then(ok => {
           if (ok && okMsg) showToast(okMsg);
         });
-        renderChrome();
-        mountApp(true);
+        mountApp(true, false);
       } catch {
         const trimmed = normalizeState({
           ...normalized,
@@ -426,8 +425,7 @@
           pushStateToCloud(trimmed).then(ok => {
             if (ok) showToast((okMsg || "সেভ হয়েছে") + " (হিস্টোরি হালকা করা হয়েছে)");
           });
-          renderChrome();
-          mountApp(true);
+          mountApp(true, false);
         } catch {
           showToast("স্টোরেজ সীমা পূর্ণ! GitHub assets URL ব্যবহার করুন।");
         }
@@ -445,16 +443,22 @@
 
     async function loginAdmin(e) {
       e.preventDefault();
-      const id = (document.getElementById("loginId")?.value || "").trim();
-      const pass = (document.getElementById("loginPass")?.value || "").trim();
-      const creds = getAdminCreds();
-      if (id === creds.id && pass === creds.passcode) {
-        localStorage.setItem(ADMIN_SESSION_KEY, "1");
-        await pullStateFromCloud(true);
-        mountApp();
-        showToast("লগইন সফল হয়েছে!");
-      } else {
-        showToast("ভুল Admin ID বা Passcode!");
+      if (ADMIN_LOCKS.has("login")) return;
+      ADMIN_LOCKS.add("login");
+      try {
+        const id = (document.getElementById("loginId")?.value || "").trim();
+        const pass = (document.getElementById("loginPass")?.value || "").trim();
+        const creds = getAdminCreds();
+        if (id === creds.id && pass === creds.passcode) {
+          localStorage.setItem(ADMIN_SESSION_KEY, "1");
+          await pullStateFromCloud(true);
+          mountApp(false, false);
+          showToast("লগইন সফল হয়েছে!");
+        } else {
+          showToast("ভুল Admin ID বা Passcode!");
+        }
+      } finally {
+        ADMIN_LOCKS.delete("login");
       }
     }
 
@@ -484,7 +488,7 @@
       return { users, pendingAdd, pendingWd, uploads, sliders };
     }
 
-    function mountApp(keepScroll = false) {
+    function mountApp(keepScroll = false, shouldPull = false) {
       const prevY = keepScroll ? window.scrollY : 0;
       const state = loadState();
       const c = getCounts(state);
@@ -548,8 +552,21 @@
         </div>
       `;
       renderChrome();
-      openSection(activeSection || "users", true, false);
+      openSection(activeSection || "users", true, shouldPull);
       if (keepScroll) window.scrollTo(0, prevY);
+    }
+
+    async function hydrateIdbThumbs() {
+      for (const img of document.querySelectorAll("img")) {
+        const raw = img.dataset.rbtSrc || img.getAttribute("src") || "";
+        if (raw.startsWith("idb:")) {
+          const data = await rbtGetImg(raw);
+          if (data && img.src !== data) {
+            img.dataset.rbtHydrated = "1";
+            img.src = data;
+          }
+        }
+      }
     }
 
     async function renderChrome() {
@@ -558,6 +575,7 @@
       const logo = await rbtResolveSrc(rawLogo, ASSETS_BASE + "/logo.jpg");
       const img = document.getElementById("headerLogoImg");
       if (img) {
+        img.dataset.rbtSrc = rawLogo;
         img.dataset.rbtHydrated = "1";
         img.src = logo;
       }
@@ -577,6 +595,7 @@
 
     function clearStorageImages() {
       return rbtRunLocked("clearStorageImages", () => {
+        idbCache.clear();
         const next = loadState();
         localStorage.removeItem(LOGO_KEY);
         next.supportLogo = ASSETS_BASE + "/support.jpg";
@@ -594,8 +613,8 @@
           localStorage.setItem(LOGO_KEY, url);
           localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
           const ok = await pushStateToCloud(loadState());
-          renderChrome();
-          openSection("image_upload", true, false);
+          await renderChrome();
+          await openSection("image_upload", true, false);
           if (ok) showToast("App Logo URL সেভ হয়েছে!");
           return;
         }
@@ -752,7 +771,7 @@
           <div class="item-card" style="display:grid;gap:8px;">
             <div class="row-2">
               <div style="display:flex;align-items:center;gap:10px;">
-                <img class="thumb-11" src="${esc(m.img || "")}" alt="${esc(m.name)}" />
+                <img class="thumb-11" data-rbt-src="${esc(m.img || "")}" src="${esc(m.img || "")}" alt="${esc(m.name)}" />
                 <div><strong>${esc(m.name)}</strong><div class="header-sub">${esc(m.id)}</div></div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('mode:${esc(m.id)}','${esc(m.name)} (1:1)',1,1,false)">Crop & Save</button>
@@ -768,7 +787,7 @@
           <div class="item-card" style="display:grid;gap:8px;">
             <div class="row-2">
               <div style="display:flex;align-items:center;gap:10px;">
-                <img class="thumb-11" src="${esc(rawLogo)}" alt="App Logo" />
+                <img class="thumb-11" data-rbt-src="${esc(rawLogo)}" src="${esc(rawLogo)}" alt="App Logo" />
                 <div><strong>App Logo</strong><div class="header-sub">1:1 Circle</div></div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('appLogo','App Logo (1:1)',1,1,true)">Crop & Save</button>
@@ -782,7 +801,7 @@
           <div class="item-card" style="display:grid;gap:8px;">
             <div class="row-2">
               <div style="display:flex;align-items:center;gap:10px;">
-                <img class="thumb-11" src="${esc(state.supportLogo || "")}" alt="Support Logo" />
+                <img class="thumb-11" data-rbt-src="${esc(state.supportLogo || "")}" src="${esc(state.supportLogo || "")}" alt="Support Logo" />
                 <div><strong>Support Logo</strong><div class="header-sub">1:1 Icon</div></div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('supportLogo','Support Logo (1:1)',1,1,false)">Crop & Save</button>
@@ -794,6 +813,7 @@
           </div>
           ${modeCards}
         `;
+        await hydrateIdbThumbs();
       } else if (sec === "image_slider") {
         const sliders = state.sliders || [];
         titleEl.textContent = `IMAGE SLIDER (${sliders.length})`;
@@ -801,7 +821,7 @@
           ${sliders.map((s, idx) => `
             <div class="item-card" style="display:grid;gap:8px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <img class="thumb-169" src="${esc(s.img || "")}" alt="Slider" />
+                <img class="thumb-169" data-rbt-src="${esc(s.img || "")}" src="${esc(s.img || "")}" alt="Slider" />
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('slider${idx}','Slider Banner (16:9)',16,9,false)">Crop & Save</button>
                   ${sliders.length > 1 ? `<button type="button" class="btn btn-bad btn-sm" onclick="deleteSlider(${idx})">Del</button>` : ""}
@@ -817,6 +837,7 @@
             <button type="button" class="btn btn-ok" style="flex:1" onclick="saveAllSliders()">Save Sliders</button>
           </div>
         `;
+        await hydrateIdbThumbs();
       } else if (sec === "password_id") {
         const adm = getAdminCreds();
         const stf = getStaffCreds();
@@ -888,6 +909,14 @@
       }
 
       if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function collectSliderInputs(baseSliders) {
+      return (baseSliders || []).map((s, idx) => ({
+        title: (document.getElementById(`slTitle_${idx}`)?.value ?? s.title ?? "WATCH NOW").trim(),
+        youtubeUrl: (document.getElementById(`slUrl_${idx}`)?.value ?? s.youtubeUrl ?? "https://youtube.com").trim(),
+        img: (document.getElementById(`slImg_${idx}`)?.value ?? s.img ?? ASSETS_BASE + "/slider.jpg").trim()
+      }));
     }
 
     function adjustUserBalance(uid, delta, bucket) {
@@ -1036,13 +1065,15 @@
 
     function addSliderItem() {
       const next = loadState();
-      next.sliders = [...(next.sliders || []), { title: "New Banner", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }];
+      const current = collectSliderInputs(next.sliders || []);
+      next.sliders = [...current, { title: "New Banner", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }];
       saveState(next, "নতুন স্লাইড যোগ হয়েছে!");
     }
 
     function deleteSlider(idx) {
       const next = loadState();
-      next.sliders = (next.sliders || []).filter((_, i) => i !== idx);
+      const current = collectSliderInputs(next.sliders || []);
+      next.sliders = current.filter((_, i) => i !== idx);
       if (!next.sliders.length) next.sliders = [{ title: "WATCH NOW", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/slider.jpg" }];
       saveState(next, "স্লাইড ডিলিট হয়েছে!");
     }
@@ -1050,11 +1081,7 @@
     function saveAllSliders() {
       return rbtRunLocked("saveAllSliders", () => {
         const next = loadState();
-        next.sliders = (next.sliders || []).map((s, idx) => ({
-          title: (document.getElementById(`slTitle_${idx}`)?.value || s.title || "WATCH NOW").trim(),
-          youtubeUrl: (document.getElementById(`slUrl_${idx}`)?.value || s.youtubeUrl || "https://youtube.com").trim(),
-          img: (document.getElementById(`slImg_${idx}`)?.value || s.img || ASSETS_BASE + "/slider.jpg").trim()
-        }));
+        next.sliders = collectSliderInputs(next.sliders || []);
         saveState(next, "সব Slider সেভ হয়েছে!");
       });
     }
@@ -1295,8 +1322,7 @@
         localStorage.setItem(LOGO_KEY, idbKey);
         localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
         const ok = await pushStateToCloud(loadState());
-        await renderChrome();
-        mountApp(true);
+        mountApp(true, false);
         if (ok) showToast("App Logo ক্রপ ও ক্লাউডে সেভ হয়েছে!");
       } else if (target === "supportLogo") {
         const next = loadState();
@@ -1305,8 +1331,9 @@
       } else if (target.startsWith("slider")) {
         const idx = Number(target.replace("slider", "")) || 0;
         const next = loadState();
-        next.sliders = next.sliders || [];
-        next.sliders[idx] = { ...(next.sliders[idx] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: idbKey };
+        const current = collectSliderInputs(next.sliders || []);
+        current[idx] = { ...(current[idx] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: idbKey };
+        next.sliders = current;
         saveState(next, "Slider Banner সেভ হয়েছে!");
       } else if (target.startsWith("mode:")) {
         const modeId = target.split(":")[1];
@@ -1339,14 +1366,14 @@
     window.addEventListener("storage", e => {
       if ([SYNC_KEY, LOGO_KEY, ADMIN_AUTH_KEY, STAFF_AUTH_KEY].includes(e.key) && isLoggedIn()) {
         idbCache.clear();
-        mountApp(true);
+        mountApp(true, false);
       }
     });
 
     if (isLoggedIn()) {
-      mountApp();
+      mountApp(false, false);
       pullStateFromCloud(false).then(remote => {
-        if (remote) mountApp(true);
+        if (remote) mountApp(true, false);
       });
     } else {
       pullStateFromCloud(false);
@@ -1356,28 +1383,19 @@
     setInterval(() => {
       if (!isLoggedIn()) return;
       pullStateFromCloud(false).then(remote => {
-        if (remote) mountApp(true);
+        if (remote) mountApp(true, false);
       });
     }, 15000);
 
     (function watchIdbImages() {
-      async function hydrate() {
-        for (const img of document.querySelectorAll("img")) {
-          if (img.dataset.rbtHydrated === "1") continue;
-          const src = img.getAttribute("src") || "";
-          if (src.startsWith("idb:")) {
-            const data = await rbtGetImg(src);
-            if (data && img.src !== data) {
-              img.dataset.rbtHydrated = "1";
-              img.src = data;
-            }
-          }
-        }
-      }
-      hydrate();
-      document.addEventListener("DOMContentLoaded", hydrate);
+      document.addEventListener("DOMContentLoaded", hydrateIdbThumbs);
       if (document.body) {
-        new MutationObserver(hydrate).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+        new MutationObserver(hydrateIdbThumbs).observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["data-rbt-src"]
+        });
       }
     })();
   </script>
