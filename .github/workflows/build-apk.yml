@@ -13,12 +13,15 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
 
       - name: Create User & Admin Android projects
         run: |
           mkdir -p build_src
           cat << 'EOF' > build_src/gen.py
-          import os
+          import os, subprocess
 
           configs = [
             ("user_app", "com.royalbengaltour.app", "Royal Bengal tour", "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/"),
@@ -95,16 +98,18 @@ jobs:
                 }}
               }}
               ''')
+
+            subprocess.run(["gradle", "wrapper", "--gradle-version", "8.7", "--no-daemon"], cwd=folder, check=True)
           EOF
           python3 build_src/gen.py
 
       - name: Build User APK
         run: |
-          cd user_app && gradle assembleDebug --no-daemon
+          cd user_app && ./gradlew assembleDebug --no-daemon
 
       - name: Build Admin APK
         run: |
-          cd admin_app && gradle assembleDebug --no-daemon
+          cd admin_app && ./gradlew assembleDebug --no-daemon
 
       - name: Upload User APK
         uses: actions/upload-artifact@v4
