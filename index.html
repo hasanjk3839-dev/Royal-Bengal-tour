@@ -593,6 +593,7 @@
 
     const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
+    const SUPABASE_STORAGE_BUCKET = "rbt-images";
     const RBT_ROW_ID = "main";
     const LOCAL_UPDATED_KEY = "rbt_local_updated_at_v1";
     const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
@@ -602,6 +603,15 @@
     const idbCache = new Map();
     let idbPromise = null;
     let isPushingCloud = false;
+    let isUploadingAvatar = false;
+
+    function isUserEditingNow() {
+      const active = document.activeElement;
+      const tag = active && active.tagName ? active.tagName.toUpperCase() : "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      const modalOpen = !!document.getElementById("modalBackdrop")?.classList.contains("open");
+      return typing || modalOpen || isPushingCloud || isUploadingAvatar;
+    }
 
     function rbtOpenDB() {
       if (idbPromise) return idbPromise;
@@ -652,7 +662,6 @@
     async function hydrateIdbImages(root = document) {
       const imgs = root.querySelectorAll ? root.querySelectorAll("img") : [];
       for (const img of imgs) {
-        if (img.dataset.rbtHydrated === "1") continue;
         const rawSrc = img.dataset.rbtSrc || img.getAttribute("src") || "";
         if (rawSrc.startsWith("idb:")) {
           img.dataset.rbtSrc = rawSrc;
@@ -663,6 +672,9 @@
           } else if (img.dataset.rbtFallback) {
             img.src = img.dataset.rbtFallback;
           }
+        } else if (rawSrc && img.src !== rawSrc) {
+          img.dataset.rbtHydrated = "1";
+          img.src = rawSrc;
         }
       }
     }
@@ -817,6 +829,18 @@
         }
 
         const normalized = normalizeState(row.data);
+        const localState = loadState();
+        const activeUid = safeGet(SESSION_KEY);
+        if (activeUid) {
+          const localUser = (localState.users || []).find(u => String(u.uid) === String(activeUid));
+          if (localUser && localUser.avatar && /^https?:\/\//i.test(localUser.avatar)) {
+            const remoteUser = (normalized.users || []).find(u => String(u.uid) === String(activeUid));
+            if (remoteUser && !remoteUser.avatar) {
+              remoteUser.avatar = localUser.avatar;
+            }
+          }
+        }
+
         safeSet(SYNC_KEY, JSON.stringify(normalized));
         if (row.updated_at) safeSet(LOCAL_UPDATED_KEY, row.updated_at);
 
@@ -1571,18 +1595,23 @@
       `);
     }
 
+    function renderAvatarInto(el, user) {
+      if (!el || !user) return;
+      const avSrc = String(user.avatar || "").trim();
+      if (avSrc) {
+        const isIdb = avSrc.startsWith("idb:");
+        el.innerHTML = `<img src="${isIdb ? "" : esc(avSrc)}" data-rbt-src="${esc(avSrc)}" data-rbt-hydrated="0" alt="Avatar" onerror="this.parentElement.textContent='${esc((user.username || "R")[0].toUpperCase())}';" />`;
+        hydrateIdbImages(el);
+      } else {
+        el.textContent = (user.username || "R")[0].toUpperCase();
+      }
+    }
+
     function renderProfile() {
       const stats = getUserStats(currentUser);
       const dep = Number(currentUser.deposit || 0);
       const win = Number(currentUser.winning || 0);
-      const avEl = document.getElementById("profAvatar");
-      const avSrc = currentUser.avatar || "";
-      if (avSrc) {
-        avEl.innerHTML = `<img src="${avSrc.startsWith("idb:") ? "" : esc(avSrc)}" data-rbt-src="${esc(avSrc)}" data-rbt-hydrated="0" alt="Avatar" />`;
-        hydrateIdbImages(avEl);
-      } else {
-        avEl.textContent = (currentUser.username || "R")[0].toUpperCase();
-      }
+      renderAvatarInto(document.getElementById("profAvatar"), currentUser);
       document.getElementById("profName").textContent = currentUser.username;
       document.getElementById("profUid").textContent = currentUser.uid;
       document.getElementById("statPlayed").textContent = stats.played;
@@ -1596,49 +1625,103 @@
     function openAvatarPickerModal() {
       openModal(`
         <h3 style="margin:0 0 8px;">প্রোফাইল ছবি / লোগো বদলান</h3>
-        <div class="brand-sub" style="margin-bottom:12px;">নিজের ডিভাইস থেকে ছবি সিলেক্ট করুন বা রিসেট করুন।</div>
-        <button type="button" class="btn-grad" style="margin-bottom:10px;" onclick="document.getElementById('avatarFileInput').click()">📷 গ্যালারি থেকে ছবি আপলোড</button>
+        <div class="brand-sub" style="margin-bottom:12px;">সব ইউজারের প্রোফাইলে ছবি সেভ রাখতে গ্যালারি থেকে ছবি আপলোড করুন।</div>
+        <button type="button" class="btn-grad" style="margin-bottom:10px;" onclick="triggerAvatarFilePick()">📷 গ্যালারি থেকে ছবি আপলোড</button>
         <button type="button" class="sub-action-btn" style="width:100%;" onclick="resetUserAvatar()">↺ ডিফল্ট অক্ষর (Reset)</button>
       `);
     }
 
-    function handleAvatarFile(e) {
+    function triggerAvatarFilePick() {
+      const inp = document.getElementById("avatarFileInput");
+      if (!inp) return;
+      inp.value = "";
+      inp.click();
+    }
+
+    async function uploadAvatarToStorage(blob, uid) {
+      try {
+        const safeUid = String(uid || "user").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const path = `avatars/${safeUid}_${Date.now()}.jpg`;
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "image/jpeg",
+            "x-upsert": "true"
+          },
+          body: blob
+        });
+        if (!res.ok) return "";
+        return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+      } catch {
+        return "";
+      }
+    }
+
+    async function handleAvatarFile(e) {
       const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const canvas = document.createElement("canvas");
-          const size = 256;
-          canvas.width = size; canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-          state = loadState();
-          const u = state.users.find(x => x.uid === currentUser.uid);
-          if (!u) return;
-          const key = `idb:avatar_${u.uid}`;
-          const savedIdb = await rbtPutImg(key, dataUrl);
-          u.avatar = savedIdb ? key : dataUrl;
-          saveState(state);
-          closeModal();
-          renderAll();
-          alert("প্রোফাইল ছবি আপডেট হয়েছে!");
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-      e.target.value = "";
+      if (!file || isUploadingAvatar) return;
+      isUploadingAvatar = true;
+      closeModal();
+      try {
+        const dataUrl = await new Promise((res, rej) => {
+          const reader = new FileReader();
+          reader.onload = () => res(reader.result);
+          reader.onerror = () => rej(new Error("File read failed"));
+          reader.readAsDataURL(file);
+        });
+
+        const img = await new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = () => rej(new Error("Image load failed"));
+          im.src = dataUrl;
+        });
+
+        const canvas = document.createElement("canvas");
+        const size = 256;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+        const compressedUrl = canvas.toDataURL("image/jpeg", 0.8);
+        const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.82));
+
+        state = loadState();
+        const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
+        if (!u) return;
+
+        const key = `idb:avatar_${u.uid}`;
+        await rbtPutImg(key, compressedUrl);
+
+        const cloudUrl = blob ? await uploadAvatarToStorage(blob, u.uid) : "";
+        u.avatar = cloudUrl || key;
+
+        saveState(state);
+        currentUser = u;
+        renderAll();
+        if (document.getElementById("page-sub")?.classList.contains("active") && document.getElementById("subTitle")?.textContent === "My Profile") {
+          openSubPage("myprofile");
+        }
+        alert(cloudUrl ? "প্রোফাইল ছবি ক্লাউডে ও প্রোফাইলে সেভ হয়েছে!" : "প্রোফাইল ছবি সেভ হয়েছে!");
+      } catch (err) {
+        console.warn("Avatar upload failed:", err);
+        alert("ছবি আপলোড করা যায়নি, আবার চেষ্টা করুন।");
+      } finally {
+        isUploadingAvatar = false;
+        e.target.value = "";
+      }
     }
 
     function resetUserAvatar() {
       state = loadState();
-      const u = state.users.find(x => x.uid === currentUser.uid);
+      const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
       if (!u) return;
       u.avatar = "";
       saveState(state);
+      currentUser = u;
       closeModal();
       renderAll();
     }
@@ -1692,7 +1775,7 @@
         box.innerHTML = `
           <div class="profile-top">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-              <div class="avatar">${esc((currentUser.username || "R")[0].toUpperCase())}</div>
+              <div class="avatar" id="subProfileAvatar">${esc((currentUser.username || "R")[0].toUpperCase())}</div>
               <div><strong>${esc(currentUser.username)}</strong><div class="brand-sub">ID #${esc(currentUser.uid)}</div></div>
               <button type="button" class="sub-action-btn" style="margin-left:auto;" onclick="openAvatarPickerModal()">ছবি বদলান</button>
             </div>
@@ -1708,6 +1791,7 @@
             <button type="button" class="btn-grad" onclick="changePassword()">Change Password</button>
           </div>
         `;
+        renderAvatarInto(document.getElementById("subProfileAvatar"), currentUser);
       } else if (name === "transactions") {
         document.getElementById("subTitle").textContent = "Recent Transactions";
         renderTransactionsPage();
@@ -1970,7 +2054,7 @@
     }
 
     window.addEventListener("storage", (e) => {
-      if (e.key === SYNC_KEY || e.key === LOGO_KEY) {
+      if ((e.key === SYNC_KEY || e.key === LOGO_KEY) && !isUserEditingNow()) {
         idbCache.clear();
         renderAll();
       }
@@ -2009,7 +2093,7 @@
     else switchAuth("signin");
 
     pullCloudState(false).then((remote) => {
-      if (remote) {
+      if (remote && !isUserEditingNow()) {
         const u = getCurrentUser();
         if (u) enterApp(u);
         else renderLogo();
@@ -2017,8 +2101,9 @@
     });
 
     setInterval(() => {
+      if (isUserEditingNow()) return;
       pullCloudState(false).then((remote) => {
-        if (remote && currentUser) renderAll();
+        if (remote && currentUser && !isUserEditingNow()) renderAll();
       });
     }, 15000);
   </script>
