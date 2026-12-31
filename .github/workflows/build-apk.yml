@@ -34,6 +34,16 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
+      - name: Verify logo file exists
+        run: |
+          set -e
+          ROOT="$GITHUB_WORKSPACE"
+          if [ ! -f "$ROOT/icon.png" ]; then
+            echo "ERROR: Root icon.png not found. Upload your square Apple RBT logo as icon.png in the repository root."
+            exit 1
+          fi
+          file "$ROOT/icon.png" || true
+
       - name: Create User & Admin Android projects
         run: |
           set -e
@@ -41,11 +51,26 @@ jobs:
           rm -rf "$ROOT/user_app" "$ROOT/admin_app" "$ROOT/dist"
           mkdir -p "$ROOT/dist"
 
+          python3 -c "import PIL" 2>/dev/null || pip install --quiet pillow
+
           python3 - <<'PY'
           import os
           from pathlib import Path
+          from PIL import Image
 
           root = Path(os.environ["GITHUB_WORKSPACE"])
+          icon_file = root / "icon.png"
+          if not icon_file.is_file():
+              raise RuntimeError("Missing icon.png in repository root")
+
+          base_img = Image.open(icon_file).convert("RGBA")
+          # Center-crop to square if needed so Android launcher icons never distort
+          w, h = base_img.size
+          side = min(w, h)
+          left = (w - side) // 2
+          top = (h - side) // 2
+          square_img = base_img.crop((left, top, left + side, top + side))
+
           apps = [
               (
                   "user_app",
@@ -60,6 +85,14 @@ jobs:
                   "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/admin.html",
               ),
           ]
+
+          mipmap_sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
 
           for folder, pkg, name, url in apps:
               base = root / folder
@@ -106,11 +139,19 @@ jobs:
                   '  <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar" />\n'
                   '</resources>\n'
               )
+
+              for folder_name, px in mipmap_sizes.items():
+                  out_dir = base / "app/src/main/res" / folder_name
+                  out_dir.mkdir(parents=True, exist_ok=True)
+                  resized = square_img.resize((px, px), Image.Resampling.LANCZOS)
+                  resized.save(out_dir / "ic_launcher.png")
+                  resized.save(out_dir / "ic_launcher_round.png")
+
               (base / "app/src/main/AndroidManifest.xml").write_text(
                   '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
                   '  <uses-permission android:name="android.permission.INTERNET" />\n'
                   '  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n'
-                  '  <application android:label="@string/app_name" android:theme="@style/AppTheme" android:usesCleartextTraffic="true">\n'
+                  '  <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@style/AppTheme" android:usesCleartextTraffic="true">\n'
                   '    <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">\n'
                   '      <intent-filter>\n'
                   '        <action android:name="android.intent.action.MAIN" />\n'
