@@ -106,6 +106,7 @@
     const SYNC_KEY = "rbt_shared_sync_v1";
     const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
+    const SUPABASE_STORAGE_BUCKET = "rbt-images";
     const RBT_ROW_ID = "main";
     const LOGO_KEY = "rbt_logo_data_v1";
     const ADMIN_AUTH_KEY = "rbt_admin_auth_v1";
@@ -137,6 +138,25 @@
     const idbCache = new Map();
     const ADMIN_LOCKS = new Set();
     let isPushingCloud = false;
+    let userSearchTimer = null;
+
+    function sanitizeImageRef(val, fallback = "") {
+      const s = String(val || "").trim();
+      if (!s) return fallback;
+      if (s.startsWith("idb:") && s.includes("data:image")) return fallback;
+      if (s.startsWith("idb:")) return s;
+      if (/^https?:\/\//i.test(s)) return s;
+      if (s.startsWith("data:image/")) return s;
+      return fallback;
+    }
+
+    function isUserEditingNow() {
+      const active = document.activeElement;
+      const tag = active && active.tagName ? active.tagName.toUpperCase() : "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      const modalOpen = !!document.querySelector(".modal-bg.open");
+      return typing || modalOpen || isPushingCloud || ADMIN_LOCKS.size > 0;
+    }
 
     function rbtRunLocked(lockKey, fn) {
       if (ADMIN_LOCKS.has(lockKey)) {
@@ -182,12 +202,13 @@
       });
     }
     async function rbtResolveSrc(val, fallback = "") {
-      if (!val) return fallback;
-      if (val.startsWith("idb:")) {
-        const data = await rbtGetImg(val);
-        return data || fallback;
+      const clean = sanitizeImageRef(val, fallback);
+      if (!clean) return fallback;
+      if (clean.startsWith("idb:")) {
+        const data = await rbtGetImg(clean);
+        return sanitizeImageRef(data, fallback);
       }
-      return val;
+      return clean;
     }
 
     let activeSection = "users";
@@ -274,7 +295,8 @@
       if (!raw || typeof raw !== "object") return base;
       const mergedModes = base.modes.map(dm => {
         const found = Array.isArray(raw.modes) ? raw.modes.find(x => x.id === dm.id) : null;
-        return found ? { ...dm, ...found, img: found.img || dm.img } : dm;
+        const cleanImg = sanitizeImageRef(found?.img, dm.img);
+        return found ? { ...dm, ...found, img: cleanImg } : dm;
       });
       const mergedPayments = {
         bkash: raw.paymentNumbers?.bkash ?? raw.payments?.bkash ?? base.paymentNumbers.bkash,
@@ -292,16 +314,22 @@
         joinedUsers: Array.isArray(m.joinedUsers) ? m.joinedUsers : []
       }));
 
+      const normalizedSliders = (Array.isArray(raw.sliders) && raw.sliders.length ? raw.sliders : base.sliders).map(s => ({
+        ...s,
+        img: sanitizeImageRef(s?.img, ASSETS_BASE + "/slider.jpg")
+      }));
+
       return {
         ...base,
         ...raw,
+        supportLogo: sanitizeImageRef(raw.supportLogo, base.supportLogo),
         paymentNumbers: mergedPayments,
         payments: mergedPayments,
         guides: { ...base.guides, ...(raw.guides || {}) },
         developer: { ...base.developer, ...(raw.developer || {}) },
         rules: mergedRules,
         modes: mergedModes,
-        sliders: Array.isArray(raw.sliders) && raw.sliders.length ? raw.sliders : base.sliders,
+        sliders: normalizedSliders,
         users: Array.isArray(raw.users) ? raw.users : [],
         transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
         matches: normalizedMatches,
@@ -321,7 +349,7 @@
     async function pushStateToCloud(stateObj) {
       isPushingCloud = true;
       try {
-        const rawLogo = localStorage.getItem(LOGO_KEY) || "";
+        const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", "");
         const resolvedLogo = rawLogo.startsWith("idb:") ? (await rbtGetImg(rawLogo)) : rawLogo;
         const safeLogoUrl = resolvedLogo && resolvedLogo.length <= 350000 ? resolvedLogo : "";
         const updatedAt = new Date().toISOString();
@@ -345,13 +373,13 @@
         if (!res.ok) {
           const errText = await res.text().catch(() => "");
           console.warn("Admin Supabase push failed:", res.status, errText);
-          showToast(`ক্লাউড সিঙ্ক ব্যর্থ (${res.status}) — RLS/Key চেক করুন`);
+          showToast(`ক্লাউড সিঙ্ক ব্যর্থ (${res.status}) — লোকাল সেভ ঠিক আছে`);
           return false;
         }
         return true;
       } catch (e) {
         console.warn("Admin Supabase push error:", e);
-        showToast("ক্লাউড সিঙ্কে নেটওয়ার্ক সমস্যা হয়েছে");
+        showToast("ক্লাউড সিঙ্কে নেটওয়ার্ক সমস্যা — লোকাল সেভ ঠিক আছে");
         return false;
       } finally {
         isPushingCloud = false;
@@ -370,10 +398,7 @@
             }
           }
         );
-        if (!res.ok) {
-          console.warn("Admin Supabase pull failed:", res.status);
-          return null;
-        }
+        if (!res.ok) return null;
         const rows = await res.json();
         const row = rows && rows[0];
         if (!row || !row.data || typeof row.data !== "object") return null;
@@ -381,16 +406,17 @@
         const remoteTs = Date.parse(row.updated_at || "") || 0;
         const localTs = Date.parse(localStorage.getItem(LOCAL_UPDATED_KEY) || "") || 0;
         if (!force && localTs > remoteTs + 2000) {
-          return loadState();
+          return null;
         }
 
         const normalized = normalizeState(row.data);
         localStorage.setItem(SYNC_KEY, JSON.stringify(normalized));
         if (row.updated_at) localStorage.setItem(LOCAL_UPDATED_KEY, row.updated_at);
 
-        const currentLogo = localStorage.getItem(LOGO_KEY) || "";
-        if (row.logo_url && (!currentLogo || !currentLogo.startsWith("idb:"))) {
-          localStorage.setItem(LOGO_KEY, row.logo_url);
+        const currentLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", "");
+        const cleanRemoteLogo = sanitizeImageRef(row.logo_url || "", "");
+        if (cleanRemoteLogo && (!currentLogo || !currentLogo.startsWith("idb:"))) {
+          localStorage.setItem(LOGO_KEY, cleanRemoteLogo);
         }
         return normalized;
       } catch (e) {
@@ -558,20 +584,23 @@
 
     async function hydrateIdbThumbs() {
       for (const img of document.querySelectorAll("img")) {
-        const raw = img.dataset.rbtSrc || img.getAttribute("src") || "";
+        const raw = sanitizeImageRef(img.dataset.rbtSrc || img.getAttribute("src") || "", ASSETS_BASE + "/logo.jpg");
         if (raw.startsWith("idb:")) {
           const data = await rbtGetImg(raw);
-          if (data && img.src !== data) {
+          const clean = sanitizeImageRef(data, ASSETS_BASE + "/logo.jpg");
+          if (clean && img.src !== clean) {
             img.dataset.rbtHydrated = "1";
-            img.src = data;
+            img.src = clean;
           }
+        } else if (raw && img.src !== raw) {
+          img.src = raw;
         }
       }
     }
 
     async function renderChrome() {
       const state = loadState();
-      const rawLogo = localStorage.getItem(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
+      const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", ASSETS_BASE + "/logo.jpg");
       const logo = await rbtResolveSrc(rawLogo, ASSETS_BASE + "/logo.jpg");
       const img = document.getElementById("headerLogoImg");
       if (img) {
@@ -607,27 +636,45 @@
 
     function saveAssetUrl(target, inputId) {
       return rbtRunLocked("saveAssetUrl:" + target, async () => {
-        const url = (document.getElementById(inputId)?.value || "").trim();
-        if (!url) return showToast("সঠিক URL দিন।");
+        const url = sanitizeImageRef(document.getElementById(inputId)?.value || "", "");
+        if (!url) return showToast("সঠিক URL বা ছবি দিন।");
         if (target === "appLogo") {
           localStorage.setItem(LOGO_KEY, url);
           localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
           const ok = await pushStateToCloud(loadState());
           await renderChrome();
           await openSection("image_upload", true, false);
-          if (ok) showToast("App Logo URL সেভ হয়েছে!");
+          showToast(ok ? "App Logo সেভ হয়েছে!" : "App Logo লোকালি সেভ হয়েছে!");
           return;
         }
         const next = loadState();
         if (target === "supportLogo") {
           next.supportLogo = url;
-          saveState(next, "Support Logo URL সেভ হয়েছে!");
+          saveState(next, "Support Logo সেভ হয়েছে!");
         } else if (target.startsWith("mode:")) {
           const modeId = target.split(":")[1];
           next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: url } : m);
-          saveState(next, "Mode Logo URL সেভ হয়েছে!");
+          saveState(next, "Mode Logo সেভ হয়েছে!");
         }
       });
+    }
+
+    function handleDebouncedUserSearch(val) {
+      userSearch = val;
+      clearTimeout(userSearchTimer);
+      userSearchTimer = setTimeout(() => {
+        if (!isUserEditingNow() || document.activeElement?.dataset?.userSearch === "1") {
+          const inp = document.activeElement;
+          const pos = inp && typeof inp.selectionStart === "number" ? inp.selectionStart : null;
+          openSection("users", true, false).then(() => {
+            const nextInp = document.querySelector('input[data-user-search="1"]');
+            if (nextInp && pos !== null) {
+              nextInp.focus();
+              try { nextInp.setSelectionRange(pos, pos); } catch {}
+            }
+          });
+        }
+      }, 220);
     }
 
     async function openSection(sec, keepScroll = false, shouldPull = true) {
@@ -637,7 +684,7 @@
         btn.classList.toggle("active", fn.includes(`'${activeSection}'`));
       });
 
-      if (shouldPull) await pullStateFromCloud(false);
+      if (shouldPull && !isUserEditingNow()) await pullStateFromCloud(false);
       const state = loadState();
       const titleEl = document.getElementById("drawerTitle");
       const bodyEl = document.getElementById("drawerBody");
@@ -655,7 +702,7 @@
         );
         bodyEl.innerHTML = `
           <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input placeholder="Search UID, Username, Email, Phone..." value="${esc(userSearch)}" oninput="userSearch=this.value;openSection('users',true,false)" />
+            <input data-user-search="1" placeholder="Search UID, Username, Email, Phone..." value="${esc(userSearch)}" oninput="handleDebouncedUserSearch(this.value)" />
           </div>
           ${list.length ? list.map(u => {
             const uid = String(u.uid || u.id || "");
@@ -766,28 +813,32 @@
         `;
       } else if (sec === "image_upload") {
         titleEl.textContent = "IMAGE UPLOAD (CROP + URL + IDB)";
-        const rawLogo = localStorage.getItem(LOGO_KEY) || (ASSETS_BASE + "/logo.jpg");
-        const modeCards = (state.modes || []).map((m, i) => `
-          <div class="item-card" style="display:grid;gap:8px;">
-            <div class="row-2">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <img class="thumb-11" data-rbt-src="${esc(m.img || "")}" src="${esc(m.img || "")}" alt="${esc(m.name)}" />
-                <div><strong>${esc(m.name)}</strong><div class="header-sub">${esc(m.id)}</div></div>
+        const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", ASSETS_BASE + "/logo.jpg");
+        const modeCards = (state.modes || []).map((m, i) => {
+          const cleanImg = sanitizeImageRef(m.img, ASSETS_BASE + "/" + m.id + ".jpg");
+          return `
+            <div class="item-card" style="display:grid;gap:8px;">
+              <div class="row-2">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <img class="thumb-11" data-rbt-src="${esc(cleanImg)}" src="${esc(cleanImg.startsWith("idb:") ? "" : cleanImg)}" alt="${esc(m.name)}" />
+                  <div><strong>${esc(m.name)}</strong><div class="header-sub">${esc(m.id)}</div></div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('mode:${esc(m.id)}','${esc(m.name)} (1:1)',1,1,false)">Crop & Save</button>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('mode:${esc(m.id)}','${esc(m.name)} (1:1)',1,1,false)">Crop & Save</button>
+              <div class="row-2">
+                <input id="modeUrl_${i}" value="${esc(cleanImg)}" placeholder="Mode Image URL" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="saveAssetUrl('mode:${esc(m.id)}','modeUrl_${i}')">Save URL</button>
+              </div>
             </div>
-            <div class="row-2">
-              <input id="modeUrl_${i}" value="${esc(m.img || "")}" placeholder="Mode Image URL" />
-              <button type="button" class="btn btn-ghost btn-sm" onclick="saveAssetUrl('mode:${esc(m.id)}','modeUrl_${i}')">Save URL</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
+        const cleanSup = sanitizeImageRef(state.supportLogo || "", ASSETS_BASE + "/support.jpg");
         bodyEl.innerHTML = `
           <div class="item-card" style="display:grid;gap:8px;">
             <div class="row-2">
               <div style="display:flex;align-items:center;gap:10px;">
-                <img class="thumb-11" data-rbt-src="${esc(rawLogo)}" src="${esc(rawLogo)}" alt="App Logo" />
+                <img class="thumb-11" data-rbt-src="${esc(rawLogo)}" src="${esc(rawLogo.startsWith("idb:") ? "" : rawLogo)}" alt="App Logo" />
                 <div><strong>App Logo</strong><div class="header-sub">1:1 Circle</div></div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('appLogo','App Logo (1:1)',1,1,true)">Crop & Save</button>
@@ -801,13 +852,13 @@
           <div class="item-card" style="display:grid;gap:8px;">
             <div class="row-2">
               <div style="display:flex;align-items:center;gap:10px;">
-                <img class="thumb-11" data-rbt-src="${esc(state.supportLogo || "")}" src="${esc(state.supportLogo || "")}" alt="Support Logo" />
+                <img class="thumb-11" data-rbt-src="${esc(cleanSup)}" src="${esc(cleanSup.startsWith("idb:") ? "" : cleanSup)}" alt="Support Logo" />
                 <div><strong>Support Logo</strong><div class="header-sub">1:1 Icon</div></div>
               </div>
               <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('supportLogo','Support Logo (1:1)',1,1,false)">Crop & Save</button>
             </div>
             <div class="row-2">
-              <input id="supportLogoUrl" value="${esc(state.supportLogo || "")}" placeholder="Support Logo URL" />
+              <input id="supportLogoUrl" value="${esc(cleanSup)}" placeholder="Support Logo URL" />
               <button type="button" class="btn btn-ghost btn-sm" onclick="saveAssetUrl('supportLogo','supportLogoUrl')">Save URL</button>
             </div>
           </div>
@@ -818,20 +869,23 @@
         const sliders = state.sliders || [];
         titleEl.textContent = `IMAGE SLIDER (${sliders.length})`;
         bodyEl.innerHTML = `
-          ${sliders.map((s, idx) => `
-            <div class="item-card" style="display:grid;gap:8px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <img class="thumb-169" data-rbt-src="${esc(s.img || "")}" src="${esc(s.img || "")}" alt="Slider" />
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('slider${idx}','Slider Banner (16:9)',16,9,false)">Crop & Save</button>
-                  ${sliders.length > 1 ? `<button type="button" class="btn btn-bad btn-sm" onclick="deleteSlider(${idx})">Del</button>` : ""}
+          ${sliders.map((s, idx) => {
+            const cleanImg = sanitizeImageRef(s.img, ASSETS_BASE + "/slider.jpg");
+            return `
+              <div class="item-card" style="display:grid;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <img class="thumb-169" data-rbt-src="${esc(cleanImg)}" src="${esc(cleanImg.startsWith("idb:") ? "" : cleanImg)}" alt="Slider" />
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openCropPicker('slider${idx}','Slider Banner (16:9)',16,9,false)">Crop & Save</button>
+                    ${sliders.length > 1 ? `<button type="button" class="btn btn-bad btn-sm" onclick="deleteSlider(${idx})">Del</button>` : ""}
+                  </div>
                 </div>
+                <input id="slTitle_${idx}" placeholder="Title" value="${esc(s.title || "")}" />
+                <input id="slUrl_${idx}" placeholder="YouTube URL" value="${esc(s.youtubeUrl || "")}" />
+                <input id="slImg_${idx}" placeholder="Image URL" value="${esc(cleanImg)}" />
               </div>
-              <input id="slTitle_${idx}" placeholder="Title" value="${esc(s.title || "")}" />
-              <input id="slUrl_${idx}" placeholder="YouTube URL" value="${esc(s.youtubeUrl || "")}" />
-              <input id="slImg_${idx}" placeholder="Image URL" value="${esc(s.img || "")}" />
-            </div>
-          `).join("")}
+            `;
+          }).join("")}
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-ghost" style="flex:1" onclick="addSliderItem()">+ Add Slide</button>
             <button type="button" class="btn btn-ok" style="flex:1" onclick="saveAllSliders()">Save Sliders</button>
@@ -915,7 +969,7 @@
       return (baseSliders || []).map((s, idx) => ({
         title: (document.getElementById(`slTitle_${idx}`)?.value ?? s.title ?? "WATCH NOW").trim(),
         youtubeUrl: (document.getElementById(`slUrl_${idx}`)?.value ?? s.youtubeUrl ?? "https://youtube.com").trim(),
-        img: (document.getElementById(`slImg_${idx}`)?.value ?? s.img ?? ASSETS_BASE + "/slider.jpg").trim()
+        img: sanitizeImageRef(document.getElementById(`slImg_${idx}`)?.value ?? s.img ?? ASSETS_BASE + "/slider.jpg", ASSETS_BASE + "/slider.jpg")
       }));
     }
 
@@ -1296,6 +1350,26 @@
       ctx.restore();
     }
 
+    async function tryUploadCroppedToSupabaseStorage(blob, target) {
+      try {
+        const safeName = `${target.replace(/[^a-zA-Z0-9_-]/g, "_")}_${Date.now()}.jpg`;
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${safeName}`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "image/jpeg",
+            "x-upsert": "true"
+          },
+          body: blob
+        });
+        if (!res.ok) return "";
+        return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${safeName}`;
+      } catch {
+        return "";
+      }
+    }
+
     async function applyCropAndSave() {
       if (!cropCtxState.img) return;
       const srcCanvas = document.getElementById("cropCanvas");
@@ -1318,27 +1392,31 @@
         return;
       }
 
+      const blob = await new Promise(res => out.toBlob(res, "image/jpeg", 0.78));
+      const cloudUrl = blob ? await tryUploadCroppedToSupabaseStorage(blob, target) : "";
+      const finalRef = cloudUrl || idbKey;
+
       if (target === "appLogo") {
-        localStorage.setItem(LOGO_KEY, idbKey);
+        localStorage.setItem(LOGO_KEY, finalRef);
         localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
         const ok = await pushStateToCloud(loadState());
         mountApp(true, false);
-        if (ok) showToast("App Logo ক্রপ ও ক্লাউডে সেভ হয়েছে!");
+        showToast(ok ? "App Logo ক্রপ ও সেভ হয়েছে!" : "App Logo লোকালি সেভ হয়েছে!");
       } else if (target === "supportLogo") {
         const next = loadState();
-        next.supportLogo = idbKey;
+        next.supportLogo = finalRef;
         saveState(next, "Support Logo সেভ হয়েছে!");
       } else if (target.startsWith("slider")) {
         const idx = Number(target.replace("slider", "")) || 0;
         const next = loadState();
         const current = collectSliderInputs(next.sliders || []);
-        current[idx] = { ...(current[idx] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: idbKey };
+        current[idx] = { ...(current[idx] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: finalRef };
         next.sliders = current;
         saveState(next, "Slider Banner সেভ হয়েছে!");
       } else if (target.startsWith("mode:")) {
         const modeId = target.split(":")[1];
         const next = loadState();
-        next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: idbKey } : m);
+        next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: finalRef } : m);
         saveState(next, "Mode Logo সেভ হয়েছে!");
       }
       closeCropModal();
@@ -1364,7 +1442,7 @@
     })();
 
     window.addEventListener("storage", e => {
-      if ([SYNC_KEY, LOGO_KEY, ADMIN_AUTH_KEY, STAFF_AUTH_KEY].includes(e.key) && isLoggedIn()) {
+      if ([SYNC_KEY, LOGO_KEY, ADMIN_AUTH_KEY, STAFF_AUTH_KEY].includes(e.key) && isLoggedIn() && !isUserEditingNow()) {
         idbCache.clear();
         mountApp(true, false);
       }
@@ -1373,7 +1451,7 @@
     if (isLoggedIn()) {
       mountApp(false, false);
       pullStateFromCloud(false).then(remote => {
-        if (remote) mountApp(true, false);
+        if (remote && !isUserEditingNow()) mountApp(true, false);
       });
     } else {
       pullStateFromCloud(false);
@@ -1381,9 +1459,9 @@
     }
 
     setInterval(() => {
-      if (!isLoggedIn()) return;
+      if (!isLoggedIn() || isUserEditingNow()) return;
       pullStateFromCloud(false).then(remote => {
-        if (remote) mountApp(true, false);
+        if (remote && !isUserEditingNow()) mountApp(true, false);
       });
     }, 15000);
 
