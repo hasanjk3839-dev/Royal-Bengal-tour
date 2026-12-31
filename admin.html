@@ -186,6 +186,18 @@
         tx.onerror = () => rej(tx.error);
       });
     }
+    async function rbtClearAllIdb() {
+      idbCache.clear();
+      try {
+        const db = await rbtOpenDB();
+        await new Promise((res, rej) => {
+          const tx = db.transaction(RBT_IDB_STORE, "readwrite");
+          tx.objectStore(RBT_IDB_STORE).clear();
+          tx.oncomplete = () => res(1);
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch {}
+    }
     async function rbtGetImg(k) {
       if (!k) return "";
       if (idbCache.has(k)) return idbCache.get(k);
@@ -255,6 +267,7 @@
     function defaultState() {
       return {
         appName: "Royal Bengal tour",
+        logoUrl: ASSETS_BASE + "/logo.jpg",
         telegramUrl: "https://t.me/",
         telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন এবং অ্যাডমিনের ইনবক্সে আপডেট দেখুন।",
         supportUrl: "https://t.me/",
@@ -319,9 +332,12 @@
         img: sanitizeImageRef(s?.img, ASSETS_BASE + "/slider.jpg")
       }));
 
+      const cleanLogoUrl = sanitizeImageRef(raw.logoUrl || localStorage.getItem(LOGO_KEY) || "", base.logoUrl);
+
       return {
         ...base,
         ...raw,
+        logoUrl: cleanLogoUrl,
         supportLogo: sanitizeImageRef(raw.supportLogo, base.supportLogo),
         paymentNumbers: mergedPayments,
         payments: mergedPayments,
@@ -349,9 +365,13 @@
     async function pushStateToCloud(stateObj) {
       isPushingCloud = true;
       try {
-        const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", "");
+        const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || stateObj?.logoUrl || "", "");
         const resolvedLogo = rawLogo.startsWith("idb:") ? (await rbtGetImg(rawLogo)) : rawLogo;
         const safeLogoUrl = resolvedLogo && resolvedLogo.length <= 350000 ? resolvedLogo : "";
+        const payloadState = {
+          ...(stateObj || {}),
+          logoUrl: /^https?:\/\//i.test(rawLogo) ? rawLogo : (stateObj?.logoUrl || ASSETS_BASE + "/logo.jpg")
+        };
         const updatedAt = new Date().toISOString();
         localStorage.setItem(LOCAL_UPDATED_KEY, updatedAt);
 
@@ -365,7 +385,7 @@
           },
           body: JSON.stringify([{
             id: RBT_ROW_ID,
-            data: stateObj || {},
+            data: payloadState,
             logo_url: safeLogoUrl,
             updated_at: updatedAt
           }])
@@ -414,7 +434,7 @@
         if (row.updated_at) localStorage.setItem(LOCAL_UPDATED_KEY, row.updated_at);
 
         const currentLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", "");
-        const cleanRemoteLogo = sanitizeImageRef(row.logo_url || "", "");
+        const cleanRemoteLogo = sanitizeImageRef(row.logo_url || normalized.logoUrl || "", "");
         if (cleanRemoteLogo && (!currentLogo || !currentLogo.startsWith("idb:"))) {
           localStorage.setItem(LOGO_KEY, cleanRemoteLogo);
         }
@@ -509,7 +529,7 @@
       const users = (state.users || []).length;
       const pendingAdd = (state.transactions || []).filter(t => t.type === "add_money" && (t.status || "pending") === "pending").length;
       const pendingWd = (state.transactions || []).filter(t => t.type === "withdraw" && (t.status || "pending") === "pending").length;
-      const uploads = (state.modes || []).filter(m => m.img && m.img.startsWith("idb:")).length + ((localStorage.getItem(LOGO_KEY) || "").startsWith("idb:") ? 1 : 0);
+      const uploads = (state.modes || []).filter(m => m.img && (m.img.startsWith("idb:") || m.img.includes("/storage/v1/object/public/"))).length + ((localStorage.getItem(LOGO_KEY) || "").includes("/storage/v1/object/public/") ? 1 : 0);
       const sliders = (state.sliders || []).length;
       return { users, pendingAdd, pendingWd, uploads, sliders };
     }
@@ -600,7 +620,7 @@
 
     async function renderChrome() {
       const state = loadState();
-      const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", ASSETS_BASE + "/logo.jpg");
+      const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || state.logoUrl || "", ASSETS_BASE + "/logo.jpg");
       const logo = await rbtResolveSrc(rawLogo, ASSETS_BASE + "/logo.jpg");
       const img = document.getElementById("headerLogoImg");
       if (img) {
@@ -623,14 +643,15 @@
     }
 
     function clearStorageImages() {
-      return rbtRunLocked("clearStorageImages", () => {
-        idbCache.clear();
+      return rbtRunLocked("clearStorageImages", async () => {
+        await rbtClearAllIdb();
         const next = loadState();
         localStorage.removeItem(LOGO_KEY);
+        next.logoUrl = ASSETS_BASE + "/logo.jpg";
         next.supportLogo = ASSETS_BASE + "/support.jpg";
         next.sliders = [{ ...(next.sliders?.[0] || { title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com" }), img: ASSETS_BASE + "/slider.jpg" }];
         next.modes = DEFAULT_MODES.map(m => ({ ...m }));
-        saveState(next, "পুরোনো ভারী ছবি ক্লিয়ার করে assets লিংক বসানো হয়েছে!");
+        saveState(next, "পুরোনো ছবি ও IndexedDB ক্লিয়ার করে assets লিংক বসানো হয়েছে!");
       });
     }
 
@@ -638,16 +659,14 @@
       return rbtRunLocked("saveAssetUrl:" + target, async () => {
         const url = sanitizeImageRef(document.getElementById(inputId)?.value || "", "");
         if (!url) return showToast("সঠিক URL বা ছবি দিন।");
+        const next = loadState();
         if (target === "appLogo") {
           localStorage.setItem(LOGO_KEY, url);
-          localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
-          const ok = await pushStateToCloud(loadState());
+          next.logoUrl = url;
+          saveState(next, "App Logo সেভ হয়েছে!");
           await renderChrome();
-          await openSection("image_upload", true, false);
-          showToast(ok ? "App Logo সেভ হয়েছে!" : "App Logo লোকালি সেভ হয়েছে!");
           return;
         }
-        const next = loadState();
         if (target === "supportLogo") {
           next.supportLogo = url;
           saveState(next, "Support Logo সেভ হয়েছে!");
@@ -813,7 +832,7 @@
         `;
       } else if (sec === "image_upload") {
         titleEl.textContent = "IMAGE UPLOAD (CROP + URL + IDB)";
-        const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || "", ASSETS_BASE + "/logo.jpg");
+        const rawLogo = sanitizeImageRef(localStorage.getItem(LOGO_KEY) || state.logoUrl || "", ASSETS_BASE + "/logo.jpg");
         const modeCards = (state.modes || []).map((m, i) => {
           const cleanImg = sanitizeImageRef(m.img, ASSETS_BASE + "/" + m.id + ".jpg");
           return `
@@ -1352,7 +1371,8 @@
 
     async function tryUploadCroppedToSupabaseStorage(blob, target) {
       try {
-        const safeName = `${target.replace(/[^a-zA-Z0-9_-]/g, "_")}_${Date.now()}.jpg`;
+        const ts = Date.now();
+        const safeName = `${target.replace(/[^a-zA-Z0-9_-]/g, "_")}_${ts}.jpg`;
         const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${safeName}`, {
           method: "POST",
           headers: {
@@ -1364,62 +1384,75 @@
           body: blob
         });
         if (!res.ok) return "";
-        return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${safeName}`;
+        return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${safeName}?v=${ts}`;
       } catch {
         return "";
       }
     }
 
     async function applyCropAndSave() {
-      if (!cropCtxState.img) return;
-      const srcCanvas = document.getElementById("cropCanvas");
-      const isWide = cropCtxState.ratioW === 16;
-      const outW = isWide ? 480 : 256;
-      const outH = Math.max(1, Math.round((outW * cropCtxState.ratioH) / cropCtxState.ratioW));
-      const out = document.createElement("canvas");
-      out.width = outW;
-      out.height = outH;
-      out.getContext("2d").drawImage(srcCanvas, 0, 0, outW, outH);
-      const dataUrl = out.toDataURL("image/jpeg", 0.75);
-
-      const target = cropCtxState.target;
-      const idbKey = "idb:" + target;
-
+      if (!cropCtxState.img || ADMIN_LOCKS.has("cropSave")) return;
+      ADMIN_LOCKS.add("cropSave");
       try {
-        await rbtSetImg(idbKey, dataUrl);
-      } catch {
-        showToast("IndexedDB-তে ছবি সেভ করা যায়নি।");
-        return;
-      }
+        const srcCanvas = document.getElementById("cropCanvas");
+        const isWide = cropCtxState.ratioW === 16;
+        const outW = isWide ? 480 : 256;
+        const outH = Math.max(1, Math.round((outW * cropCtxState.ratioH) / cropCtxState.ratioW));
+        const out = document.createElement("canvas");
+        out.width = outW;
+        out.height = outH;
+        out.getContext("2d").drawImage(srcCanvas, 0, 0, outW, outH);
+        const dataUrl = out.toDataURL("image/jpeg", 0.75);
 
-      const blob = await new Promise(res => out.toBlob(res, "image/jpeg", 0.78));
-      const cloudUrl = blob ? await tryUploadCroppedToSupabaseStorage(blob, target) : "";
-      const finalRef = cloudUrl || idbKey;
+        const target = cropCtxState.target;
+        const idbKey = "idb:" + target;
 
-      if (target === "appLogo") {
-        localStorage.setItem(LOGO_KEY, finalRef);
-        localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
-        const ok = await pushStateToCloud(loadState());
-        mountApp(true, false);
-        showToast(ok ? "App Logo ক্রপ ও সেভ হয়েছে!" : "App Logo লোকালি সেভ হয়েছে!");
-      } else if (target === "supportLogo") {
-        const next = loadState();
-        next.supportLogo = finalRef;
-        saveState(next, "Support Logo সেভ হয়েছে!");
-      } else if (target.startsWith("slider")) {
-        const idx = Number(target.replace("slider", "")) || 0;
-        const next = loadState();
-        const current = collectSliderInputs(next.sliders || []);
-        current[idx] = { ...(current[idx] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: finalRef };
-        next.sliders = current;
-        saveState(next, "Slider Banner সেভ হয়েছে!");
-      } else if (target.startsWith("mode:")) {
-        const modeId = target.split(":")[1];
-        const next = loadState();
-        next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: finalRef } : m);
-        saveState(next, "Mode Logo সেভ হয়েছে!");
+        try {
+          await rbtSetImg(idbKey, dataUrl);
+        } catch {
+          showToast("IndexedDB-তে ছবি সেভ করা যায়নি।");
+          return;
+        }
+
+        const blob = await new Promise(res => out.toBlob(res, "image/jpeg", 0.78));
+        const cloudUrl = blob ? await tryUploadCroppedToSupabaseStorage(blob, target) : "";
+        const finalRef = cloudUrl || idbKey;
+        const tag = cloudUrl ? "Storage + সিঙ্ক" : "লোকাল (IDB)";
+
+        if (target === "appLogo") {
+          localStorage.setItem(LOGO_KEY, finalRef);
+          const next = loadState();
+          next.logoUrl = finalRef;
+          localStorage.setItem(SYNC_KEY, JSON.stringify(next));
+          localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
+          const ok = await pushStateToCloud(next);
+          closeCropModal();
+          mountApp(true, false);
+          showToast(ok ? `App Logo (${tag}) সেভ হয়েছে!` : "App Logo লোকালি সেভ হয়েছে!");
+          return;
+        } else if (target === "supportLogo") {
+          const next = loadState();
+          next.supportLogo = finalRef;
+          closeCropModal();
+          saveState(next, `Support Logo (${tag}) সেভ হয়েছে!`);
+        } else if (target.startsWith("slider")) {
+          const idx = Number(target.replace("slider", "")) || 0;
+          const next = loadState();
+          const current = collectSliderInputs(next.sliders || []);
+          current[idx] = { ...(current[idx] || { title: "WATCH NOW", youtubeUrl: "https://youtube.com" }), img: finalRef };
+          next.sliders = current;
+          closeCropModal();
+          saveState(next, `Slider Banner (${tag}) সেভ হয়েছে!`);
+        } else if (target.startsWith("mode:")) {
+          const modeId = target.split(":")[1];
+          const next = loadState();
+          next.modes = next.modes.map(m => m.id === modeId ? { ...m, img: finalRef } : m);
+          closeCropModal();
+          saveState(next, `Mode Logo (${tag}) সেভ হয়েছে!`);
+        }
+      } finally {
+        ADMIN_LOCKS.delete("cropSave");
       }
-      closeCropModal();
     }
 
     (function bindDrag() {
