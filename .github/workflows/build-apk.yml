@@ -37,11 +37,15 @@ jobs:
       - name: Create User & Admin Android projects
         run: |
           set -e
-          rm -rf user_app admin_app dist
-          mkdir -p dist
+          ROOT="$GITHUB_WORKSPACE"
+          rm -rf "$ROOT/user_app" "$ROOT/admin_app" "$ROOT/dist"
+          mkdir -p "$ROOT/dist"
+
           python3 - <<'PY'
+          import os
           from pathlib import Path
 
+          root = Path(os.environ["GITHUB_WORKSPACE"])
           apps = [
               (
                   "user_app",
@@ -58,7 +62,7 @@ jobs:
           ]
 
           for folder, pkg, name, url in apps:
-              base = Path(folder)
+              base = root / folder
               pkg_dir = base / "app/src/main/java" / Path(*pkg.split("."))
               res_dir = base / "app/src/main/res/values"
               pkg_dir.mkdir(parents=True, exist_ok=True)
@@ -110,7 +114,7 @@ jobs:
                   '    <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">\n'
                   '      <intent-filter>\n'
                   '        <action android:name="android.intent.action.MAIN" />\n'
-                  '        <category android:name="android.intent.action.LAUNCHER" />\n'
+                  '        <category android:name="android.intent.category.LAUNCHER" />\n'
                   '      </intent-filter>\n'
                   '    </activity>\n'
                   '  </application>\n'
@@ -150,28 +154,35 @@ jobs:
                   '}\n'
               )
           PY
-          gradle wrapper --gradle-version 8.7 --no-daemon -p user_app
-          gradle wrapper --gradle-version 8.7 --no-daemon -p admin_app
+
+          gradle wrapper --gradle-version 8.7 --no-daemon -p "$ROOT/user_app"
+          gradle wrapper --gradle-version 8.7 --no-daemon -p "$ROOT/admin_app"
 
       - name: Build User APK
         run: |
           set -e
-          (cd user_app && ./gradlew clean assembleDebug --no-daemon)
-          APK=$(find user_app -type f -name "*.apk" | sort | tail -n 1)
-          test -n "$APK" && test -f "$APK"
+          ROOT="$GITHUB_WORKSPACE"
+          mkdir -p "$ROOT/dist"
+          (cd "$ROOT/user_app" && ./gradlew clean assembleDebug --no-daemon)
+          APK="$ROOT/user_app/app/build/outputs/apk/debug/app-debug.apk"
+          ls -lh "$APK"
           SIZE=$(stat -c%s "$APK")
+          echo "User APK bytes: $SIZE"
           test "$SIZE" -gt 100000
-          cp "$APK" "dist/Royal-Bengal-tour-User.apk"
+          cp "$APK" "$ROOT/dist/Royal-Bengal-tour-User.apk"
 
       - name: Build Admin APK
         run: |
           set -e
-          (cd admin_app && ./gradlew clean assembleDebug --no-daemon)
-          APK=$(find admin_app -type f -name "*.apk" | sort | tail -n 1)
-          test -n "$APK" && test -f "$APK"
+          ROOT="$GITHUB_WORKSPACE"
+          mkdir -p "$ROOT/dist"
+          (cd "$ROOT/admin_app" && ./gradlew clean assembleDebug --no-daemon)
+          APK="$ROOT/admin_app/app/build/outputs/apk/debug/app-debug.apk"
+          ls -lh "$APK"
           SIZE=$(stat -c%s "$APK")
+          echo "Admin APK bytes: $SIZE"
           test "$SIZE" -gt 100000
-          cp "$APK" "dist/RBT-Admin.apk"
+          cp "$APK" "$ROOT/dist/RBT-Admin.apk"
 
       - name: Upload User APK
         uses: actions/upload-artifact@v4
