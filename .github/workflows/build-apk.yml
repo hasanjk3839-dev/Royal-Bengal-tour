@@ -1,0 +1,119 @@
+name: Build User & Admin APKs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+
+      - name: Create User & Admin Android projects
+        run: |
+          mkdir -p build_src
+          cat << 'EOF' > build_src/gen.py
+          import os
+
+          configs = [
+            ("user_app", "com.royalbengaltour.app", "Royal Bengal tour", "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/"),
+            ("admin_app", "com.royalbengaltour.admin", "RBT Admin", "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/admin.html"),
+          ]
+
+          for folder, pkg, app_name, url in configs:
+            os.makedirs(f"{folder}/app/src/main/java/com/royalbengaltour/wrapper", exist_ok=True)
+            os.makedirs(f"{folder}/app/src/main/res/values", exist_ok=True)
+
+            with open(f"{folder}/settings.gradle", "w") as f:
+              f.write(f'rootProject.name = "{folder}"\ninclude(":app")\n')
+
+            with open(f"{folder}/build.gradle", "w") as f:
+              f.write('''buildscript {
+                repositories { google(); mavenCentral() }
+                dependencies { classpath "com.android.tools.build:gradle:8.5.2" }
+              }
+              allprojects { repositories { google(); mavenCentral() } }
+              ''')
+
+            with open(f"{folder}/app/build.gradle", "w") as f:
+              f.write(f'''plugins {{ id "com.android.application" }}
+              android {{
+                namespace "{pkg}"
+                compileSdk 34
+                defaultConfig {{
+                  applicationId "{pkg}"
+                  minSdk 23
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+                }}
+                buildTypes {{
+                  release {{ minifyEnabled false }}
+                }}
+              }}
+              ''')
+
+            with open(f"{folder}/app/src/main/res/values/strings.xml", "w") as f:
+              f.write(f'<resources><string name="app_name">{app_name}</string></resources>\n')
+
+            with open(f"{folder}/app/src/main/AndroidManifest.xml", "w") as f:
+              f.write(f'''<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+                <uses-permission android:name="android.permission.INTERNET" />
+                <application android:label="@string/app_name" android:usesCleartextTraffic="true">
+                  <activity android:name=".MainActivity" android:exported="true">
+                    <intent-filter>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LAUNCHER" />
+                    </intent-filter>
+                  </activity>
+                </application>
+              </manifest>
+              ''')
+
+            with open(f"{folder}/app/src/main/java/com/royalbengaltour/wrapper/MainActivity.java", "w") as f:
+              f.write(f'''package com.royalbengaltour.wrapper;
+              import android.app.Activity;
+              import android.os.Bundle;
+              import android.webkit.WebSettings;
+              import android.webkit.WebView;
+              import android.webkit.WebViewClient;
+              public class MainActivity extends Activity {{
+                @Override protected void onCreate(Bundle savedInstanceState) {{
+                  super.onCreate(savedInstanceState);
+                  WebView wv = new WebView(this);
+                  WebSettings s = wv.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  wv.setWebViewClient(new WebViewClient());
+                  wv.loadUrl("{url}");
+                  setContentView(wv);
+                }}
+              }}
+              ''')
+          EOF
+          python3 build_src/gen.py
+
+      - name: Build User APK
+        run: |
+          cd user_app && gradle assembleDebug --no-daemon
+
+      - name: Build Admin APK
+        run: |
+          cd admin_app && gradle assembleDebug --no-daemon
+
+      - name: Upload User APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Royal-Bengal-tour-User-APK
+          path: user_app/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RBT-Admin-APK
+          path: admin_app/app/build/outputs/apk/debug/app-debug.apk
