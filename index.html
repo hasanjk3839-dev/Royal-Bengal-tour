@@ -341,7 +341,7 @@
     </nav>
   </div>
 
-  <input type="file" id="avatarFileInput" accept="image/*" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px;" />
+  <input type="file" id="avatarFileInput" accept="image/*" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1;" />
   <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal-sheet" id="modalSheet"></div>
   </div>
@@ -602,11 +602,33 @@
 
     function triggerAvatarUpload() {
       if (!currentUser) return alert("আগে লগইন করুন।");
-      try { avatarFileInput.value = ""; } catch {}
-      avatarFileInput.click();
+      const inp = document.getElementById("avatarFileInput");
+      if (!inp) return;
+      try { inp.value = ""; } catch {}
+      try {
+        if (typeof inp.showPicker === "function") {
+          inp.showPicker();
+          return;
+        }
+      } catch {}
+      try {
+        inp.focus();
+        inp.click();
+      } catch {
+        openAvatarFallbackModal();
+      }
     }
 
-    avatarFileInput.addEventListener("change", async (e) => {
+    function openAvatarFallbackModal() {
+      openModal(`
+        <h3 style="margin:0 0 8px;">প্রোফাইল ছবি বদলান</h3>
+        <p class="brand-sub" style="margin:0 0 12px;">নিচের বাটনে চাপ দিয়ে গ্যালারি থেকে ছবি সিলেক্ট করুন:</p>
+        <label for="avatarFileInput" class="btn-grad" style="display:block;text-align:center;margin-bottom:10px;cursor:pointer;" onclick="try{avatarFileInput.value='';}catch{}">📷 গ্যালারি থেকে ছবি সিলেক্ট করুন</label>
+        <button type="button" class="arena-sec-btn" style="width:100%;" onclick="closeModal()">বাতিল</button>
+      `);
+    }
+
+    document.getElementById("avatarFileInput").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file || !currentUser) return;
       isUploadingPhoto = true;
@@ -634,6 +656,7 @@
         setSavedAvatar(currentUser.uid, finalUrl);
         safeSet(SYNC_KEY, JSON.stringify(state));
         if (isHttpsUrl(finalUrl)) await pushCloudState(state);
+        closeModal();
         showToast("প্রোফাইল ছবি আপডেট হয়েছে!");
         renderAll();
       } catch (err) {
@@ -658,11 +681,23 @@
     function switchAuth(mode) { signUpBox.style.display = mode === "signup" ? "block" : "none"; signInBox.style.display = mode === "signin" ? "block" : "none"; }
     function togglePass(id, btn) { const el = document.getElementById(id); const p = el.type === "password"; el.type = p ? "text" : "password"; btn.textContent = p ? "🙈" : "👁"; }
     function isValidGmail(e) { return /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(e || "").trim()); }
+    function addKnownGmail() {
+      const inp = document.getElementById("pickerNewGmail");
+      const v = (inp?.value || "").trim().toLowerCase();
+      if (!isValidGmail(v)) return alert("Valid @gmail.com দিন");
+      let prev = [];
+      try { prev = JSON.parse(safeGet(GMAIL_LIST_KEY) || "[]"); } catch {}
+      const n = [v, ...prev.filter(x => String(x).toLowerCase() !== v && isValidGmail(x))].slice(0, 20);
+      safeSet(GMAIL_LIST_KEY, JSON.stringify(n));
+      const regEl = document.getElementById("regEmail");
+      if (regEl) regEl.value = v;
+      closeModal();
+    }
     function openGmailPicker() {
       const set = new Set();
       try { JSON.parse(safeGet(GMAIL_LIST_KEY) || "[]").forEach(e => { if (isValidGmail(e)) set.add(e.toLowerCase()); }); } catch {}
       const list = Array.from(set);
-      openModal(`<h3 style="margin:0 0 8px;">Choose Gmail Account</h3>${list.map(g => `<div class="acct-row" onclick="regEmail.value='${esc(g)}';closeModal();"><strong>${esc(g)}</strong></div>`).join("")}<div style="display:flex;gap:8px;"><input id="pickerNewGmail" class="input-light" placeholder="example@gmail.com" /><button type="button" class="btn-green" onclick="const v=pickerNewGmail.value.trim().toLowerCase();if(!isValidGmail(v))return alert('Valid @gmail.com');const n=[v,...list.filter(x=>x!==v)].slice(0,20);safeSet(GMAIL_LIST_KEY,JSON.stringify(n));regEmail.value=v;closeModal();">Add</button></div>`);
+      openModal(`<h3 style="margin:0 0 8px;">Choose Gmail Account</h3>${list.map(g => `<div class="acct-row" onclick="document.getElementById('regEmail').value='${esc(g)}';closeModal();"><strong>${esc(g)}</strong></div>`).join("")}<div style="display:flex;gap:8px;"><input id="pickerNewGmail" class="input-light" placeholder="example@gmail.com" /><button type="button" class="btn-green" onclick="addKnownGmail()">Add</button></div>`);
     }
 
     async function handleSignUp() {
@@ -1064,7 +1099,11 @@
       `;
     }
 
+    let isJoiningMatch = false;
     async function confirmJoin(matchId) {
+      if (isJoiningMatch) return;
+      isJoiningMatch = true;
+      try {
       await pullCloudState(true);
       const u = state.users.find(x => String(x.uid) === String(currentUser.uid)), m = state.matches.find(x => String(x.id) === String(matchId));
       if (!u || !m) return;
@@ -1086,6 +1125,7 @@
       state.transactions.unshift({ id: "TX"+Date.now(), uid: u.uid, username: u.username, type: "match_entry", method: "MatchEntry", amount: fee, trxId: "MATCH#"+m.id, status: "debited", createdAt: stamp });
       joinDraft = { matchId: null, returnModeId: null, entryType: "solo", players: [""] };
       await saveState(state, "জয়েন সম্পন্ন!"); closeModal(); switchNav("matches"); renderAll();
+      } finally { isJoiningMatch = false; }
     }
 
     function setMatchTab(t) { currentMatchTab = t; tabUpcoming.classList.toggle("active", t==="upcoming"); tabPast.classList.toggle("active", t==="past"); renderMyMatches(); }
@@ -1222,7 +1262,7 @@
         subTitle.textContent = "My Profile";
         const av = isValidImg(currentUser.avatar) ? currentUser.avatar : getSavedAvatar(currentUser.uid);
         const avSrc = toImgSrc(av, "");
-        subContent.innerHTML = `<div class="profile-top"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><div class="avatar-wrap" onclick="triggerAvatarUpload()"><div class="avatar">${avSrc?`<img src="${esc(avSrc)}" />`:esc((currentUser.username||'P').slice(0,1).toUpperCase())}</div><span class="avatar-cam">📷</span></div><button type="button" class="btn-green" onclick="triggerAvatarUpload()">ছবি বদলান</button></div><label class="field-label">User Name</label><input id="editName" class="input-light" value="${esc(currentUser.username)}" /><label class="field-label">Email</label><input class="input-light" value="${esc(currentUser.email||"")}" readonly /><label class="field-label">Mobile Number</label><input id="editPhone" class="input-light" value="${esc(currentUser.phone||"")}" /><button type="button" class="btn-grad" style="margin-bottom:16px;" onclick="saveProfileEdit()">Save Details</button><span class="field-label" style="margin-bottom:8px;">PASSWORD CHANGE</span><input id="oldPassInput" type="password" class="input-light" placeholder="Old Password" /><input id="newPassInput" type="password" class="input-light" placeholder="New Password" /><input id="confirmPassInput" type="password" class="input-light" placeholder="Confirm Password" /><button type="button" class="btn-grad" onclick="changeUserPassword()">Change Password</button></div>`;
+        subContent.innerHTML = `<div class="profile-top"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><div class="avatar-wrap" onclick="triggerAvatarUpload()"><div class="avatar">${avSrc?`<img src="${esc(avSrc)}" />`:esc((currentUser.username||'P').slice(0,1).toUpperCase())}</div><span class="avatar-cam">📷</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-green" onclick="triggerAvatarUpload()">ছবি বদলান</button><label for="avatarFileInput" class="copy-pill" style="padding:10px 12px;font-size:12px;cursor:pointer;" onclick="try{avatarFileInput.value='';}catch{}">গ্যালারি</label></div></div><label class="field-label">User Name</label><input id="editName" class="input-light" value="${esc(currentUser.username)}" /><label class="field-label">Email</label><input class="input-light" value="${esc(currentUser.email||"")}" readonly /><label class="field-label">Mobile Number</label><input id="editPhone" class="input-light" value="${esc(currentUser.phone||"")}" /><button type="button" class="btn-grad" style="margin-bottom:16px;" onclick="saveProfileEdit()">Save Details</button><span class="field-label" style="margin-bottom:8px;">PASSWORD CHANGE</span><input id="oldPassInput" type="password" class="input-light" placeholder="Old Password" /><input id="newPassInput" type="password" class="input-light" placeholder="New Password" /><input id="confirmPassInput" type="password" class="input-light" placeholder="Confirm Password" /><button type="button" class="btn-grad" onclick="changeUserPassword()">Change Password</button></div>`;
       } else if (name === "rules") {
         subTitle.textContent = "All Rules"; subContent.innerHTML = `<div class="profile-top" style="white-space:pre-line;">${esc(state.rules?.br || "")}</div>`;
       } else if (name === "developer") {
@@ -1291,7 +1331,8 @@
     function openSupportModal() { openModal(`<h3>Support</h3><button class="btn-grad" onclick="openExternalUrl('${esc(normalizeTelegramUrl(state.supportUrl||state.telegramUrl))}')">Open</button>`); }
     function openForgotModal() { openModal(`<h3>Forgot Password</h3><button class="btn-grad" onclick="openExternalUrl('${esc(normalizeTelegramUrl(state.telegramUrl))}')">Contact Admin</button>`); }
     function openModal(html) { modalSheet.innerHTML = html; modalBackdrop.classList.add("open"); }
-    function closeModal() { modalBackdrop.classList.remove("open"); }
+    function closeModal() { const mb = document.getElementById("modalBackdrop"); if (mb) mb.classList.remove("open"); }
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
 
     applyTheme(safeGet(THEME_KEY) || "auto");
     renderLogo();
