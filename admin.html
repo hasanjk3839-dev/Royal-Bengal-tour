@@ -71,6 +71,27 @@
     .switch-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
     .switch-row input[type="checkbox"] { width: auto; margin: 0; transform: scale(1.2); accent-color: var(--accent); }
 
+
+    .theme-fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .theme-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; text-align: left; color: var(--text); cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+    .theme-tile:hover { transform: translateY(-1px); border-color: var(--accent-2); }
+    .theme-tile.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(255,106,0,0.18); background: linear-gradient(145deg, rgba(255,106,0,0.16), var(--surface-2)); }
+    .theme-swatch { height: 26px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.16); }
+    .theme-tile strong { display: block; font-size: 13px; }
+    .theme-tile small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .gyro-stage { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--border); background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.18), rgba(12,15,22,0.96)); padding: 16px; min-height: 210px; transform-style: preserve-3d; transition: transform .08s linear; }
+    .gyro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .gyro-content { position: relative; z-index: 2; }
+    .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden; }
+    .fx-shard { position: fixed; width: 14px; height: 14px; background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(125,211,252,0.35)); border: 1px solid rgba(255,255,255,0.75); clip-path: polygon(50% 0%, 100% 38%, 74% 100%, 8% 72%); transform: translate(-50%,-50%); animation: fxShardFly 720ms cubic-bezier(0.18,0.9,0.3,1) forwards; }
+    .fx-spark { position: fixed; width: 9px; height: 9px; border-radius: 999px; background: radial-gradient(circle, #fff 0%, #ff922b 45%, #ef4444 100%); box-shadow: 0 0 14px #ff6a00; transform: translate(-50%,-50%); animation: fxSparkFly 650ms ease-out forwards; }
+    .fx-ring { position: fixed; width: 22px; height: 22px; border-radius: 999px; border: 2px solid var(--accent-2); transform: translate(-50%,-50%) scale(0.3); animation: fxRing 540ms ease-out forwards; }
+    @keyframes fxShardFly { 0% { opacity: 1; transform: translate(-50%,-50%) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 40px)), calc(-50% + var(--dy, -36px))) rotate(var(--rot, 140deg)) scale(0.25); } }
+    @keyframes fxSparkFly { 0% { opacity: 1; transform: translate(-50%,-50%) scale(1.2); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -65px))) scale(0.1); } }
+    @keyframes fxRing { 0% { opacity: 0.95; transform: translate(-50%,-50%) scale(0.3); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(4.8); } }
+    .modal-compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+    .compare-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+
   </style>
 </head>
 <body>
@@ -108,6 +129,7 @@
       <button type="button" class="nav-tab" data-tab="payments" onclick="switchTab('payments')">Deposits &amp; Withdraw</button>
       <button type="button" class="nav-tab" data-tab="users" onclick="switchTab('users')">Users &amp; Top 20</button>
       <button type="button" class="nav-tab" data-tab="notices" onclick="switchTab('notices')">Notices &amp; Alerts</button>
+      <button type="button" class="nav-tab" data-tab="themes" onclick="switchTab('themes')">Themes &amp; Gyro FX</button>
       <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Logo</button>
     </div>
 
@@ -307,6 +329,70 @@
       </div>
     </section>
 
+    <section id="tab-themes" class="panel">
+      <div class="card">
+        <div class="row-top" style="margin-bottom:8px;">
+          <div>
+            <h3 style="margin:0 0 4px;">✨ 15 Glass &amp; Galaxy Themes + Gyro / Tilt FX Studio</h3>
+            <div class="muted">অ্যাডমিন প্যানেল থেকেই লাইভ থিম, টাচ ফিজিক্স (Glass Shatter / Fire / Prism / Frost) ও Gyro/Tilt প্যারালাক্স কন্ট্রোল করুন।</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn ghost" onclick="requestGyroPermission()">Enable Gyro Sensor</button>
+            <button type="button" class="btn ghost" onclick="triggerGyroShakeTest()">Test Shake FX</button>
+            <button type="button" class="btn" onclick="openCompareThemesModal()">Compare All 15</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Touch FX Mode</label>
+            <select id="fxTouchMode" onchange="updateFxSettingsFromUI()">
+              <option value="auto">Theme Auto FX</option>
+              <option value="glass_shatter">Glass Shatter</option>
+              <option value="fire_ember">Fire &amp; Ember</option>
+              <option value="prism_ring">Prism Refraction</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div>
+            <label>Gyro / Tilt Sensitivity</label>
+            <select id="fxGyroSensitivity" onchange="updateFxSettingsFromUI()">
+              <option value="low">Low (Subtle)</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High (Dynamic)</option>
+            </select>
+          </div>
+          <div>
+            <label>Sound FX (Web Audio)</label>
+            <select id="fxSoundEnabled" onchange="updateFxSettingsFromUI()">
+              <option value="on" selected>Enabled</option>
+              <option value="off">Muted</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="gyro-stage" id="gyroPreviewStage">
+          <canvas class="gyro-canvas" id="gyroCanvas"></canvas>
+          <div class="gyro-content">
+            <div class="row-top">
+              <div>
+                <strong id="activeThemeTitle">Aurora Glass Shatter</strong>
+                <div class="muted" id="activeThemeDesc">Live tilt/drag parallax + touch physics preview</div>
+              </div>
+              <span class="pill ok" id="gyroTelemetryPill">Tilt: 0°, 0°</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" class="btn" onclick="spawnTouchFx(event.clientX,event.clientY,'glass_shatter')">Test Glass Crack</button>
+              <button type="button" class="btn ghost" onclick="spawnTouchFx(event.clientX,event.clientY,'fire_ember')">Test Fire FX</button>
+              <button type="button" class="btn ok" onclick="saveThemeFxToCloud()">Save &amp; Sync Theme</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-fx-grid" id="themeCardsGrid"></div>
+      </div>
+    </section>
+
     <section id="tab-settings" class="panel">
       <div class="card">
         <h3 style="margin:0 0 10px;">Admin Password Change</h3>
@@ -386,6 +472,19 @@
     </div>
   </div>
 
+  <div id="compareThemesModal" class="modal-backdrop" onclick="if(event.target===this)closeCompareThemesModal()">
+    <div class="modal-card">
+      <div class="row-top" style="margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;">Compare All 15 Glass &amp; Galaxy Themes</h3>
+          <div class="muted">যেকোনো থিমে ক্লিক করে সাথে সাথে অ্যাপ ও সিঙ্কে প্রয়োগ করুন</div>
+        </div>
+        <button type="button" class="btn bad" onclick="closeCompareThemesModal()">Close</button>
+      </div>
+      <div class="modal-compare-grid" id="compareThemesGrid"></div>
+    </div>
+  </div>
+  <div id="fxLayer" class="fx-layer"></div>
   <div id="toast" class="toast"></div>
 
   <script>
@@ -432,6 +531,7 @@
         noticeBoard: { enabled: true, type: "info", title: "গুরুত্বপূর্ণ নোটিশ", body: "", link: "" },
         announcements: [],
         maintenanceMode: false,
+        themeFx: { themeId: "aurora_glass", touchMode: "auto", gyroSensitivity: "normal", soundEnabled: true },
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
       };
       if (!p || typeof p !== "object") return b;
@@ -455,6 +555,7 @@
         notice: { ...(p.notice || {}), ...(p.noticeBoard || {}) },
         announcements: Array.isArray(p.announcements) ? p.announcements : [],
         maintenanceMode: Boolean(p.maintenanceMode),
+        themeFx: { themeId: p.themeFx?.themeId || "aurora_glass", touchMode: p.themeFx?.touchMode || "auto", gyroSensitivity: p.themeFx?.gyroSensitivity || "normal", soundEnabled: p.themeFx?.soundEnabled !== false },
         developer: { ...b.developer, ...(p.developer || {}) },
         modes: [...mergedDefault, ...extraModes],
         users: Array.isArray(p.users) ? p.users : [],
@@ -819,6 +920,7 @@
               remoteState.notice = state.notice || state.noticeBoard;
               remoteState.announcements = state.announcements;
               remoteState.maintenanceMode = state.maintenanceMode;
+              remoteState.themeFx = state.themeFx;
               state = remoteState;
             } else {
               state = remoteState;
@@ -841,6 +943,8 @@
       const updatedAt = new Date().toISOString();
       const logoUrl = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
       state = normalizeState(state);
+      state.transactions = (state.transactions || []).filter(t => t && t.id);
+      state.users = (state.users || []).filter(u => u && u.uid !== undefined && u.uid !== null);
       localStorage.setItem(SYNC_KEY, JSON.stringify(state));
       localStorage.setItem(LOGO_KEY, logoUrl);
       localStorage.setItem(LOCAL_UPDATED_KEY, updatedAt);
@@ -888,6 +992,7 @@
       renderUsersAdmin();
       renderNoticesAdmin();
       fillSettingsForm();
+      renderThemeFxStudio();
     }
 
     async function uploadNewModeLogo(ev) {
@@ -1076,7 +1181,11 @@
       `).join("") || `<div class="muted">কোনো রেজাল্ট নেই।</div>`;
     }
 
+    let isPublishingResult = false;
     async function publishResultAuto() {
+      if (isPublishingResult) return toast('রেজাল্ট পাবলিশ হচ্ছে...');
+      isPublishingResult = true;
+      try {
       const matchId = document.getElementById("rMatchSelect").value;
       const m = state.matches.find(x => String(x.id) === String(matchId));
       if (!m) return alert("ম্যাচ নির্বাচন করুন।");
@@ -1128,6 +1237,7 @@
         maxKills, allowedUids, joinedOnly: true, players
       });
       await pushState("রেজাল্ট পাবলিশ হয়েছে (শুধু জয়েন করা প্লেয়ারদের জন্য)");
+      } finally { isPublishingResult = false; }
     }
 
     function setPayFilter(t) {
@@ -1161,11 +1271,11 @@
         u.deposit = Number(u.deposit || 0) + Number(t.amount || 0);
         u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + Number(t.amount || 0);
         u.notifications = u.notifications || [];
-        u.notifications.unshift({ text: `${esc(t.method)} ডিপোজিট ৳${t.amount} অ্যাপ্রুভ হয়েছে।`, time: new Date().toLocaleString(), read: false });
+        u.notifications.unshift({ text: `${String(t.method || '')} ডিপোজিট ৳${t.amount} অ্যাপ্রুভ হয়েছে।`, time: new Date().toLocaleString(), read: false });
       } else if (u && t.type === "withdraw") {
         u.lifetimeWithdraw = Number(u.lifetimeWithdraw || 0) + Number(t.amount || 0);
         u.notifications = u.notifications || [];
-        u.notifications.unshift({ text: `${esc(t.method)} উইথড্র ৳${t.amount} কমপ্লিট হয়েছে।`, time: new Date().toLocaleString(), read: false });
+        u.notifications.unshift({ text: `${String(t.method || '')} উইথড্র ৳${t.amount} কমপ্লিট হয়েছে।`, time: new Date().toLocaleString(), read: false });
       }
       await pushState("ট্রানজেকশন অ্যাপ্রুভ হয়েছে");
     }
@@ -1383,6 +1493,232 @@
       state.maintenanceMode = Boolean(document.getElementById("sMaintenance")?.checked);
       await pushState("সেটিংস সেভ হয়েছে");
     }
+
+    const RBT_THEMES_15 = [
+      { id: "aurora_glass", name: "Aurora Glass", fx: "glass_shatter", desc: "Polar glass fracture + cyan/violet aura", grad: "linear-gradient(135deg,#0ea5e9,#7c3aed)", accent: "#38bdf8", accent2: "#c084fc" },
+      { id: "magma_ember", name: "Magma Ember", fx: "fire_ember", desc: "Volcanic glass + rising fire sparks", grad: "linear-gradient(135deg,#ef4444,#ff6a00)", accent: "#ff6a00", accent2: "#fbbf24" },
+      { id: "obsidian_shard", name: "Obsidian Shard", fx: "glass_shatter", desc: "Dark razor glass + crisp shards", grad: "linear-gradient(135deg,#1e293b,#64748b)", accent: "#94a3b8", accent2: "#e2e8f0" },
+      { id: "prism_refract", name: "Prism Refraction", fx: "prism_ring", desc: "Rainbow dispersion rings + crystal", grad: "linear-gradient(135deg,#ec4899,#06b6d4)", accent: "#22d3ee", accent2: "#f472b6" },
+      { id: "cryo_frost", name: "Cryo Frost", fx: "glass_shatter", desc: "Frozen ice cracks + glacial glow", grad: "linear-gradient(135deg,#0284c7,#bae6fd)", accent: "#7dd3fc", accent2: "#e0f2fe" },
+      { id: "solar_flare", name: "Solar Flare", fx: "fire_ember", desc: "Corona plasma + golden embers", grad: "linear-gradient(135deg,#f59e0b,#ea580c)", accent: "#fb923c", accent2: "#fde047" },
+      { id: "nebula_void", name: "Nebula Void", fx: "prism_ring", desc: "Deep space warp + violet rings", grad: "linear-gradient(135deg,#4c1d95,#db2777)", accent: "#c084fc", accent2: "#f472b6" },
+      { id: "emerald_matrix", name: "Emerald Glass", fx: "prism_ring", desc: "Jade pulse + cyber refraction", grad: "linear-gradient(135deg,#059669,#34d399)", accent: "#10b981", accent2: "#6ee7b7" },
+      { id: "crimson_rift", name: "Crimson Rift", fx: "glass_shatter", desc: "Blood glass split + sharp edges", grad: "linear-gradient(135deg,#991b1b,#f43f5e)", accent: "#fb7185", accent2: "#fda4af" },
+      { id: "royal_gold", name: "Royal Bengal Gold", fx: "fire_ember", desc: "Imperial amber + warm flare", grad: "linear-gradient(135deg,#92400e,#eab308)", accent: "#facc15", accent2: "#fdba74" },
+      { id: "cyber_ion", name: "Cyber Ion", fx: "prism_ring", desc: "Electric arc + neon rings", grad: "linear-gradient(135deg,#0369a1,#2dd4bf)", accent: "#2dd4bf", accent2: "#38bdf8" },
+      { id: "amethyst_rift", name: "Amethyst Rift", fx: "glass_shatter", desc: "Crystal quartz + purple shatter", grad: "linear-gradient(135deg,#6b21a8,#a855f7)", accent: "#a855f7", accent2: "#e9d5ff" },
+      { id: "inferno_core", name: "Inferno Core", fx: "fire_ember", desc: "Furnace blaze + ember burst", grad: "linear-gradient(135deg,#7f1d1d,#f97316)", accent: "#f97316", accent2: "#fef08a" },
+      { id: "glacier_nova", name: "Glacier Nova", fx: "prism_ring", desc: "Arctic shockwave + frost halo", grad: "linear-gradient(135deg,#0f766e,#7dd3fc)", accent: "#38bdf8", accent2: "#99f6e4" },
+      { id: "supernova_x", name: "Supernova X", fx: "fire_ember", desc: "Starburst shock + hybrid flare", grad: "linear-gradient(135deg,#be185d,#f59e0b)", accent: "#f43f5e", accent2: "#facc15" }
+    ];
+
+    let gyroTiltX = 0, gyroTiltY = 0, pointerTiltX = 0, pointerTiltY = 0, audioCtx = null;
+
+    function getActiveThemeObj() {
+      const id = state.themeFx?.themeId || "aurora_glass";
+      return RBT_THEMES_15.find(t => t.id === id) || RBT_THEMES_15[0];
+    }
+
+    function applyThemeFxVisuals() {
+      const t = getActiveThemeObj();
+      const root = document.documentElement;
+      root.style.setProperty("--accent", t.accent);
+      root.style.setProperty("--accent-2", t.accent2);
+      const titleEl = document.getElementById("activeThemeTitle");
+      const descEl = document.getElementById("activeThemeDesc");
+      if (titleEl) titleEl.textContent = `${t.name} (${t.fx.replace("_", " ").toUpperCase()})`;
+      if (descEl) descEl.textContent = t.desc;
+    }
+
+    function renderThemeFxStudio() {
+      const fx = state.themeFx || {};
+      const tm = document.getElementById("fxTouchMode");
+      const gs = document.getElementById("fxGyroSensitivity");
+      const se = document.getElementById("fxSoundEnabled");
+      if (tm && document.activeElement !== tm) tm.value = fx.touchMode || "auto";
+      if (gs && document.activeElement !== gs) gs.value = fx.gyroSensitivity || "normal";
+      if (se && document.activeElement !== se) se.value = fx.soundEnabled === false ? "off" : "on";
+
+      const grid = document.getElementById("themeCardsGrid");
+      if (grid) {
+        grid.innerHTML = RBT_THEMES_15.map(t => `
+          <button type="button" class="theme-tile ${t.id === (fx.themeId || "aurora_glass") ? "active" : ""}" onclick="selectThemeFx('${t.id}')">
+            <div class="theme-swatch" style="background:${t.grad};"></div>
+            <strong>${esc(t.name)}</strong>
+            <small>${esc(t.desc)}</small>
+          </button>
+        `).join("");
+      }
+      applyThemeFxVisuals();
+    }
+
+    function selectThemeFx(themeId) {
+      state.themeFx = { ...(state.themeFx || {}), themeId };
+      renderThemeFxStudio();
+      playFxTone(520);
+      toast(`Theme: ${getActiveThemeObj().name}`);
+    }
+
+    function updateFxSettingsFromUI() {
+      state.themeFx = {
+        themeId: state.themeFx?.themeId || "aurora_glass",
+        touchMode: document.getElementById("fxTouchMode")?.value || "auto",
+        gyroSensitivity: document.getElementById("fxGyroSensitivity")?.value || "normal",
+        soundEnabled: (document.getElementById("fxSoundEnabled")?.value || "on") === "on"
+      };
+      applyThemeFxVisuals();
+    }
+
+    async function saveThemeFxToCloud() {
+      updateFxSettingsFromUI();
+      await pushState("Theme & Gyro FX সেভ ও সিঙ্ক হয়েছে");
+    }
+
+    function openCompareThemesModal() {
+      const activeId = state.themeFx?.themeId || "aurora_glass";
+      document.getElementById("compareThemesGrid").innerHTML = RBT_THEMES_15.map(t => `
+        <div class="compare-item">
+          <div class="theme-swatch" style="background:${t.grad};"></div>
+          <strong>${esc(t.name)}</strong>
+          <div class="muted" style="margin:4px 0 8px;">${esc(t.desc)}</div>
+          <button type="button" class="btn ${t.id === activeId ? "ok" : ""}" style="width:100%;" onclick="selectThemeFx('${t.id}');saveThemeFxToCloud();closeCompareThemesModal();">${t.id === activeId ? "Active" : "Apply Theme"}</button>
+        </div>
+      `).join("");
+      document.getElementById("compareThemesModal").style.display = "flex";
+    }
+
+    function closeCompareThemesModal() {
+      document.getElementById("compareThemesModal").style.display = "none";
+    }
+
+    function playFxTone(freq = 440) {
+      if (state.themeFx?.soundEnabled === false) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = audioCtx || new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.09);
+      } catch {}
+    }
+
+    function spawnTouchFx(x, y, forcedMode = null) {
+      const fx = state.themeFx || {};
+      const mode = forcedMode || (fx.touchMode === "auto" ? getActiveThemeObj().fx : fx.touchMode);
+      if (mode === "off") return;
+      const layer = document.getElementById("fxLayer");
+      if (!layer) return;
+      const cx = Number.isFinite(x) && x > 0 ? x : window.innerWidth * 0.5;
+      const cy = Number.isFinite(y) && y > 0 ? y : window.innerHeight * 0.5;
+
+      const ring = document.createElement("span");
+      ring.className = "fx-ring";
+      ring.style.left = cx + "px";
+      ring.style.top = cy + "px";
+      layer.appendChild(ring);
+      setTimeout(() => ring.remove(), 580);
+
+      const count = 8;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 28 + Math.random() * 48;
+        el.className = mode === "fire_ember" ? "fx-spark" : "fx-shard";
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
+        el.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+        el.style.setProperty("--dy", (Math.sin(ang) * dist - (mode === "fire_ember" ? 24 : 0)).toFixed(1) + "px");
+        el.style.setProperty("--rot", ((Math.random() > 0.5 ? 1 : -1) * 160).toFixed(0) + "deg");
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 760);
+      }
+      playFxTone(mode === "fire_ember" ? 240 : 680);
+    }
+
+    function triggerGyroShakeTest() {
+      const stage = document.getElementById("gyroPreviewStage");
+      if (stage) {
+        stage.dataset.shaking = "1";
+        stage.style.transform = "perspective(900px) rotateX(9deg) rotateY(-9deg) scale(1.02)";
+        setTimeout(() => { delete stage.dataset.shaking; stage.style.transform = ""; }, 260);
+      }
+      spawnTouchFx(window.innerWidth * 0.5, window.innerHeight * 0.42, "glass_shatter");
+      setTimeout(() => spawnTouchFx(window.innerWidth * 0.58, window.innerHeight * 0.48, "fire_ember"), 120);
+    }
+
+    async function requestGyroPermission() {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        try {
+          const res = await DeviceOrientationEvent.requestPermission();
+          toast(res === "granted" ? "Gyro Sensor চালু হয়েছে" : "Gyro অনুমতি দেওয়া হয়নি");
+        } catch { toast("Gyro অনুমতি ব্যর্থ"); }
+      } else {
+        toast("Gyro Listener সক্রিয় আছে");
+      }
+    }
+
+    window.addEventListener("deviceorientation", (e) => {
+      const sens = state.themeFx?.gyroSensitivity === "high" ? 0.55 : state.themeFx?.gyroSensitivity === "low" ? 0.16 : 0.32;
+      gyroTiltX = Math.max(-14, Math.min(14, (e.gamma || 0) * sens));
+      gyroTiltY = Math.max(-14, Math.min(14, ((e.beta || 45) - 45) * sens));
+    }, { passive: true });
+
+    document.addEventListener("pointermove", (e) => {
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+      pointerTiltX = nx * 8;
+      pointerTiltY = ny * 8;
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, .btn, .nav-tab, .theme-tile, .card")) {
+        spawnTouchFx(e.clientX, e.clientY);
+      }
+    }, { passive: true });
+
+    (function startGyroCanvasLoop() {
+      const canvas = document.getElementById("gyroCanvas");
+      const pill = document.getElementById("gyroTelemetryPill");
+      const stage = document.getElementById("gyroPreviewStage");
+      const stars = Array.from({ length: 34 }, () => ({
+        x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 2.1, z: 0.4 + Math.random() * 1.4
+      }));
+      function frame() {
+        if (document.hidden) { requestAnimationFrame(frame); return; }
+        const tx = gyroTiltX * 0.7 + pointerTiltX * 0.45;
+        const ty = gyroTiltY * 0.7 + pointerTiltY * 0.45;
+        if (stage && !stage.dataset.shaking) stage.style.transform = `perspective(900px) rotateY(${tx.toFixed(2)}deg) rotateX(${(-ty).toFixed(2)}deg)`;
+        if (pill) pill.textContent = `Tilt: ${tx.toFixed(1)}°, ${ty.toFixed(1)}°`;
+        if (canvas && canvas.clientWidth && canvas.clientHeight) {
+          if (canvas.width !== canvas.clientWidth) canvas.width = canvas.clientWidth;
+          if (canvas.height !== canvas.clientHeight) canvas.height = canvas.clientHeight;
+          const ctx = canvas.getContext("2d");
+          const t = getActiveThemeObj();
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = t.accent;
+          stars.forEach(s => {
+            const px = ((s.x * canvas.width + tx * 3.2 * s.z) % canvas.width + canvas.width) % canvas.width;
+            const py = ((s.y * canvas.height + ty * 2.4 * s.z) % canvas.height + canvas.height) % canvas.height;
+            ctx.globalAlpha = 0.25 + 0.45 * (s.z / 1.8);
+            ctx.beginPath();
+            ctx.arc(px, py, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
 
     if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") showAdminShell();
     else refreshFromCloud(false);
