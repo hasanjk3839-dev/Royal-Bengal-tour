@@ -20,7 +20,14 @@ export default {
         ok: true,
         hasSupabaseUrl: Boolean(env?.SUPABASE_URL),
         hasServiceRoleKey: Boolean(env?.SUPABASE_SERVICE_ROLE_KEY),
+        hasAdminSecret: Boolean(env?.ADMIN_SECRET),
       });
+    }
+
+    if (u.pathname.startsWith("/api/")) {
+      if (!env?.SUPABASE_URL || !env?.SUPABASE_SERVICE_ROLE_KEY) {
+        return j({ ok: false, error: "server misconfigured" }, 500);
+      }
     }
 
     const sb = {
@@ -30,19 +37,25 @@ export default {
     };
 
     if (u.pathname === "/api/add-money" && req.method === "POST") {
-      const b = await req.json();
-      if (!b?.user_id || !b?.amount || Number(b.amount) <= 0 || !b?.trx_id) {
+      let b;
+      try {
+        b = await req.json();
+      } catch {
+        return j({ ok: false, error: "invalid json" }, 400);
+      }
+      const amount = Number(b?.amount);
+      if (!b?.user_id || !Number.isFinite(amount) || amount <= 0 || !b?.trx_id) {
         return j({ ok: false, error: "invalid input" }, 400);
       }
       const r = await fetch(`${env.SUPABASE_URL}/rest/v1/deposit_requests`, {
         method: "POST",
         headers: { ...sb, Prefer: "return=representation" },
         body: JSON.stringify({
-          user_id: b.user_id,
-          amount: Number(b.amount),
-          method: b.method || "manual",
-          sender_number: b.sender_number || "",
-          trx_id: b.trx_id,
+          user_id: String(b.user_id),
+          amount,
+          method: String(b.method || "manual"),
+          sender_number: String(b.sender_number || ""),
+          trx_id: String(b.trx_id),
           status: "pending",
         }),
       });
@@ -53,19 +66,31 @@ export default {
     }
 
     if (u.pathname === "/api/add-money/approve" && req.method === "POST") {
-      const b = await req.json();
-      if (!b?.deposit_id || !b?.user_id || !b?.amount || Number(b.amount) <= 0) {
+      const secret = req.headers.get("X-Admin-Secret") || "";
+      if (!env?.ADMIN_SECRET || secret !== env.ADMIN_SECRET) {
+        return j({ ok: false, error: "unauthorized" }, 401);
+      }
+
+      let b;
+      try {
+        b = await req.json();
+      } catch {
+        return j({ ok: false, error: "invalid json" }, 400);
+      }
+      const amount = Number(b?.amount);
+      if (!b?.deposit_id || !b?.user_id || !Number.isFinite(amount) || amount <= 0) {
         return j({ ok: false, error: "invalid input" }, 400);
       }
+
       const rpc = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/credit_verified_deposit`, {
         method: "POST",
         headers: sb,
-        body: JSON.stringify({ p_user_id: b.user_id, p_amount: Number(b.amount) }),
+        body: JSON.stringify({ p_user_id: String(b.user_id), p_amount: amount }),
       });
       if (!rpc.ok) return j({ ok: false, step: "rpc", error: await rpc.text() }, rpc.status);
 
       const upd = await fetch(
-        `${env.SUPABASE_URL}/rest/v1/deposit_requests?id=eq.${encodeURIComponent(b.deposit_id)}`,
+        `${env.SUPABASE_URL}/rest/v1/deposit_requests?id=eq.${encodeURIComponent(String(b.deposit_id))}`,
         {
           method: "PATCH",
           headers: { ...sb, Prefer: "return=representation" },
