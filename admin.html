@@ -51,12 +51,19 @@
   <section id="adminLock" class="lock-wrap">
     <div class="lock-card">
       <div class="lock-badge">🛡️ RBT ADMIN CONTROL</div>
-      <h2 style="margin:0 0 6px;">Admin Sign In</h2>
+      <h2 style="margin:0 0 6px;">Admin / Staff Sign In</h2>
       <p class="muted" style="margin:0 0 16px;">Royal Bengal tour ম্যাচ, রুম, রেজাল্ট ও পেমেন্ট কন্ট্রোল প্যানেল</p>
-      <label>Admin Key / PIN</label>
-      <input id="adminPinInput" type="password" placeholder="Enter Admin PIN (default: rbt2027)" />
-      <button type="button" class="btn" style="width:100%;padding:12px;" onclick="unlockAdmin()">Unlock Admin Panel</button>
-      <div class="muted" style="margin-top:10px;">নিরাপত্তার স্বার্থে আপনার নিজের পিন পরবর্তন করে নেবেন।</div>
+      <label>Role</label>
+      <select id="adminRoleSelect">
+        <option value="admin">Super Admin</option>
+        <option value="staff">Staff Admin</option>
+      </select>
+      <label>Admin / Staff ID</label>
+      <input id="adminIdInput" placeholder="e.g. rbt_admin বা staff1" autocomplete="username" />
+      <label>Password / PIN</label>
+      <input id="adminPinInput" type="password" placeholder="Enter Password (default: rbt2027)" autocomplete="current-password" />
+      <button type="button" class="btn" style="width:100%;padding:12px;" onclick="unlockAdmin()">Unlock Panel</button>
+      <div class="muted" style="margin-top:10px;">ডিফল্ট Admin ID: <b>rbt_admin</b>, Password: <b>rbt2027</b></div>
     </div>
   </section>
 
@@ -65,7 +72,7 @@
       <div class="brand">
         <div class="brand-logo" id="admLogo">RBT</div>
         <div>
-          <div style="font-weight:900;font-size:15px;">RBT Admin Panel</div>
+          <div style="font-weight:900;font-size:15px;">RBT Admin Panel <span id="roleBadge" class="pill ok" style="margin-left:6px;">ADMIN</span></div>
           <div class="muted" id="syncStatusText">Supabase Sync Ready</div>
         </div>
       </div>
@@ -80,8 +87,9 @@
       <button type="button" class="nav-tab" data-tab="matches" onclick="switchTab('matches')">Matches &amp; Room</button>
       <button type="button" class="nav-tab" data-tab="results" onclick="switchTab('results')">Results Auto</button>
       <button type="button" class="nav-tab" data-tab="payments" onclick="switchTab('payments')">Deposits &amp; Withdraw</button>
-      <button type="button" class="nav-tab" data-tab="users" onclick="switchTab('users')">Users &amp; Top 20</button>
-      <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+      <button type="button" class="nav-tab admin-only" data-tab="users" onclick="switchTab('users')">Users &amp; Top 20</button>
+      <button type="button" class="nav-tab admin-only" data-tab="staff" onclick="switchTab('staff')">Staff Admins</button>
+      <button type="button" class="nav-tab admin-only" data-tab="settings" onclick="switchTab('settings')">Settings</button>
     </div>
 
     <section id="tab-dash" class="panel active">
@@ -140,13 +148,37 @@
 
     <section id="tab-users" class="panel">
       <div class="card">
-        <h3 style="margin:0 0 8px;">Users &amp; Auto Top 20 Preview</h3>
+        <h3 style="margin:0 0 8px;">Users &amp; Password Change</h3>
+        <input id="userSearchInput" placeholder="Search by Name, UID, Email or Phone..." oninput="renderUsersAdmin()" />
         <div id="adminUsersList"></div>
+      </div>
+    </section>
+
+    <section id="tab-staff" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">Staff Admin ID &amp; Password</h3>
+        <div class="grid-2">
+          <div><label>Staff Name</label><input id="stName" placeholder="Moderator 1" /></div>
+          <div><label>Staff ID</label><input id="stId" placeholder="staff1" /></div>
+          <div><label>Staff Password</label><input id="stPass" type="password" placeholder="Set password" /></div>
+        </div>
+        <button type="button" class="btn ok" onclick="addOrUpdateStaff()">Save Staff Admin</button>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Staff List</h3>
+        <div id="adminStaffList"></div>
       </div>
     </section>
 
     <section id="tab-settings" class="panel">
       <div class="card">
+        <h3 style="margin:0 0 10px;">Super Admin ID &amp; Password Change</h3>
+        <div class="grid-2">
+          <div><label>Super Admin ID</label><input id="sAdminId" /></div>
+          <div><label>New Super Admin Password</label><input id="sAdminPass" type="password" placeholder="Leave blank to keep current" /></div>
+        </div>
+        <button type="button" class="btn" style="margin-bottom:16px;" onclick="saveAdminCredentials()">Update Admin ID &amp; Password</button>
+
         <h3 style="margin:0 0 10px;">App &amp; Payment Settings</h3>
         <div class="grid-2">
           <div><label>App Name</label><input id="sAppName" /></div>
@@ -172,7 +204,8 @@
     const LOGO_KEY = "rbt_logo_data_v1";
     const LOCAL_UPDATED_KEY = "rbt_local_updated_at_v1";
     const ADMIN_AUTH_KEY = "rbt_admin_unlocked_v1";
-    const ADMIN_PIN_KEY = "rbt_admin_pin_v1";
+    const ADMIN_ROLE_KEY = "rbt_admin_role_v1";
+    const ADMIN_USER_KEY = "rbt_admin_user_v1";
     const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
     const RBT_ROW_ID = "main";
@@ -203,6 +236,8 @@
         supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
         minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
+        adminAuth: { adminId: "rbt_admin", adminPass: "rbt2027" },
+        staffAdmins: [],
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
       };
@@ -210,6 +245,8 @@
       return {
         ...b, ...p,
         paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
+        adminAuth: { ...b.adminAuth, ...(p.adminAuth || {}) },
+        staffAdmins: Array.isArray(p.staffAdmins) ? p.staffAdmins : [],
         rules: { ...b.rules, ...(p.rules || {}) },
         developer: { ...b.developer, ...(p.developer || {}) },
         modes: Array.isArray(p.modes) && p.modes.length ? p.modes : b.modes,
@@ -224,20 +261,65 @@
     let currentPayFilter = "add_money";
 
     function unlockAdmin() {
-      const savedPin = localStorage.getItem(ADMIN_PIN_KEY) || "rbt2027";
-      const val = document.getElementById("adminPinInput").value.trim();
-      if (val !== savedPin) return alert("ভুল Admin PIN!");
+      const role = document.getElementById("adminRoleSelect").value;
+      const id = document.getElementById("adminIdInput").value.trim();
+      const pass = document.getElementById("adminPinInput").value.trim();
+      if (!id || !pass) return alert("Admin/Staff ID এবং Password দিন।");
+
+      const superId = String(state.adminAuth?.adminId || "rbt_admin").trim();
+      const superPass = String(state.adminAuth?.adminPass || "rbt2027").trim();
+
+      if (role === "admin") {
+        if (id.toLowerCase() !== superId.toLowerCase() || pass !== superPass) {
+          return alert("ভুল Super Admin ID বা Password!");
+        }
+        sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+        sessionStorage.setItem(ADMIN_ROLE_KEY, "admin");
+        sessionStorage.setItem(ADMIN_USER_KEY, superId);
+        showAdminShell();
+        return;
+      }
+
+      const staff = (state.staffAdmins || []).find(s => String(s.id).toLowerCase() === id.toLowerCase() && String(s.password) === pass);
+      if (!staff) return alert("ভুল Staff Admin ID বা Password!");
       sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+      sessionStorage.setItem(ADMIN_ROLE_KEY, "staff");
+      sessionStorage.setItem(ADMIN_USER_KEY, staff.id);
       showAdminShell();
     }
-    function lockAdmin() { sessionStorage.removeItem(ADMIN_AUTH_KEY); location.reload(); }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+      sessionStorage.removeItem(ADMIN_ROLE_KEY);
+      sessionStorage.removeItem(ADMIN_USER_KEY);
+      location.reload();
+    }
+
+    function applyRolePermissions() {
+      const role = sessionStorage.getItem(ADMIN_ROLE_KEY) || "admin";
+      const user = sessionStorage.getItem(ADMIN_USER_KEY) || "rbt_admin";
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = role === "staff" ? `STAFF (${user})` : `ADMIN (${user})`;
+      badge.className = role === "staff" ? "pill pending" : "pill ok";
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.style.display = role === "staff" ? "none" : "";
+      });
+      if (role === "staff") {
+        const activeTab = document.querySelector(".nav-tab.active")?.dataset.tab;
+        if (["users", "staff", "settings"].includes(activeTab)) switchTab("dash");
+      }
+    }
+
     function showAdminShell() {
       document.getElementById("adminLock").style.display = "none";
       document.getElementById("adminShell").style.display = "block";
+      applyRolePermissions();
       refreshFromCloud(true);
     }
 
     function switchTab(tab) {
+      const role = sessionStorage.getItem(ADMIN_ROLE_KEY) || "admin";
+      if (role === "staff" && ["users", "staff", "settings"].includes(tab)) return;
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + tab)?.classList.add("active");
@@ -296,7 +378,9 @@
       renderResultsAdmin();
       renderPaymentsAdmin();
       renderUsersAdmin();
+      renderStaffAdmin();
       fillSettingsForm();
+      applyRolePermissions();
     }
 
     async function createMatch() {
@@ -438,13 +522,35 @@
     }
 
     function renderUsersAdmin() {
-      const top = [...state.users].sort((a,b) => Number(b.lifetimeWithdraw || b.winning || 0) - Number(a.lifetimeWithdraw || a.winning || 0)).slice(0,20);
-      document.getElementById("adminUsersList").innerHTML = top.map((u, i) => `
+      const q = String(document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+      const sorted = [...state.users]
+        .sort((a,b) => Number(b.lifetimeWithdraw || b.winning || 0) - Number(a.lifetimeWithdraw || a.winning || 0))
+        .filter(u => !q || String(u.username||"").toLowerCase().includes(q) || String(u.uid||"").toLowerCase().includes(q) || String(u.email||"").toLowerCase().includes(q) || String(u.phone||"").toLowerCase().includes(q));
+      document.getElementById("adminUsersList").innerHTML = sorted.map((u, i) => `
         <div class="row-card">
-          <div><strong>#${i+1} ${esc(u.username)}</strong> <span class="muted">ID #${esc(u.uid)}</span><div class="muted">Deposit: ৳${Number(u.deposit||0)} · Winning: ৳${Number(u.winning||0)} · Lifetime WD: ৳${Number(u.lifetimeWithdraw||0)}</div></div>
-          <button type="button" class="btn ghost" onclick="adjustBalance('${esc(u.uid)}')">+ Balance</button>
+          <div>
+            <strong>#${i+1} ${esc(u.username)}</strong> <span class="muted">ID #${esc(u.uid)}</span>
+            <div class="muted">${esc(u.email||"-")} · ${esc(u.phone||"-")} · Deposit: ৳${Number(u.deposit||0)} · Winning: ৳${Number(u.winning||0)} · Lifetime WD: ৳${Number(u.lifetimeWithdraw||0)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn ghost" onclick="adjustBalance('${esc(u.uid)}')">+ Balance</button>
+            <button type="button" class="btn" onclick="changeUserPasswordAdmin('${esc(u.uid)}')">Change Pass</button>
+          </div>
         </div>
       `).join("") || `<div class="muted">কোনো ইউজার নেই।</div>`;
+    }
+
+    async function changeUserPasswordAdmin(uid) {
+      const u = state.users.find(x => String(x.uid) === String(uid));
+      if (!u) return;
+      const nextPass = prompt(`${u.username} (ID #${u.uid})-এর নতুন পাসওয়ার্ড দিন:`, u.password || "");
+      if (nextPass === null) return;
+      const clean = nextPass.trim();
+      if (clean.length < 4) return alert("কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");
+      u.password = clean;
+      u.notifications = u.notifications || [];
+      u.notifications.unshift({ text: "অ্যাডমিন আপনার অ্যাকাউন্টের পাসওয়ার্ড আপডেট করেছে।", time: new Date().toLocaleString(), read: false });
+      await pushState(`${u.username}-এর পাসওয়ার্ড পরিবর্তন হয়েছে`);
     }
 
     async function adjustBalance(uid) {
@@ -457,7 +563,55 @@
       await pushState("ব্যালেন্স আপডেট হয়েছে");
     }
 
+    function renderStaffAdmin() {
+      const list = state.staffAdmins || [];
+      document.getElementById("adminStaffList").innerHTML = list.map(s => `
+        <div class="row-card">
+          <div><strong>${esc(s.name || s.id)}</strong> <span class="muted">ID: ${esc(s.id)}</span></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn ghost" onclick="resetStaffPass('${esc(s.id)}')">Change Pass</button>
+            <button type="button" class="btn bad" onclick="removeStaff('${esc(s.id)}')">Remove</button>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">কোনো Staff Admin নেই।</div>`;
+    }
+
+    async function addOrUpdateStaff() {
+      const name = document.getElementById("stName").value.trim();
+      const id = document.getElementById("stId").value.trim();
+      const password = document.getElementById("stPass").value.trim();
+      if (!id || !password) return alert("Staff ID এবং Password দিন।");
+      state.staffAdmins = state.staffAdmins || [];
+      const existing = state.staffAdmins.find(s => String(s.id).toLowerCase() === id.toLowerCase());
+      if (existing) {
+        existing.name = name || existing.name;
+        existing.password = password;
+      } else {
+        state.staffAdmins.push({ name: name || id, id, password });
+      }
+      document.getElementById("stName").value = "";
+      document.getElementById("stId").value = "";
+      document.getElementById("stPass").value = "";
+      await pushState("Staff Admin সেভ হয়েছে");
+    }
+
+    async function resetStaffPass(id) {
+      const s = (state.staffAdmins || []).find(x => String(x.id) === String(id));
+      if (!s) return;
+      const np = prompt(`${s.id}-এর নতুন পাসওয়ার্ড দিন:`, s.password || "");
+      if (np === null || np.trim().length < 4) return;
+      s.password = np.trim();
+      await pushState("Staff পাসওয়ার্ড আপডেট হয়েছে");
+    }
+
+    async function removeStaff(id) {
+      state.staffAdmins = (state.staffAdmins || []).filter(x => String(x.id) !== String(id));
+      await pushState("Staff Admin রিমুভ হয়েছে");
+    }
+
     function fillSettingsForm() {
+      document.getElementById("sAdminId").value = state.adminAuth?.adminId || "rbt_admin";
+      document.getElementById("sAdminPass").value = "";
       document.getElementById("sAppName").value = state.appName || "Royal Bengal tour";
       document.getElementById("sMinWd").value = state.minWithdraw || 100;
       document.getElementById("sBkash").value = state.paymentNumbers?.bkash || "";
@@ -466,6 +620,20 @@
       document.getElementById("sTgUrl").value = state.telegramUrl || "";
       document.getElementById("sTgText").value = state.telegramText || "";
       document.getElementById("sRules").value = state.rules?.br || "";
+    }
+
+    async function saveAdminCredentials() {
+      const nextId = document.getElementById("sAdminId").value.trim();
+      const nextPass = document.getElementById("sAdminPass").value.trim();
+      if (!nextId) return alert("Admin ID খালি রাখা যাবে না।");
+      state.adminAuth = state.adminAuth || { adminId: "rbt_admin", adminPass: "rbt2027" };
+      state.adminAuth.adminId = nextId;
+      if (nextPass) {
+        if (nextPass.length < 4) return alert("কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");
+        state.adminAuth.adminPass = nextPass;
+      }
+      sessionStorage.setItem(ADMIN_USER_KEY, nextId);
+      await pushState("Super Admin ID & Password আপডেট হয়েছে");
     }
 
     async function saveSettings() {
@@ -483,6 +651,7 @@
     }
 
     if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") showAdminShell();
+    else refreshFromCloud(false);
   </script>
 </body>
 </html>
