@@ -59,6 +59,15 @@
     .calc-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-weight: 800; color: #4ade80; font-size: 13px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
     .modal-card { width: 100%; max-width: 680px; max-height: 85vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  
+    .photo-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+    .photo-thumb { width: 112px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
+    .photo-thumb img { width: 100%; height: 68px; object-fit: cover; display: block; }
+    .photo-thumb small { display: block; padding: 4px 6px; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .name-input { font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0.2px; }
+    .standings-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
+    .standings-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; }
+
   </style>
 </head>
 <body>
@@ -191,7 +200,8 @@
         <h3 style="margin:0 0 6px;">📸 Screenshot Scoreboard Reader (শুধু পরিষ্কার নাম ও পয়েন্ট)</h3>
         <p class="muted" style="margin:0 0 10px;">স্ক্রিনশট আপলোড করলে UID বাদ দিয়ে শুধু পরিষ্কার নাম (IGN), র‍্যাংক ও কিল সাজাবে। Highest Kill-এর বেশি কিল স্বয়ংক্রিয়ভাবে ক্যাপ হবে।</p>
         <input id="rScreenshotFiles" type="file" accept="image/*" multiple onchange="runScreenshotOcr(event)" />
-        <div class="muted" id="ocrStatusText" style="margin-bottom:8px;">Ready for screenshot upload</div>
+        <div class="photo-strip" id="ocrPhotoStrip"></div>
+        <div class="muted" id="ocrStatusText" style="margin-bottom:8px;">Ready for screenshot upload (৩–৫টা ছবি একসাথে দিতে পারেন)</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <button type="button" class="btn ghost" onclick="addOcrRow()">+ Row যোগ করুন</button>
           <button type="button" class="btn" onclick="applyOcrToTextarea()">Apply to Standings Box ↓</button>
@@ -212,8 +222,9 @@
           <div><label>Select Match</label><select id="rMatchSelect" onchange="syncCalcPerKillWithMatch();recalcAllResultViews();"></select></div>
           <div><label>Played Date/Time</label><input id="rPlayedAt" placeholder="2027-01-01 03:20 PM" /></div>
         </div>
-        <label>Player Standings (প্রতি লাইনে: Name, Rank, Kills, ExtraBonus)</label>
+        <label>Player Standings (প্রতি লাইনে আলাদা করে: Name, Rank, Kills, ExtraBonus)</label>
         <textarea id="rRowsInput" oninput="recalcAllResultViews()" placeholder="meiusis, 1, 6, 90&#10;Player2, 2, 5, 70"></textarea>
+        <div class="standings-list" id="standingsLinesList"></div>
         <div class="calc-box" id="textareaPreviewText" style="margin-bottom:10px;">Preview: Ready</div>
         <button type="button" class="btn ok" onclick="publishResultAuto()">Publish &amp; Auto-Credit Joined Winners</button>
       </div>
@@ -476,8 +487,9 @@
     function computeOcrRowsWithPayout() {
       const mode = document.getElementById("rSquadBonusMode")?.value || "per_player";
       const perKill = getSelectedMatchPerKill();
+      const deduped = dedupeOcrRows(ocrRows);
       const rankCounts = {};
-      ocrRows.forEach(r => { const rk = Number(r.rank || 0); if (rk >= 1 && rk <= 5) rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
+      deduped.forEach(r => { const rk = Number(r.rank || 0); if (rk >= 1 && rk <= 5) rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
 
       return ocrRows.map(r => {
         const rk = Math.max(1, Number(r.rank || 1));
@@ -495,7 +507,7 @@
       tb.innerHTML = computed.map((r, i) => `
         <tr>
           <td style="width:62px;"><input type="number" min="1" value="${esc(r.rank)}" onchange="ocrRows[${i}].rank=Number(this.value||1);recalcAllResultViews();" /></td>
-          <td><input value="${esc(r.name)}" placeholder="Player Name" onchange="ocrRows[${i}].name=this.value;" /></td>
+          <td style="min-width:170px;"><input class="name-input" value="${esc(r.name)}" placeholder="Player Name" onchange="ocrRows[${i}].name=this.value;recalcAllResultViews();" /></td>
           <td style="width:76px;"><input type="number" min="0" value="${esc(r.rawKills)}" onchange="ocrRows[${i}].kills=Number(this.value||0);recalcAllResultViews();" /></td>
           <td style="width:110px;"><strong>${r.countedKills}</strong>${r.rawKills > r.countedKills ? ` <span class="pill pending">-${r.rawKills - r.countedKills} ignored</span>` : ""}</td>
           <td style="width:66px;">৳${r.bonus}</td>
@@ -512,7 +524,7 @@
       const rb = getRankBonusArray();
       const maxKills = getMaxKills();
       const lines = (document.getElementById("rRowsInput")?.value || "").split("\n").map(l => l.trim()).filter(Boolean);
-      if (!lines.length) { el.textContent = `Preview: Per Kill ৳${perKill} · Max Kill ${maxKills} · Rank Bonus [${rb.join(", ")}]`; return; }
+      if (!lines.length) { el.textContent = `Preview: Per Kill ৳${perKill} · Max Kill ${maxKills} · Rank Bonus [${rb.join(", ")}]`; renderStandingsLinesList(); return; }
       let sum = 0;
       lines.forEach(line => {
         const p = line.split(",").map(s => s.trim());
@@ -522,6 +534,7 @@
         sum += calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: 1, mode: "per_player", manualBonus }).total;
       });
       el.textContent = `Preview: ${lines.length} Players · Max Kill ${maxKills} · Per Kill ৳${perKill} · Total Payout: ৳${sum}`;
+      renderStandingsLinesList();
     }
 
     function recalcAllResultViews() {
@@ -567,9 +580,62 @@
       return parsed;
     }
 
+    function renderPhotoStrip(files) {
+      const strip = document.getElementById("ocrPhotoStrip");
+      if (!strip) return;
+      strip.innerHTML = files.map(f => {
+        const url = URL.createObjectURL(f);
+        return `<div class="photo-thumb"><img src="${url}" onload="setTimeout(()=>URL.revokeObjectURL(this.src),4000)" /><small>${esc(f.name)}</small></div>`;
+      }).join("");
+    }
+
+    function dedupeOcrRows(rows) {
+      const map = new Map();
+      for (const r of rows) {
+        const cleanName = cleanIgnName(r.name) || "Player";
+        const key = cleanName.toLowerCase().replace(/[^a-z0-9ঀ-৿]/g, "");
+        const rk = Math.max(1, Number(r.rank || 1));
+        const kl = Math.max(0, Number(r.kills || 0));
+        if (!key) continue;
+        if (!map.has(key)) {
+          map.set(key, { rank: rk, name: cleanName, kills: kl });
+        } else {
+          const prev = map.get(key);
+          prev.rank = Math.min(prev.rank, rk);
+          prev.kills = Math.max(prev.kills, kl);
+        }
+      }
+      return Array.from(map.values()).sort((a, b) => a.rank - b.rank);
+    }
+
+    function renderStandingsLinesList() {
+      const box = document.getElementById("standingsLinesList");
+      if (!box) return;
+      const perKill = getSelectedMatchPerKill();
+      const rb = getRankBonusArray();
+      const lines = (document.getElementById("rRowsInput")?.value || "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        box.innerHTML = `<div class="muted">কোনো প্লেয়ার লাইন নেই — Apply to Standings Box চাপুন বা নিচে লিখুন।</div>`;
+        return;
+      }
+      box.innerHTML = lines.map((line, idx) => {
+        const p = line.split(",").map(s => s.trim());
+        const name = cleanIgnName(p[0]) || `Player ${idx + 1}`;
+        const rk = Math.max(1, Number(p[1] || idx + 1));
+        const rawKl = Math.max(0, Number(p[2] || 0));
+        const manualBonus = (p[3] !== undefined && p[3] !== "" && Number.isFinite(Number(p[3]))) ? Number(p[3]) : null;
+        const calc = calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: 1, mode: "per_player", manualBonus });
+        return `<div class="standings-line">
+          <span><strong>#${rk}</strong> · <strong style="color:#fff;">${esc(name)}</strong></span>
+          <span class="muted">Kills: ${calc.countedKills}/${calc.rawKills} · Bonus: ৳${calc.posBonus} · <strong style="color:#4ade80;">৳${calc.total}</strong></span>
+        </div>`;
+      }).join("");
+    }
+
     async function runScreenshotOcr(ev) {
       const files = Array.from(ev.target.files || []);
       if (!files.length) return;
+      renderPhotoStrip(files);
       if (typeof Tesseract === "undefined") return alert("OCR লাইব্রেরি লোড হয়নি; ম্যানুয়ালি রো যোগ করুন।");
       const statusEl = document.getElementById("ocrStatusText");
       const collected = [];
@@ -585,11 +651,13 @@
       }
 
       if (collected.length) {
-        ocrRows = collected;
+        const beforeCount = collected.length;
+        ocrRows = dedupeOcrRows(collected);
         recalcAllResultViews();
         applyOcrToTextarea();
-        statusEl.textContent = `${collected.length}টি প্লেয়ার রো পাওয়া গেছে — যাচাই করে Publish করুন।`;
-        toast("স্ক্রিনশট থেকে নাম ও পয়েন্ট সাজানো হয়েছে");
+        const dupNote = beforeCount > ocrRows.length ? ` (${beforeCount - ocrRows.length}টি ডুপ্লিকেট বাদ দেওয়া হয়েছে)` : "";
+        statusEl.textContent = `${files.length}টি ছবি থেকে ${ocrRows.length}টি আলাদা প্লেয়ার পাওয়া গেছে${dupNote}।`;
+        toast("সব ছবি একসাথে প্রসেস হয়েছে");
       } else {
         statusEl.textContent = "ছবি থেকে পরিষ্কার লেখা পড়া যায়নি; + Row চাপুন বা নিচে ম্যানুয়ালি লিখুন।";
       }
