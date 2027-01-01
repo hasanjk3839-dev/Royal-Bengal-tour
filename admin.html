@@ -435,7 +435,9 @@
       const res = calculatePlayerPayout({ rank, kills, perKill, squadCount: 1, mode });
       const out = document.getElementById("calcResultText");
       if (out) {
-        out.textContent = `Rank #${res.rank} Bonus: ৳${res.posBonus} + Counted Kills (${res.countedKills}/${res.rawKills} [Max ${res.maxKills}] × ৳${res.perKill} = ৳${res.killPrize}) = ৳${res.total}`;
+        const ignored = Math.max(0, res.rawKills - res.countedKills);
+        const capNote = ignored > 0 ? ` (${ignored} extra kill ignored, max ${res.maxKills})` : ` (max ${res.maxKills})`;
+        out.textContent = `Rank #${res.rank} Bonus: ৳${res.posBonus} + Counted Kills (${res.countedKills} × ৳${res.perKill} = ৳${res.killPrize})${capNote} = ৳${res.total}`;
       }
     }
 
@@ -495,7 +497,7 @@
           <td style="width:62px;"><input type="number" min="1" value="${esc(r.rank)}" onchange="ocrRows[${i}].rank=Number(this.value||1);recalcAllResultViews();" /></td>
           <td><input value="${esc(r.name)}" placeholder="Player Name" onchange="ocrRows[${i}].name=this.value;" /></td>
           <td style="width:76px;"><input type="number" min="0" value="${esc(r.rawKills)}" onchange="ocrRows[${i}].kills=Number(this.value||0);recalcAllResultViews();" /></td>
-          <td style="width:72px;">${r.countedKills}${r.rawKills > r.countedKills ? ` <span class="pill pending">CAP</span>` : ""}</td>
+          <td style="width:110px;"><strong>${r.countedKills}</strong>${r.rawKills > r.countedKills ? ` <span class="pill pending">-${r.rawKills - r.countedKills} ignored</span>` : ""}</td>
           <td style="width:66px;">৳${r.bonus}</td>
           <td style="width:74px;"><strong style="color:#4ade80;">৳${r.total}</strong></td>
           <td style="width:42px;"><button type="button" class="btn bad" style="padding:5px 8px;" onclick="ocrRows.splice(${i},1);recalcAllResultViews();">✕</button></td>
@@ -602,7 +604,7 @@
         <tr>
           <td>#${esc(p.rank)}</td>
           <td><strong>${esc(p.name)}</strong></td>
-          <td>${esc(p.countedKills ?? p.kills ?? 0)}${p.rawKills && p.rawKills > (p.countedKills ?? p.kills ?? 0) ? ` <span class="muted">(${p.rawKills})</span>` : ""}</td>
+          <td><strong>${esc(p.countedKills ?? p.kills ?? 0)}</strong>${p.rawKills && p.rawKills > (p.countedKills ?? p.kills ?? 0) ? ` <span class="muted">(raw ${p.rawKills}, -${p.rawKills - (p.countedKills ?? p.kills ?? 0)} ignored)</span>` : ""}</td>
           <td><strong style="color:#4ade80;">৳${esc(p.won ?? 0)}</strong></td>
         </tr>
       `).join("") || `<tr><td colspan="4" class="muted">কোনো প্লেয়ার নেই।</td></tr>`;
