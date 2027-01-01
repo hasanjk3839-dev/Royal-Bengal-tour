@@ -299,15 +299,24 @@
       return h;
     };
 
+    function isAndroidWebView() {
+      const ua = String(navigator.userAgent || "");
+      return /;\s*wv\)|Version\/[\d.]+.*Chrome\/.*Mobile Safari/i.test(ua) && /Android/i.test(ua);
+    }
+
     function normalizeTelegramUrl(raw) {
       let s = String(raw || "").trim();
-      if (!s) return "https://t.me/";
+      if (!s) return "https://t.me/RoyalBengaltour";
       if (/^tg:\/\//i.test(s)) {
         const m = s.match(/domain=([^&]+)/i);
         if (m?.[1]) return `https://t.me/${decodeURIComponent(m[1]).replace(/^@/, "")}`;
         const join = s.match(/invite=([^&]+)/i);
         if (join?.[1]) return `https://t.me/+${decodeURIComponent(join[1])}`;
-        return "https://t.me/";
+        return "https://t.me/RoyalBengaltour";
+      }
+      if (/^intent:\/\//i.test(s)) {
+        const fb = s.match(/S\.browser_fallback_url=([^;]+)/i);
+        if (fb?.[1]) return decodeURIComponent(fb[1]);
       }
       if (s.startsWith("@")) return `https://t.me/${s.slice(1)}`;
       if (/^t\.me\//i.test(s) || /^telegram\.me\//i.test(s)) return `https://${s}`;
@@ -315,9 +324,22 @@
       return `https://t.me/${s.replace(/^\/+/, "")}`;
     }
 
+    function toAndroidIntentUrl(httpsUrl) {
+      const clean = String(httpsUrl || "").replace(/^https?:\/\//i, "");
+      const fallback = encodeURIComponent(httpsUrl);
+      return `intent://${clean}#Intent;scheme=https;package=org.telegram.messenger;S.browser_fallback_url=${fallback};end`;
+    }
+
     function openExternalUrl(raw) {
       const url = normalizeTelegramUrl(raw);
       if (!url) return;
+      const isTg = /^https?:\/\/(t\.me|telegram\.me|telegram\.org)\//i.test(url);
+      if (isTg && isAndroidWebView()) {
+        try {
+          window.location.href = toAndroidIntentUrl(url);
+          return;
+        } catch {}
+      }
       const win = window.open(url, "_blank", "noopener,noreferrer");
       if (!win) {
         const a = document.createElement("a");
@@ -368,8 +390,8 @@
     function defaultState() {
       return {
         appName: "Royal Bengal tour", logoUrl: ASSETS_BASE + "/logo.jpg",
-        telegramUrl: "https://t.me/", telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
-        supportUrl: "https://t.me/", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
+        telegramUrl: "https://t.me/RoyalBengaltour", telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
+        supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
         minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
@@ -642,7 +664,7 @@
       sliderDots.innerHTML = list.map((_, i) => `<span class="dot ${i === sliderIndex % list.length ? "active" : ""}" onclick="event.stopPropagation();sliderIndex=${i};renderSlider();"></span>`).join("");
     }
     function openSliderLink() { const item = (state.sliders || defaultState().sliders)[sliderIndex % (state.sliders?.length || 1)]; if (item?.youtubeUrl) openExternalUrl(item.youtubeUrl); }
-    function openTelegram() { openExternalUrl(state.telegramUrl || "https://t.me/"); }
+    function openTelegram() { openExternalUrl(state.telegramUrl || "https://t.me/RoyalBengaltour"); }
 
     function renderModes() {
       const up = (state.matches || []).filter(m => m && m.status !== "past");
