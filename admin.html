@@ -89,6 +89,11 @@
     .modal-compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
     .compare-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .audit-log-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+    .tag-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: var(--accent-soft); color: var(--accent-2); margin-left: 6px; }
+    .proof-thumb { width: 120px; height: 76px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
     .badge-dup { background: rgba(239,68,68,0.2); color: #fca5a5; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; margin-left: 6px; }
   </style>
 </head>
@@ -128,6 +133,8 @@
       <button type="button" class="nav-tab" data-tab="users" onclick="switchTab('users')">Users &amp; Top 20</button>
       <button type="button" class="nav-tab" data-tab="notices" onclick="switchTab('notices')">Notices &amp; Alerts</button>
       <button type="button" class="nav-tab" data-tab="themes" onclick="switchTab('themes')">Themes &amp; Gyro FX</button>
+      <button type="button" class="nav-tab" data-tab="bindings" onclick="switchTab('bindings')">IGN &amp; Proof Vault</button>
+      <button type="button" class="nav-tab" data-tab="exports" onclick="switchTab('exports')">CSV &amp; Sync Guard</button>
       <button type="button" class="nav-tab" data-tab="audit" onclick="switchTab('audit')">Audit Logs</button>
       <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Logo</button>
     </div>
@@ -396,6 +403,58 @@
       </div>
     </section>
 
+    <section id="tab-bindings" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">🔗 IGN-to-UID Permanent Binding</h3>
+        <p class="muted" style="margin:0 0 10px;">প্লেয়ারের গেম নাম (IGN) ও UID বাইন্ড করে রাখলে OCR বা নামের সামান্য পার্থক্যেও ভুল ইউজারের ব্যালেন্স ক্রেডিট হবে না।</p>
+        <div class="grid-3">
+          <div><label>Player IGN (Game Name)</label><input id="bindIgnInput" placeholder="e.g. meiusis" /></div>
+          <div><label>User UID</label><input id="bindUidInput" placeholder="e.g. 1001" /></div>
+          <div style="display:flex;align-items:flex-end;"><button type="button" class="btn ok" style="width:100%;margin-bottom:10px;" onclick="saveIgnBinding()">+ Bind IGN to UID</button></div>
+        </div>
+        <div id="adminIgnBindingsList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">🗂️ Match Proof Vault &amp; Roster Status</h3>
+        <p class="muted" style="margin:0 0 10px;">ম্যাচের স্ক্রিনশট/প্রুফ সংরক্ষণ এবং জয়েন করা প্লেয়ারদের No-Show / Late / Refund স্ট্যাটাস মার্ক করুন।</p>
+        <div class="grid-3">
+          <div><label>Match</label><select id="proofMatchSelect" onchange="renderRosterStatusAdmin()"></select></div>
+          <div><label>Proof Title / Note</label><input id="proofNoteInput" placeholder="e.g. Final Zone Screenshot" /></div>
+          <div><label>Upload Proof Image</label><input id="proofFileInput" type="file" accept="image/*" onchange="uploadMatchProof(event)" /></div>
+        </div>
+        <div id="adminMatchProofsList" style="margin-bottom:12px;"></div>
+        <h4 style="margin:0 0 8px;">Roster Status (Joined Players)</h4>
+        <div id="adminRosterList"></div>
+      </div>
+    </section>
+
+    <section id="tab-exports" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">📊 CSV Report Export</h3>
+        <p class="muted" style="margin:0 0 12px;">Deposits, Withdraws, Users, Matches, Results ও Audit Logs এক ক্লিকে CSV হিসেবে ডাউনলোড করুন।</p>
+        <div class="sub-grid">
+          <button type="button" class="btn" onclick="exportCsvReport('deposits')">Export Deposits CSV</button>
+          <button type="button" class="btn" onclick="exportCsvReport('withdraws')">Export Withdraws CSV</button>
+          <button type="button" class="btn ghost" onclick="exportCsvReport('users')">Export Users CSV</button>
+          <button type="button" class="btn ghost" onclick="exportCsvReport('matches')">Export Matches CSV</button>
+          <button type="button" class="btn ghost" onclick="exportCsvReport('results')">Export Results CSV</button>
+          <button type="button" class="btn ghost" onclick="exportCsvReport('audit')">Export Audit Logs CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">🛡️ Safe Sync Guard &amp; Snapshot Recovery</h3>
+        <p class="muted" style="margin:0 0 10px;">ক্লাউড সিঙ্ক সংঘর্ষ এড়াতে ভার্সন চেক, লোকাল ব্যাকআপ এবং শেষ Result Rollback Snapshot পুনরুদ্ধার।</p>
+        <div id="syncGuardInfo" class="calc-box" style="margin-bottom:10px;">Version: v1 · Snapshots: 0</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn ok" onclick="refreshFromCloud(true)">Safe Sync Now</button>
+          <button type="button" class="btn ghost" onclick="downloadStateBackupJson()">Download Full Backup JSON</button>
+          <button type="button" class="btn bad" onclick="rollbackLatestResultSnapshot()">↩ Rollback Last Result</button>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-audit" class="panel">
       <div class="card">
         <div class="row-top" style="margin-bottom:10px;">
@@ -589,6 +648,11 @@
         notice: { ...(p.notice || {}), ...(p.noticeBoard || {}) },
         announcements: Array.isArray(p.announcements) ? p.announcements : [],
         auditLogs: Array.isArray(p.auditLogs) ? p.auditLogs : [],
+        ignBindings: (p.ignBindings && typeof p.ignBindings === "object") ? p.ignBindings : {},
+        matchProofs: Array.isArray(p.matchProofs) ? p.matchProofs : [],
+        rosterStatus: (p.rosterStatus && typeof p.rosterStatus === "object") ? p.rosterStatus : {},
+        resultSnapshots: Array.isArray(p.resultSnapshots) ? p.resultSnapshots : [],
+        stateVersion: Number(p.stateVersion || 1),
         maintenanceMode: Boolean(p.maintenanceMode),
         themeFx: { themeId: p.themeFx?.themeId || "aurora_glass", touchMode: p.themeFx?.touchMode || "auto", gyroSensitivity: p.themeFx?.gyroSensitivity || "normal", soundEnabled: p.themeFx?.soundEnabled !== false },
         developer: { ...b.developer, ...(p.developer || {}) },
@@ -706,6 +770,11 @@
     function findUserByIgn(ign, matchObj) {
       const clean = String(ign || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       if (!clean) return null;
+      const bindings = state.ignBindings || {};
+      if (bindings[clean]) {
+        const boundUser = (state.users || []).find(x => String(x.uid) === String(bindings[clean]));
+        if (boundUser) return boundUser;
+      }
       const joinedSet = new Set((matchObj?.joinedUsers || []).map(String));
       const entries = matchObj?.playerEntries || {};
       for (const [uid, info] of Object.entries(entries)) {
@@ -989,6 +1058,7 @@
     async function pushState(msg = "সেভ হয়েছে") {
       const updatedAt = new Date().toISOString();
       const logoUrl = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      state.stateVersion = Number(state.stateVersion || 1) + 1;
       state = normalizeState(state);
       state.transactions = (state.transactions || []).filter(t => t && t.id);
       state.users = (state.users || []).filter(u => u && u.uid !== undefined && u.uid !== null);
@@ -1039,6 +1109,8 @@
       renderPaymentsAdmin();
       renderUsersAdmin();
       renderNoticesAdmin();
+      renderBindingsAndProofAdmin();
+      renderSyncGuardInfo();
       renderAuditLogsAdmin();
       fillSettingsForm();
       renderThemeFxStudio();
@@ -1253,6 +1325,25 @@
       const hasJoinedList = joinedSet.size > 0;
       const lines = document.getElementById("rRowsInput").value.split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) return alert("কমপক্ষে ১ জন প্লেয়ারের নাম ও র‍্যাংক দিন।");
+
+      const prevSnapshot = {
+        id: "SNAP_" + Date.now(),
+        matchId: m.id,
+        matchNo: m.matchNo || m.id,
+        createdAt: new Date().toISOString(),
+        prevMatchStatus: m.status,
+        users: (state.users || []).map(u => ({
+          uid: u.uid,
+          winning: Number(u.winning || 0),
+          lifetimeWinning: Number(u.lifetimeWinning || 0),
+          totalKills: Number(u.totalKills || 0),
+          totalWon: Number(u.totalWon || 0),
+          playedCount: Number(u.playedCount || 0)
+        }))
+      };
+      state.resultSnapshots = Array.isArray(state.resultSnapshots) ? state.resultSnapshots : [];
+      state.resultSnapshots.unshift(prevSnapshot);
+      if (state.resultSnapshots.length > 20) state.resultSnapshots = state.resultSnapshots.slice(0, 20);
 
       const allowedUids = [...joinedSet];
       let creditedCount = 0;
@@ -1876,6 +1967,219 @@
       }
       requestAnimationFrame(frame);
     })();
+
+
+    function saveIgnBinding() {
+      const ignRaw = document.getElementById("bindIgnInput")?.value.trim() || "";
+      const uid = document.getElementById("bindUidInput")?.value.trim() || "";
+      const key = ignRaw.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!key || !uid) return alert("IGN এবং UID দুটোই দিন।");
+      const userExists = (state.users || []).some(u => String(u.uid) === String(uid));
+      if (!userExists && !confirm(`UID #${uid} ইউজার লিস্টে পাওয়া যায়নি। তবুও বাইন্ড করবেন?`)) return;
+      state.ignBindings = state.ignBindings || {};
+      state.ignBindings[key] = uid;
+      recordAuditLog("BIND_IGN_UID", { ign: ignRaw, uid });
+      document.getElementById("bindIgnInput").value = "";
+      document.getElementById("bindUidInput").value = "";
+      pushState("IGN-to-UID বাইন্ড সেভ হয়েছে");
+    }
+
+    function removeIgnBinding(key) {
+      if (!state.ignBindings || !state.ignBindings[key]) return;
+      const uid = state.ignBindings[key];
+      delete state.ignBindings[key];
+      recordAuditLog("UNBIND_IGN_UID", { ignKey: key, uid });
+      pushState("Binding রিমুভ হয়েছে");
+    }
+
+    async function uploadMatchProof(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const matchId = document.getElementById("proofMatchSelect")?.value || "";
+      const note = document.getElementById("proofNoteInput")?.value.trim() || "Match Proof";
+      toast("Proof আপলোড হচ্ছে...");
+      let url = "";
+      try {
+        url = await uploadToStorage(file, `proof_${matchId || "gen"}`);
+      } catch {
+        url = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.readAsDataURL(file);
+        });
+      }
+      state.matchProofs = Array.isArray(state.matchProofs) ? state.matchProofs : [];
+      state.matchProofs.unshift({
+        id: "PRF_" + Date.now(),
+        matchId,
+        note,
+        url,
+        createdAt: new Date().toISOString()
+      });
+      document.getElementById("proofNoteInput").value = "";
+      recordAuditLog("UPLOAD_MATCH_PROOF", { matchId, note });
+      await pushState("Match Proof সংরক্ষিত হয়েছে");
+    }
+
+    function setRosterStatus(matchId, uid, status) {
+      state.rosterStatus = state.rosterStatus || {};
+      state.rosterStatus[matchId] = state.rosterStatus[matchId] || {};
+      state.rosterStatus[matchId][uid] = status;
+      recordAuditLog("SET_ROSTER_STATUS", { matchId, uid, status });
+      pushState(`Roster status: ${status}`);
+    }
+
+    function renderBindingsAndProofAdmin() {
+      const bindBox = document.getElementById("adminIgnBindingsList");
+      if (bindBox) {
+        const entries = Object.entries(state.ignBindings || {});
+        bindBox.innerHTML = entries.map(([k, uid]) => {
+          const u = (state.users || []).find(x => String(x.uid) === String(uid));
+          return `<div class="row-card"><div class="row-top"><div><strong>${esc(k)}</strong> → UID <strong>#${esc(uid)}</strong> <span class="muted">(${esc(u?.username || "Unknown")})</span></div><button type="button" class="btn bad" onclick="removeIgnBinding('${esc(k)}')">Unbind</button></div></div>`;
+        }).join("") || `<div class="muted">কোনো IGN Binding নেই।</div>`;
+      }
+
+      const sel = document.getElementById("proofMatchSelect");
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = (state.matches || []).map(m => `<option value="${esc(m.id)}">#${esc(m.matchNo || m.id)} - ${esc(m.title)}</option>`).join("");
+        if (prev && (state.matches || []).some(m => String(m.id) === String(prev))) sel.value = prev;
+      }
+
+      const proofs = (state.matchProofs || []).filter(p => !sel?.value || String(p.matchId) === String(sel.value));
+      const pBox = document.getElementById("adminMatchProofsList");
+      if (pBox) {
+        pBox.innerHTML = proofs.map(p => `
+          <div class="row-card">
+            <div class="row-top">
+              <div style="display:flex;gap:10px;align-items:center;">
+                ${p.url ? `<img class="proof-thumb" src="${esc(p.url)}" />` : ""}
+                <div><strong>${esc(p.note || "Proof")}</strong><div class="muted">Match: ${esc(p.matchId || "-")} · ${esc(p.createdAt || "")}</div></div>
+              </div>
+              <button type="button" class="btn bad" onclick="deleteMatchProof('${esc(p.id)}')">Delete</button>
+            </div>
+          </div>
+        `).join("") || `<div class="muted">এই ম্যাচের কোনো Proof নেই।</div>`;
+      }
+      renderRosterStatusAdmin();
+    }
+
+    function deleteMatchProof(id) {
+      state.matchProofs = (state.matchProofs || []).filter(p => p.id !== id);
+      recordAuditLog("DELETE_MATCH_PROOF", { id });
+      pushState("Proof ডিলিট হয়েছে");
+    }
+
+    function renderRosterStatusAdmin() {
+      const rBox = document.getElementById("adminRosterList");
+      if (!rBox) return;
+      const matchId = document.getElementById("proofMatchSelect")?.value;
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      const joined = Array.isArray(m?.joinedUsers) ? m.joinedUsers : [];
+      if (!m || !joined.length) {
+        rBox.innerHTML = `<div class="muted">এই ম্যাচে কোনো জয়েন করা প্লেয়ার নেই।</div>`;
+        return;
+      }
+      const stMap = (state.rosterStatus && state.rosterStatus[matchId]) || {};
+      rBox.innerHTML = joined.map(uid => {
+        const u = (state.users || []).find(x => String(x.uid) === String(uid));
+        const cur = stMap[uid] || "present";
+        return `
+          <div class="row-card">
+            <div class="row-top">
+              <div><strong>${esc(u?.username || uid)}</strong> <span class="muted">#${esc(uid)}</span> <span class="tag-chip">${esc(cur.toUpperCase())}</span></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn ok" onclick="setRosterStatus('${esc(matchId)}','${esc(uid)}','present')">Present</button>
+                <button type="button" class="btn ghost" onclick="setRosterStatus('${esc(matchId)}','${esc(uid)}','late')">Late</button>
+                <button type="button" class="btn bad" onclick="setRosterStatus('${esc(matchId)}','${esc(uid)}','no_show')">No-Show</button>
+                <button type="button" class="btn ghost" onclick="setRosterStatus('${esc(matchId)}','${esc(uid)}','refunded')">Refunded</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function rollbackLatestResultSnapshot() {
+      const snaps = Array.isArray(state.resultSnapshots) ? state.resultSnapshots : [];
+      if (!snaps.length) return alert("রোলব্যাক করার মতো কোনো Result Snapshot নেই।");
+      const snap = snaps[0];
+      if (!confirm(`Match #${snap.matchNo || snap.matchId} এর শেষ রেজাল্ট রোলব্যাক করবেন? ইউজারদের ব্যালেন্স ও কিল আগের অবস্থায় ফিরবে।`)) return;
+      const snapMap = new Map((snap.users || []).map(x => [String(x.uid), x]));
+      (state.users || []).forEach(u => {
+        const prev = snapMap.get(String(u.uid));
+        if (prev) {
+          u.winning = prev.winning;
+          u.lifetimeWinning = prev.lifetimeWinning;
+          u.totalKills = prev.totalKills;
+          u.totalWon = prev.totalWon;
+          u.playedCount = prev.playedCount;
+        }
+      });
+      const m = (state.matches || []).find(x => String(x.id) === String(snap.matchId));
+      if (m) m.status = snap.prevMatchStatus || "upcoming";
+      state.results = (state.results || []).filter(r => String(r.matchId) !== String(snap.matchId) || state.results.indexOf(r) > 0);
+      state.resultSnapshots.shift();
+      recordAuditLog("ROLLBACK_RESULT", { snapshotId: snap.id, matchId: snap.matchId, matchNo: snap.matchNo });
+      await pushState("শেষ রেজাল্ট রোলব্যাক সম্পন্ন হয়েছে");
+    }
+
+    function renderSyncGuardInfo() {
+      const el = document.getElementById("syncGuardInfo");
+      if (!el) return;
+      const snapCount = (state.resultSnapshots || []).length;
+      const bindCount = Object.keys(state.ignBindings || {}).length;
+      el.textContent = `Version: v${Number(state.stateVersion || 1)} · Snapshots: ${snapCount} · IGN Bindings: ${bindCount} · Proofs: ${(state.matchProofs || []).length}`;
+    }
+
+    function toCsvCell(v) {
+      const s = String(v ?? "").replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportCsvReport(kind) {
+      let headers = [];
+      let rows = [];
+      if (kind === "deposits" || kind === "withdraws") {
+        const tType = kind === "deposits" ? "add_money" : "withdraw";
+        headers = ["id", "uid", "username", "method", "amount", "trxId", "status", "createdAt"];
+        rows = (state.transactions || []).filter(t => t.type === tType).map(t => headers.map(h => t[h]));
+      } else if (kind === "users") {
+        headers = ["uid", "username", "email", "phone", "deposit", "winning", "lifetimeDeposit", "lifetimeWithdraw", "banned"];
+        rows = (state.users || []).map(u => headers.map(h => u[h]));
+      } else if (kind === "matches") {
+        headers = ["id", "matchNo", "modeId", "title", "entryFee", "winPrize", "perKill", "status", "joinedCount"];
+        rows = (state.matches || []).map(m => [m.id, m.matchNo, m.modeId, m.title, m.entryFee, m.winPrize, m.perKill, m.status, (m.joinedUsers || []).length]);
+      } else if (kind === "results") {
+        headers = ["resultId", "matchNo", "title", "playedAt", "playerName", "rank", "countedKills", "rawKills", "won"];
+        (state.results || []).forEach(r => {
+          (r.players || []).forEach(p => rows.push([r.id, r.matchNo, r.title, r.playedAt, p.name, p.rank, p.countedKills ?? p.kills, p.rawKills ?? p.kills, p.won]));
+        });
+      } else if (kind === "audit") {
+        headers = ["id", "actor", "action", "createdAt", "details"];
+        rows = (state.auditLogs || []).map(l => [l.id, l.actor, l.action, l.createdAt, JSON.stringify(l.details || {})]);
+      }
+      const csv = [headers.map(toCsvCell).join(","), ...rows.map(r => r.map(toCsvCell).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rbt-${kind}-${Date.now()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast(`${kind.toUpperCase()} CSV ডাউনলোড হয়েছে`);
+    }
+
+    function downloadStateBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rbt-full-backup-v${Number(state.stateVersion || 1)}-${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast("Full Backup JSON ডাউনলোড হয়েছে");
+    }
 
     if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") showAdminShell();
     else refreshFromCloud(false);
