@@ -15,7 +15,7 @@
     .lock-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #361906 0%, #0c0f16 65%); }
     .lock-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
     .lock-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); color: var(--accent-2); font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
-    .shell { display: none; max-width: 1020px; margin: 0 auto; padding-bottom: 84px; }
+    .shell { display: none; max-width: 1040px; margin: 0 auto; padding-bottom: 84px; }
     .topbar { position: sticky; top: 0; z-index: 20; background: rgba(20,25,35,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--accent-2); }
@@ -38,11 +38,11 @@
     .btn { border: none; border-radius: 11px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; background: var(--accent); }
     .btn.ok { background: var(--success); }
     .btn.bad { background: var(--danger); }
-    .btn.warn { background: var(--warn); color: #111827; }
     .btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .row-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
     .row-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .editor-box { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .mode-thumb-preview { width: 96px; height: 54px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--bg); }
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .pill.pending { background: rgba(245,158,11,0.18); color: var(--warn); }
     .pill.ok { background: rgba(22,163,74,0.18); color: #4ade80; }
@@ -56,7 +56,7 @@
     <div class="lock-card">
       <div class="lock-badge">🛡️ RBT ADMIN CONTROL</div>
       <h2 style="margin:0 0 6px;">Admin / Staff Sign In</h2>
-      <p class="muted" style="margin:0 0 16px;">Royal Bengal tour ম্যাচ, রুম, রেজাল্ট ও পেমেন্ট কন্ট্রোল প্যানেল</p>
+      <p class="muted" style="margin:0 0 16px;">Royal Bengal tour ম্যাচ, মোড, রুম, রেজাল্ট ও পেমেন্ট কন্ট্রোল প্যানেল</p>
       <label>Role</label>
       <select id="adminRoleSelect">
         <option value="admin">Super Admin</option>
@@ -88,6 +88,7 @@
 
     <div class="nav-bar">
       <button type="button" class="nav-tab active" data-tab="dash" onclick="switchTab('dash')">Dashboard</button>
+      <button type="button" class="nav-tab admin-only" data-tab="modes" onclick="switchTab('modes')">Modes &amp; Logos</button>
       <button type="button" class="nav-tab" data-tab="matches" onclick="switchTab('matches')">Matches &amp; Room</button>
       <button type="button" class="nav-tab" data-tab="results" onclick="switchTab('results')">Results Auto</button>
       <button type="button" class="nav-tab" data-tab="payments" onclick="switchTab('payments')">Deposits &amp; Withdraw</button>
@@ -101,10 +102,30 @@
       <div class="card">
         <h3 style="margin:0 0 8px;">Quick Actions</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn" onclick="switchTab('modes')">Modes &amp; Logos</button>
           <button type="button" class="btn" onclick="switchTab('matches')">+ নতুন ম্যাচ তৈরি</button>
           <button type="button" class="btn ok" onclick="switchTab('payments')">Pending পেমেন্ট চেক</button>
           <button type="button" class="btn ghost" onclick="switchTab('results')">রেজাল্ট পাবলিশ</button>
         </div>
+      </div>
+    </section>
+
+    <section id="tab-modes" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">নতুন Mode যোগ করুন (আগের ৬টি মোড অক্ষত থাকবে)</h3>
+        <div class="grid-3">
+          <div><label>Mode ID (unique)</label><input id="newModeId" placeholder="ltw / katana / hp1 / free" /></div>
+          <div><label>Mode Name</label><input id="newModeName" placeholder="LOST TO WIN" /></div>
+          <div><label>Sub Title</label><input id="newModeSub" placeholder="Bermuda · Special Mode" /></div>
+          <div><label>Tag</label><input id="newModeTag" placeholder="SPECIAL" /></div>
+          <div><label>Logo / Banner URL</label><input id="newModeImg" placeholder="https://..." /></div>
+          <div><label>Upload Mode Logo</label><input id="newModeFile" type="file" accept="image/*" onchange="uploadNewModeLogo(event)" /></div>
+        </div>
+        <button type="button" class="btn ok" onclick="addNewMode()">+ Add New Mode</button>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">সব Modes — আলাদা Logo/Banner পরিবর্তন</h3>
+        <div id="adminModesList"></div>
       </div>
     </section>
 
@@ -254,14 +275,20 @@
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
       };
       if (!p || typeof p !== "object") return b;
+      const incomingModes = Array.isArray(p.modes) ? p.modes.filter(Boolean) : [];
+      const mergedDefault = DEFAULT_MODES.map(dm => {
+        const f = incomingModes.find(m => m && m.id === dm.id);
+        return f ? { ...dm, ...f, img: f.img || dm.img } : dm;
+      });
+      const extraModes = incomingModes.filter(m => !DEFAULT_MODES.some(dm => dm.id === m.id));
       return {
         ...b, ...p,
         paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
-        adminAuth: { ...b.adminAuth, ...(p.adminAuth || {}) },
+        adminAuth: { adminId: p.adminAuth?.adminId || b.adminAuth.adminId, adminPass: p.adminAuth?.adminPass || b.adminAuth.adminPass },
         staffAdmins: Array.isArray(p.staffAdmins) ? p.staffAdmins : [],
         rules: { ...b.rules, ...(p.rules || {}) },
         developer: { ...b.developer, ...(p.developer || {}) },
-        modes: Array.isArray(p.modes) && p.modes.length ? p.modes : b.modes,
+        modes: [...mergedDefault, ...extraModes],
         users: Array.isArray(p.users) ? p.users : [],
         matches: Array.isArray(p.matches) ? p.matches : [],
         results: Array.isArray(p.results) ? p.results : [],
@@ -314,7 +341,7 @@
       document.querySelectorAll(".admin-only").forEach(el => { el.style.display = role === "staff" ? "none" : ""; });
       if (role === "staff") {
         const activeTab = document.querySelector(".nav-tab.active")?.dataset.tab;
-        if (["users", "staff", "settings"].includes(activeTab)) switchTab("dash");
+        if (["modes", "users", "staff", "settings"].includes(activeTab)) switchTab("dash");
       }
     }
 
@@ -327,7 +354,7 @@
 
     function switchTab(tab) {
       const role = sessionStorage.getItem(ADMIN_ROLE_KEY) || "admin";
-      if (role === "staff" && ["users", "staff", "settings"].includes(tab)) return;
+      if (role === "staff" && ["modes", "users", "staff", "settings"].includes(tab)) return;
       document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("tab-" + tab)?.classList.add("active");
@@ -340,11 +367,22 @@
         if (res.ok) {
           const row = (await res.json())?.[0];
           if (row?.data) {
-            state = normalizeState(row.data);
-            if (row.logo_url) state.logoUrl = row.logo_url;
-            localStorage.setItem(SYNC_KEY, JSON.stringify(state));
-            if (row.logo_url) localStorage.setItem(LOGO_KEY, row.logo_url);
-            if (row.updated_at) localStorage.setItem(LOCAL_UPDATED_KEY, row.updated_at);
+            const localTime = Date.parse(localStorage.getItem(LOCAL_UPDATED_KEY) || 0) || 0;
+            const remoteTime = Date.parse(row.updated_at || 0) || 0;
+            const remoteState = normalizeState(row.data);
+            if (localTime > remoteTime) {
+              remoteState.adminAuth = state.adminAuth;
+              remoteState.staffAdmins = state.staffAdmins;
+              remoteState.modes = state.modes;
+              remoteState.users = state.users;
+              state = remoteState;
+            } else {
+              state = remoteState;
+              if (row.logo_url) state.logoUrl = row.logo_url;
+              localStorage.setItem(SYNC_KEY, JSON.stringify(state));
+              if (row.logo_url) localStorage.setItem(LOGO_KEY, row.logo_url);
+              if (row.updated_at) localStorage.setItem(LOCAL_UPDATED_KEY, row.updated_at);
+            }
           }
         }
         document.getElementById("syncStatusText").textContent = "Synced · " + new Date().toLocaleTimeString();
@@ -358,6 +396,7 @@
     async function pushState(msg = "সেভ হয়েছে") {
       const updatedAt = new Date().toISOString();
       const logoUrl = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      state = normalizeState(state);
       localStorage.setItem(SYNC_KEY, JSON.stringify(state));
       localStorage.setItem(LOGO_KEY, logoUrl);
       localStorage.setItem(LOCAL_UPDATED_KEY, updatedAt);
@@ -372,6 +411,18 @@
       renderAllAdmin();
     }
 
+    async function uploadToStorage(file, prefix) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${prefix}_${Date.now()}.${ext}`;
+      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
+        method: "POST",
+        headers: getAuthHeaders({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
+        body: file
+      });
+      if (!upRes.ok) throw new Error("Storage upload failed");
+      return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+    }
+
     function renderAllAdmin() {
       const logo = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
       document.getElementById("admLogo").innerHTML = `<img src="${esc(logo)}" onerror="this.remove();" />`;
@@ -379,11 +430,13 @@
       const pendingWd = state.transactions.filter(t => t.type === "withdraw" && t.status === "pending").length;
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi"><small>Users</small><strong>${state.users.length}</strong></div>
+        <div class="kpi"><small>Modes</small><strong>${state.modes.length}</strong></div>
         <div class="kpi"><small>Active Matches</small><strong>${state.matches.filter(m => m.status !== "past").length}</strong></div>
         <div class="kpi"><small>Pending Deposits</small><strong>${pendingDep}</strong></div>
         <div class="kpi"><small>Pending Withdraws</small><strong>${pendingWd}</strong></div>
       `;
       document.getElementById("mMode").innerHTML = state.modes.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+      renderModesAdmin();
       renderMatchesAdmin();
       renderResultsAdmin();
       renderPaymentsAdmin();
@@ -391,6 +444,89 @@
       renderStaffAdmin();
       fillSettingsForm();
       applyRolePermissions();
+    }
+
+    async function uploadNewModeLogo(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      toast("Mode Logo আপলোড হচ্ছে...");
+      try {
+        const url = await uploadToStorage(file, "mode");
+        document.getElementById("newModeImg").value = url;
+        toast("Mode Logo আপলোড হয়েছে");
+      } catch { alert("Storage-এ আপলোড করা যায়নি; Direct URL বসিয়ে দিন।"); }
+    }
+
+    async function addNewMode() {
+      const id = document.getElementById("newModeId").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const name = document.getElementById("newModeName").value.trim();
+      if (!id || !name) return alert("Mode ID এবং Mode Name দিন।");
+      if (state.modes.some(m => m.id === id)) return alert("এই Mode ID ইতিমধ্যে আছে।");
+      const sub = document.getElementById("newModeSub").value.trim() || "Custom Match Mode";
+      const tag = document.getElementById("newModeTag").value.trim() || "NEW";
+      const img = document.getElementById("newModeImg").value.trim() || (ASSETS_BASE + "/logo.jpg");
+      state.modes.push({ id, name, sub, tag, img });
+      document.getElementById("newModeId").value = "";
+      document.getElementById("newModeName").value = "";
+      document.getElementById("newModeSub").value = "";
+      document.getElementById("newModeTag").value = "";
+      document.getElementById("newModeImg").value = "";
+      await pushState("নতুন Mode যুক্ত হয়েছে");
+    }
+
+    function renderModesAdmin() {
+      document.getElementById("adminModesList").innerHTML = state.modes.map((m, idx) => {
+        const isDefault = DEFAULT_MODES.some(d => d.id === m.id);
+        return `
+          <div class="row-card">
+            <div class="row-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img class="mode-thumb-preview" src="${esc(m.img || ASSETS_BASE + "/logo.jpg")}" onerror="this.src='${ASSETS_BASE}/logo.jpg';" />
+                <div><strong>${esc(m.name)}</strong> <span class="muted">(${esc(m.id)})</span><div class="muted">${esc(m.sub)} · ${esc(m.tag)}</div></div>
+              </div>
+              ${!isDefault ? `<button type="button" class="btn bad" onclick="removeCustomMode(${idx})">Remove</button>` : `<span class="pill ok">CORE MODE</span>`}
+            </div>
+            <div class="editor-box">
+              <div class="grid-3">
+                <div><label>Name</label><input id="modeName_${idx}" value="${esc(m.name)}" style="margin-bottom:0;" /></div>
+                <div><label>Sub</label><input id="modeSub_${idx}" value="${esc(m.sub)}" style="margin-bottom:0;" /></div>
+                <div><label>Tag</label><input id="modeTag_${idx}" value="${esc(m.tag)}" style="margin-bottom:0;" /></div>
+                <div style="grid-column:span 2;"><label>Logo / Banner URL</label><input id="modeImg_${idx}" value="${esc(m.img||"")}" style="margin-bottom:0;" /></div>
+                <div><label>Upload Logo</label><input type="file" accept="image/*" onchange="uploadModeRowLogo(${idx}, event)" style="margin-bottom:0;" /></div>
+              </div>
+              <button type="button" class="btn ok" style="margin-top:10px;" onclick="saveModeRow(${idx})">Save Mode &amp; Logo</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function uploadModeRowLogo(idx, ev) {
+      const file = ev.target.files?.[0];
+      if (!file || !state.modes[idx]) return;
+      toast("Logo আপলোড হচ্ছে...");
+      try {
+        const url = await uploadToStorage(file, `mode_${state.modes[idx].id}`);
+        state.modes[idx].img = url;
+        await pushState("Mode Logo আপডেট হয়েছে");
+      } catch { alert("Upload ব্যর্থ।"); }
+    }
+
+    async function saveModeRow(idx) {
+      const m = state.modes[idx];
+      if (!m) return;
+      m.name = document.getElementById(`modeName_${idx}`)?.value.trim() || m.name;
+      m.sub = document.getElementById(`modeSub_${idx}`)?.value.trim() || m.sub;
+      m.tag = document.getElementById(`modeTag_${idx}`)?.value.trim() || m.tag;
+      m.img = document.getElementById(`modeImg_${idx}`)?.value.trim() || m.img;
+      await pushState(`${m.name} সেভ হয়েছে`);
+    }
+
+    async function removeCustomMode(idx) {
+      const m = state.modes[idx];
+      if (!m || DEFAULT_MODES.some(d => d.id === m.id)) return;
+      state.modes.splice(idx, 1);
+      await pushState("Custom Mode রিমুভ হয়েছে");
     }
 
     async function createMatch() {
@@ -434,7 +570,7 @@
           <div class="row-top">
             <div>
               <strong>#${esc(m.matchNo || m.id)} · ${esc(m.title)}</strong>
-              <div class="muted">Joined: ${(m.joinedUsers||[]).length} · Room: ${esc(m.roomId || "Not set")} / ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status||"upcoming")}</span></div>
+              <div class="muted">Mode: ${esc(m.modeId)} · Joined: ${(m.joinedUsers||[]).length} · Room: ${esc(m.roomId || "Not set")} / ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status||"upcoming")}</span></div>
             </div>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn" onclick="setRoom('${esc(m.id)}')">Room ID/Pass</button>
@@ -676,15 +812,7 @@
       if (!file) return;
       toast("Logo আপলোড হচ্ছে...");
       try {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        const path = `logo_${Date.now()}.${ext}`;
-        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
-          method: "POST",
-          headers: getAuthHeaders({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
-          body: file
-        });
-        if (!upRes.ok) throw new Error("Storage upload failed");
-        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+        const publicUrl = await uploadToStorage(file, "logo");
         state.logoUrl = publicUrl;
         document.getElementById("sLogoUrl").value = publicUrl;
         await pushState("নতুন Logo আপলোড ও সিঙ্ক হয়েছে");
