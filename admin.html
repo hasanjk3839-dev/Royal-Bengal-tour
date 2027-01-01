@@ -1022,6 +1022,19 @@
       await pushState("ম্যাচ স্ট্যাটাস আপডেট হয়েছে");
     }
 
+    async function deleteMatch(id) {
+      const idx = (state.matches || []).findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      const m = state.matches[idx];
+      const joinedCount = Array.isArray(m.joinedUsers) ? m.joinedUsers.length : 0;
+      const msg = joinedCount > 0
+        ? `"#${m.matchNo || m.id} · ${m.title}" ম্যাচে ${joinedCount} জন প্লেয়ার জয়েন করেছে। তবুও কি ম্যাচটি ডিলিট করতে চান?`
+        : `"#${m.matchNo || m.id} · ${m.title}" ম্যাচটি কি ডিলিট করতে চান?`;
+      if (!confirm(msg)) return;
+      state.matches.splice(idx, 1);
+      await pushState("ম্যাচ ডিলিট হয়েছে");
+    }
+
     function renderMatchesAdmin() {
       document.getElementById("adminMatchesList").innerHTML = state.matches.map(m => `
         <div class="row-card">
@@ -1033,6 +1046,7 @@
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn" onclick="setRoom('${esc(m.id)}')">Room ID/Pass</button>
               <button type="button" class="btn ghost" onclick="toggleMatchStatus('${esc(m.id)}')">${m.status==="past"?"Set Upcoming":"Set Past"}</button>
+              <button type="button" class="btn bad" onclick="deleteMatch('${esc(m.id)}')">Delete</button>
             </div>
           </div>
         </div>
