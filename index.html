@@ -537,8 +537,8 @@
   <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal-sheet" id="modalSheet"></div>
   </div>
-  <div id="rbtFxLayer" class="rbt-fx-layer" aria-hidden="true"></div>
   <div id="appToast" class="toast"></div>
+  <div id="rbtFxLayer" class="rbt-fx-layer" aria-hidden="true"></div>
 
   <script>
     (function initGalaxyAuthCanvas() {
@@ -687,7 +687,6 @@
         supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
         minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
-        themeFx: { themeId: "aurora_glass", touchMode: "auto", gyroSensitivity: "normal", soundEnabled: true },
         notice: { enabled: true, title: "Notice & Updates", body: "WELCOME TO ROYAL BENGAL TOUR 💖\n\n➡️ ফ্রি-ফায়ার আইডির নাম গেম থেকে কপি করে দিবেন ⬅️\n➡️ ক্লাসিক ম্যাচ এ গাড়ি চালানো যাবে না। ⬅️\n\n⚠️ সময় দেখে জয়েন করবেন। সময় মত না আসলে টাকা রিফান্ড দেওয়া হবে না!\n🟣 রুল দেখে ম্যাচ এ জয়েন করবেন!\n🔴 উইথড্র প্রতিদিন রাতে দেওয়া হয়!\n👉 ১ দিনে সর্বনিম্ন ১০০ এবং সর্বোচ্চ ২০০ টাকা উইথড্র দিতে পারবেন!\n👈 ১ দিনে ১ বার এর বেশি উইথড্র দেওয়া যাবে না!" },
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
@@ -708,7 +707,6 @@
           ? { ...b.notice, ...(p.notice || {}), ...p.noticeBoard }
           : { ...b.notice, ...(p.notice || {}) },
         rules: { ...b.rules, ...(p.rules || {}) }, developer: { ...b.developer, ...(p.developer || {}) },
-        themeFx: { themeId: p.themeFx?.themeId || b.themeFx.themeId, touchMode: p.themeFx?.touchMode || b.themeFx.touchMode, gyroSensitivity: p.themeFx?.gyroSensitivity || b.themeFx.gyroSensitivity, soundEnabled: p.themeFx?.soundEnabled !== false },
         logoUrl: isValidImg(p.logoUrl) ? p.logoUrl : b.logoUrl, sliders, modes: [...mergedDefault, ...extraModes],
         users: Array.isArray(p.users) ? p.users.filter(Boolean) : [], matches: Array.isArray(p.matches) ? p.matches.filter(Boolean) : [],
         results: Array.isArray(p.results) ? p.results.filter(Boolean) : [], transactions: Array.isArray(p.transactions) ? p.transactions.filter(Boolean) : []
@@ -762,6 +760,10 @@
         const remoteCandidate = extractNoticeCandidate(row.data);
         if (remoteCandidate) {
           normalized.notice = { ...(normalized.notice || {}), ...remoteCandidate };
+        }
+        if (row.data?.themeFx && typeof window.applyAdminThemeFx === "function") {
+          normalized.themeFx = row.data.themeFx;
+          window.applyAdminThemeFx(row.data.themeFx);
         }
         if (row.data?.noticeBoard && typeof row.data.noticeBoard === "object") {
           normalized.noticeBoard = { ...row.data.noticeBoard };
@@ -1049,6 +1051,103 @@
     }
 
     function enterApp(u) { currentUser = u; safeSet(SESSION_KEY, u.uid); authScreen.style.display = "none"; appShell.style.display = "block"; seedBackHistory(); switchNav("play"); renderAll(); maybeShowStartupNotice(); }
+
+    // RBT Admin -> User App ThemeFx Live Sync
+    (function initRbtThemeFxSync() {
+      const THEMES = {
+        aurora_glass:   { accent: "#38bdf8", accent2: "#c084fc", fx: "glass_shatter" },
+        magma_ember:    { accent: "#ff6a00", accent2: "#fbbf24", fx: "fire_ember" },
+        obsidian_shard: { accent: "#94a3b8", accent2: "#e2e8f0", fx: "glass_shatter" },
+        prism_refract:  { accent: "#22d3ee", accent2: "#f472b6", fx: "prism_ring" },
+        cryo_frost:     { accent: "#7dd3fc", accent2: "#e0f2fe", fx: "glass_shatter" },
+        solar_flare:    { accent: "#fb923c", accent2: "#fde047", fx: "fire_ember" },
+        nebula_void:    { accent: "#c084fc", accent2: "#f472b6", fx: "prism_ring" },
+        emerald_matrix: { accent: "#10b981", accent2: "#6ee7b7", fx: "prism_ring" },
+        crimson_rift:   { accent: "#fb7185", accent2: "#fda4af", fx: "glass_shatter" },
+        royal_gold:     { accent: "#facc15", accent2: "#fdba74", fx: "fire_ember" },
+        cyber_ion:      { accent: "#2dd4bf", accent2: "#38bdf8", fx: "prism_ring" },
+        amethyst_rift:  { accent: "#a855f7", accent2: "#e9d5ff", fx: "glass_shatter" },
+        inferno_core:   { accent: "#f97316", accent2: "#fef08a", fx: "fire_ember" },
+        glacier_nova:   { accent: "#38bdf8", accent2: "#99f6e4", fx: "prism_ring" },
+        supernova_x:    { accent: "#f43f5e", accent2: "#facc15", fx: "fire_ember" }
+      };
+      let activeFx = { themeId: "aurora_glass", touchMode: "auto", gyroSensitivity: "normal", soundEnabled: true };
+      let audioCtx = null;
+
+      window.applyAdminThemeFx = function(tf) {
+        if (!tf || typeof tf !== "object") return;
+        activeFx = { ...activeFx, ...tf };
+        const t = THEMES[activeFx.themeId] || THEMES.aurora_glass;
+        const root = document.documentElement;
+        root.style.setProperty("--accent", t.accent);
+        root.style.setProperty("--accent-2", t.accent2);
+        root.style.setProperty("--accent-soft", t.accent + "22");
+        root.dataset.rbtTheme = activeFx.themeId || "aurora_glass";
+        root.style.setProperty("--rbt-fx-mode", activeFx.touchMode || "auto");
+        document.querySelectorAll(".wallet-hero, .md-hero").forEach(el => {
+          el.style.background = `linear-gradient(135deg, ${t.accent}, ${t.accent2})`;
+        });
+      };
+
+      function playTone(freq) {
+        if (activeFx.soundEnabled === false) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = audioCtx || new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+        } catch {}
+      }
+
+      document.addEventListener("pointerdown", (e) => {
+        if (document.hidden) return;
+        const mode = activeFx.touchMode === "auto" ? (THEMES[activeFx.themeId]?.fx || "glass_shatter") : activeFx.touchMode;
+        if (mode === "off") return;
+        const layer = document.getElementById("rbtFxLayer");
+        if (!layer) return;
+        const cx = e.clientX, cy = e.clientY;
+        const ring = document.createElement("span");
+        ring.className = "rbt-fx-ring";
+        ring.style.left = cx + "px"; ring.style.top = cy + "px";
+        layer.appendChild(ring);
+        setTimeout(() => ring.remove(), 560);
+
+        if (mode === "prism_ring") {
+          if (e.target && e.target.closest("button, .mode-card, .arena-card, .nav-btn")) playTone(520);
+          return;
+        }
+        const count = 6;
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("span");
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 22 + Math.random() * 36;
+          el.className = mode === "fire_ember" ? "rbt-fx-spark" : "rbt-fx-shard";
+          el.style.left = cx + "px"; el.style.top = cy + "px";
+          el.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+          el.style.setProperty("--dy", (Math.sin(ang) * dist - (mode === "fire_ember" ? 18 : 0)).toFixed(1) + "px");
+          el.style.setProperty("--rot", ((Math.random() > 0.5 ? 1 : -1) * 140).toFixed(0) + "deg");
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 740);
+        }
+        if (e.target && e.target.closest("button, .mode-card, .arena-card, .nav-btn")) {
+          playTone(mode === "fire_ember" ? 260 : 620);
+        }
+      }, { passive: true });
+
+      try {
+        const cached = JSON.parse(safeGet(SYNC_KEY) || "null");
+        if (cached && cached.themeFx) window.applyAdminThemeFx(cached.themeFx);
+      } catch {}
+    })();
+
     function applyTheme(mode) { const dark = mode === "dark" || (mode === "auto" && window.matchMedia?.("(prefers-color-scheme: dark)").matches); document.documentElement.setAttribute("data-theme", dark ? "dark" : "light"); ["light","dark","auto"].forEach(m => document.getElementById("theme-"+m)?.classList.toggle("active", m === mode)); }
     function setThemeMode(mode) { safeSet(THEME_KEY, mode); applyTheme(mode); }
     function renderLogo() {
@@ -1084,7 +1183,6 @@
       const freshUser = getCurrentUser();
       if (freshUser) currentUser = freshUser;
       safeRender(() => renderLogo(), "Logo");
-      if (state && state.themeFx) window.applyAdminThemeFx?.(state.themeFx);
       if (!currentUser) return;
       document.title = state.appName || "Royal Bengal tour";
       appTitle.textContent = state.appName || "Royal Bengal tour";
@@ -1098,6 +1196,7 @@
       safeRender(() => renderProfile(), "Profile");
       if (subView === "arena_list" && activeArenaModeId) openModeMatchesModal(activeArenaModeId);
       if (subView === "match_details" && activeMatchDetailsId) openMatchDetailsPage(activeMatchDetailsId, activeMatchDetailsTab);
+      if (state?.themeFx && typeof window.applyAdminThemeFx === "function") window.applyAdminThemeFx(state.themeFx);
     }
 
     function renderSlider() {
@@ -1826,97 +1925,6 @@
     function openModal(html) { modalSheet.innerHTML = html; modalBackdrop.classList.add("open"); }
     function closeModal() { modalBackdrop.classList.remove("open"); }
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const nb = document.getElementById("noticeBackdrop"); if (nb && nb.classList.contains("open")) { closeOfficialNoticeModal(); return; } closeModal(); } });
-
-
-    // RBT Admin -> User App ThemeFx Live Sync
-    (function initRbtThemeFxSync() {
-      const THEMES = {
-        aurora_glass:   { accent: "#38bdf8", accent2: "#c084fc", fx: "glass_shatter" },
-        magma_ember:    { accent: "#ff6a00", accent2: "#fbbf24", fx: "fire_ember" },
-        obsidian_shard: { accent: "#94a3b8", accent2: "#e2e8f0", fx: "glass_shatter" },
-        prism_refract:  { accent: "#22d3ee", accent2: "#f472b6", fx: "prism_ring" },
-        cryo_frost:     { accent: "#7dd3fc", accent2: "#e0f2fe", fx: "glass_shatter" },
-        solar_flare:    { accent: "#fb923c", accent2: "#fde047", fx: "fire_ember" },
-        nebula_void:    { accent: "#c084fc", accent2: "#f472b6", fx: "prism_ring" },
-        emerald_matrix: { accent: "#10b981", accent2: "#6ee7b7", fx: "prism_ring" },
-        crimson_rift:   { accent: "#fb7185", accent2: "#fda4af", fx: "glass_shatter" },
-        royal_gold:     { accent: "#facc15", accent2: "#fdba74", fx: "fire_ember" },
-        cyber_ion:      { accent: "#2dd4bf", accent2: "#38bdf8", fx: "prism_ring" },
-        amethyst_rift:  { accent: "#a855f7", accent2: "#e9d5ff", fx: "glass_shatter" },
-        inferno_core:   { accent: "#f97316", accent2: "#fef08a", fx: "fire_ember" },
-        glacier_nova:   { accent: "#38bdf8", accent2: "#99f6e4", fx: "prism_ring" },
-        supernova_x:    { accent: "#f43f5e", accent2: "#facc15", fx: "fire_ember" }
-      };
-      let activeFx = { themeId: "aurora_glass", touchMode: "auto", gyroSensitivity: "normal", soundEnabled: true };
-      let audioCtx = null;
-
-      window.applyAdminThemeFx = function(tf) {
-        if (!tf || typeof tf !== "object") return;
-        activeFx = { ...activeFx, ...tf };
-        const t = THEMES[activeFx.themeId] || THEMES.aurora_glass;
-        const root = document.documentElement;
-        root.style.setProperty("--accent", t.accent);
-        root.style.setProperty("--accent-2", t.accent2);
-        root.style.setProperty("--accent-soft", t.accent + "22");
-        root.dataset.rbtTheme = activeFx.themeId || "aurora_glass";
-      };
-
-      function playTone(freq) {
-        if (activeFx.soundEnabled === false) return;
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          audioCtx = audioCtx || new Ctx();
-          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.08);
-        } catch {}
-      }
-
-      document.addEventListener("pointerdown", (e) => {
-        if (document.hidden) return;
-        const mode = activeFx.touchMode === "auto" ? (THEMES[activeFx.themeId]?.fx || "glass_shatter") : activeFx.touchMode;
-        if (mode === "off") return;
-        const layer = document.getElementById("rbtFxLayer");
-        if (!layer) return;
-        const cx = e.clientX, cy = e.clientY;
-        const ring = document.createElement("span");
-        ring.className = "rbt-fx-ring";
-        ring.style.left = cx + "px"; ring.style.top = cy + "px";
-        layer.appendChild(ring);
-        setTimeout(() => ring.remove(), 560);
-
-        if (mode === "prism_ring") return;
-        const count = 6;
-        for (let i = 0; i < count; i++) {
-          const el = document.createElement("span");
-          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-          const dist = 22 + Math.random() * 36;
-          el.className = mode === "fire_ember" ? "rbt-fx-spark" : "rbt-fx-shard";
-          el.style.left = cx + "px"; el.style.top = cy + "px";
-          el.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
-          el.style.setProperty("--dy", (Math.sin(ang) * dist - (mode === "fire_ember" ? 18 : 0)).toFixed(1) + "px");
-          el.style.setProperty("--rot", ((Math.random() > 0.5 ? 1 : -1) * 140).toFixed(0) + "deg");
-          layer.appendChild(el);
-          setTimeout(() => el.remove(), 740);
-        }
-        if (e.target && e.target.closest("button, .mode-card, .arena-card, .nav-btn")) {
-          playTone(mode === "fire_ember" ? 260 : 620);
-        }
-      }, { passive: true });
-
-      // Apply immediately from cached state
-      try {
-        const cached = JSON.parse(safeGet(SYNC_KEY) || "null");
-        if (cached && cached.themeFx) window.applyAdminThemeFx(cached.themeFx);
-      } catch {}
-    })();
 
     applyTheme(safeGet(THEME_KEY) || "auto");
     renderLogo();
