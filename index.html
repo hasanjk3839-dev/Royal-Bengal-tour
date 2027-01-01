@@ -774,28 +774,63 @@
       }).join("");
     }
 
-    function formatCountdown(match) {
-      const raw = match?.matchTime || match?.time || "";
-      const target = Date.parse(String(raw).replace(" ", "T"));
-      if (!Number.isNaN(target) && target > Date.now()) {
-        const diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
-        const h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
-        return h > 0 ? `STARTS IN ${String(h).padStart(2,"0")}h:${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s` : `STARTS IN ${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`;
+    function parseMatchStartTime(match) {
+      const raw = String(match?.matchTime || match?.time || "").trim();
+      if (!raw) return NaN;
+      let t = Date.parse(raw.replace(" ", "T"));
+      if (!Number.isNaN(t)) return t;
+      const m12 = raw.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+      if (m12) {
+        let hr = Number(m12[2]) % 12;
+        if (m12[5].toUpperCase() === "PM") hr += 12;
+        const iso = `${m12[1]}T${String(hr).padStart(2,"0")}:${m12[3]}:${String(Number(m12[4]||0)).padStart(2,"0")}`;
+        t = Date.parse(iso);
+        if (!Number.isNaN(t)) return t;
       }
-      const seed = Math.abs(String(match?.id || "1").split("").reduce((a,c) => a + c.charCodeAt(0), 0)) % 55 + 10;
-      return `STARTS IN ${String(seed).padStart(2,"0")}m:09s`;
+      return NaN;
+    }
+
+    function getMatchTargetMs(match) {
+      const parsed = parseMatchStartTime(match);
+      if (!Number.isNaN(parsed)) return parsed;
+      const mid = String(match?.id || "1");
+      const seedSec = (Math.abs(mid.split("").reduce((a,c) => a + c.charCodeAt(0), 0)) % 55 + 10) * 60 + 9;
+      if (!window.__rbtFallbackTargets) window.__rbtFallbackTargets = {};
+      if (!window.__rbtFallbackTargets[mid]) {
+        window.__rbtFallbackTargets[mid] = Date.now() + seedSec * 1000;
+      }
+      return window.__rbtFallbackTargets[mid];
+    }
+
+    function formatCountdown(match) {
+      const target = getMatchTargetMs(match);
+      const diffSec = Math.floor((target - Date.now()) / 1000);
+      if (diffSec <= 0) return "LIVE / STARTED";
+      const h = Math.floor(diffSec / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      const s = diffSec % 60;
+      return h > 0
+        ? `STARTS IN ${String(h).padStart(2,"0")}h:${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`
+        : `STARTS IN ${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`;
+    }
+
+    function tickArenaTimers() {
+      document.querySelectorAll("[data-countdown-match]").forEach(el => {
+        const mid = el.getAttribute("data-countdown-match");
+        const m = (state.matches || []).find(x => String(x.id) === String(mid));
+        if (m) el.textContent = "🕒 " + formatCountdown(m);
+      });
     }
 
     function startArenaTimers() {
-      clearInterval(countdownTimer);
-      countdownTimer = setInterval(() => {
-        document.querySelectorAll("[data-countdown-match]").forEach(el => {
-          const mid = el.getAttribute("data-countdown-match");
-          const m = (state.matches || []).find(x => String(x.id) === String(mid));
-          if (m) el.textContent = "🕒 " + formatCountdown(m);
-        });
-      }, 1000);
+      tickArenaTimers();
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(tickArenaTimers, 1000);
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) tickArenaTimers();
+    });
 
     function openModeMatchesModal(modeId) {
       activeArenaModeId = modeId;
