@@ -711,6 +711,8 @@
         if (!row?.data || typeof row.data !== "object") return null;
         const prev = loadState();
         const normalized = normalizeState(row.data);
+        const prevEff = getEffectiveNotice();
+        const prevSig = `${prevEff.enabled}|${prevEff.title}|${prevEff.body}`;
         const remoteTime = Date.parse(row.updated_at || 0) || 0, localTime = Date.parse(safeGet(LOCAL_UPDATED_KEY) || 0) || 0;
         if (localTime > remoteTime) {
           if (!normalized.matches.length && prev.matches.length) normalized.matches = prev.matches;
@@ -718,6 +720,10 @@
           if (!normalized.results.length && prev.results.length) normalized.results = prev.results;
           if (!normalized.transactions.length && prev.transactions.length) normalized.transactions = prev.transactions;
           if (!normalized.users.length && prev.users.length) normalized.users = prev.users;
+        }
+        const remoteCandidate = extractNoticeCandidate(row.data);
+        if (remoteCandidate) {
+          normalized.notice = { ...(normalized.notice || {}), ...remoteCandidate };
         }
         const cleanRemoteLogo = isHttpsUrl(row.logo_url) ? row.logo_url.trim() : normalized.logoUrl;
         safeSet(LOGO_KEY, cleanRemoteLogo); normalized.logoUrl = cleanRemoteLogo;
@@ -731,12 +737,6 @@
             else normalized.users.push({ ...(lu || {}), uid: String(uid), username: lu?.username || "Player", avatar: bestAv, deposit: lu?.deposit || 0, winning: lu?.winning || 0, notifications: lu?.notifications || [] });
           }
           if (ru && isValidImg(ru.avatar)) setSavedAvatar(uid, ru.avatar);
-        }
-        const prevEff = getEffectiveNotice();
-        const prevSig = `${prevEff.enabled}|${prevEff.title}|${prevEff.body}`;
-        const remoteNotice = row.data?.notice;
-        if (remoteNotice && typeof remoteNotice === "object") {
-          normalized.notice = { ...normalized.notice, ...remoteNotice };
         }
         if (row.updated_at && remoteTime >= localTime) safeSet(LOCAL_UPDATED_KEY, row.updated_at);
         safeSet(SYNC_KEY, JSON.stringify(normalized));
@@ -948,14 +948,35 @@
 
     const NOTICE_SHOWN_KEY = "rbt_notice_shown_session_v1";
     const LAST_NOTICE_SIG_KEY = "rbt_last_notice_sig_v1";
+    function extractNoticeCandidate(obj) {
+      if (!obj || typeof obj !== "object") return null;
+      const candidates = [
+        obj.notice,
+        obj.noticeBoard,
+        obj.officialNotice,
+        obj.popupNotice,
+        obj.startupNotice,
+        obj.announcement
+      ];
+      for (const c of candidates) {
+        if (c && typeof c === "object" && (String(c.body || "").trim() || String(c.title || "").trim() || c.enabled !== undefined)) {
+          return c;
+        }
+      }
+      return null;
+    }
     function getEffectiveNotice() {
       const n = (state && state.notice && typeof state.notice === "object") ? state.notice : {};
       const nb = (state && state.noticeBoard && typeof state.noticeBoard === "object") ? state.noticeBoard : {};
+      const extra = extractNoticeCandidate(state) || {};
       const nBody = String(n.body || "").trim();
       const nbBody = String(nb.body || "").trim();
-      const enabled = (n.enabled !== undefined) ? (n.enabled !== false) : (nb.enabled !== false);
-      const title = String(n.title || nb.title || "Notice & Updates").trim() || "Notice & Updates";
-      const body = nBody || nbBody || String(state.rules?.br || "ম্যাচের নিয়মাবলি মেনে খেলুন।").trim();
+      const exBody = String(extra.body || "").trim();
+      const enabled = (n.enabled !== undefined)
+        ? (n.enabled !== false)
+        : (extra.enabled !== undefined ? (extra.enabled !== false) : (nb.enabled !== false));
+      const title = String(n.title || extra.title || nb.title || "Notice & Updates").trim() || "Notice & Updates";
+      const body = nBody || exBody || nbBody || String(state.rules?.br || "ম্যাচের নিয়মাবলি মেনে খেলুন।").trim();
       return { enabled, title, body };
     }
     function openOfficialNoticeModal(force = false) {
