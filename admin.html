@@ -452,6 +452,7 @@
         adminAuth: { adminId: p.adminAuth?.adminId || b.adminAuth.adminId, adminPass: p.adminAuth?.adminPass || b.adminAuth.adminPass },
         rules: { ...b.rules, ...(p.rules || {}) },
         noticeBoard: { ...b.noticeBoard, ...(p.noticeBoard || {}) },
+        notice: { ...(p.notice || {}), ...(p.noticeBoard || {}) },
         announcements: Array.isArray(p.announcements) ? p.announcements : [],
         maintenanceMode: Boolean(p.maintenanceMode),
         developer: { ...b.developer, ...(p.developer || {}) },
@@ -815,6 +816,7 @@
               remoteState.modes = state.modes;
               remoteState.users = state.users;
               remoteState.noticeBoard = state.noticeBoard;
+              remoteState.notice = state.notice || state.noticeBoard;
               remoteState.announcements = state.announcements;
               remoteState.maintenanceMode = state.maintenanceMode;
               state = remoteState;
@@ -1312,13 +1314,17 @@
       const link = document.getElementById("nLink")?.value.trim() || "";
       const body = document.getElementById("nBody")?.value.trim() || "";
       const tgText = document.getElementById("nTgText")?.value.trim() || "";
-      state.noticeBoard = { enabled, type, title, body, link, updatedAt: new Date().toISOString() };
+      const updatedAt = new Date().toISOString();
+      state.noticeBoard = { enabled, type, title, body, link, updatedAt };
+      state.notice = { enabled, type, title, body, link, updatedAt };
       if (tgText) state.telegramText = tgText;
       await pushState("নোটিশ বোর্ড সেভ ও সিঙ্ক হয়েছে");
     }
 
     async function clearNoticeBoard() {
-      state.noticeBoard = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt: new Date().toISOString() };
+      const updatedAt = new Date().toISOString();
+      state.noticeBoard = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt };
+      state.notice = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt };
       await pushState("নোটিশ ক্লিয়ার করা হয়েছে");
     }
 
