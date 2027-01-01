@@ -16,22 +16,141 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    .auth-wrap { min-height: 100vh; background: radial-gradient(circle at top, #3b1d08 0%, #140c06 60%, #0b0805 100%); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 24px 18px; }
-    .auth-card { width: 100%; max-width: 430px; margin: 0 auto; background: rgba(34, 26, 20, 0.92); border: 1px solid rgba(255, 140, 26, 0.25); border-radius: 22px; padding: 26px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); }
-    .auth-logo { width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 14px; background: linear-gradient(135deg, #f3d26b, #ff8c1a); display: flex; align-items: center; justify-content: center; color: #1c1208; font-weight: 800; font-size: 24px; overflow: hidden; }
+
+    /* Galaxy Glassy Auth Interface */
+    .auth-wrap {
+      position: relative;
+      overflow: hidden;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(255, 179, 64, 0.18) 0%, rgba(120, 58, 18, 0.12) 34%, transparent 65%),
+        radial-gradient(circle at 82% 76%, rgba(255, 106, 0, 0.14) 0%, transparent 48%),
+        linear-gradient(180deg, #070605 0%, #0b0907 52%, #050404 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 18px;
+    }
+    #galaxyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .auth-aurora {
+      position: absolute;
+      inset: -18% -12%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+      background:
+        radial-gradient(60% 35% at 22% 86%, rgba(255, 184, 77, 0.22), transparent 70%),
+        radial-gradient(58% 34% at 84% 72%, rgba(255, 115, 29, 0.18), transparent 72%);
+      filter: blur(22px);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+      transform: translateZ(0);
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, 1.5%, 0) scale(1); }
+      100% { transform: translate3d(2.5%, -2%, 0) scale(1.06); }
+    }
+    .auth-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: linear-gradient(165deg, rgba(24, 21, 18, 0.86), rgba(10, 9, 8, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 196, 82, 0.28);
+      border-radius: 24px;
+      padding: 26px 20px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 0 38px rgba(255, 159, 28, 0.14);
+      animation: cardGlowPulse 6s ease-in-out infinite alternate;
+    }
+    @keyframes cardGlowPulse {
+      0% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 26px rgba(255, 159, 28, 0.10); }
+      100% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.76), 0 0 46px rgba(255, 188, 66, 0.22); }
+    }
+    .auth-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, #ffe082, #ff9800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1c1208;
+      font-weight: 800;
+      font-size: 24px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 213, 102, 0.55);
+      box-shadow: 0 0 24px rgba(255, 179, 46, 0.28);
+      animation: logoFloat 4.2s ease-in-out infinite;
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
     .auth-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .auth-title { text-align: center; font-size: 24px; font-weight: 800; margin: 0 0 6px; }
-    .auth-sub { text-align: center; color: #c7bfb8; font-size: 13px; margin: 0 0 22px; }
+    .auth-title { text-align: center; font-size: 24px; font-weight: 800; margin: 0 0 6px; letter-spacing: 0.2px; }
+    .auth-sub { text-align: center; color: #cfc6bc; font-size: 13px; margin: 0 0 22px; }
+    .auth-panel-anim { animation: panelFadeIn 0.28s ease-out; }
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .field { position: relative; margin-bottom: 13px; }
-    .field input { width: 100%; padding: 14px 48px 14px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #fff; font-size: 15px; outline: none; }
-    .field input[readonly] { cursor: pointer; background: rgba(255,255,255,0.09); }
+    .field input {
+      width: 100%;
+      padding: 14px 48px 14px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 214, 120, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .field input:focus {
+      border-color: rgba(255, 196, 64, 0.72);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(255, 168, 28, 0.16);
+    }
+    .field input[readonly] { cursor: pointer; background: rgba(255, 255, 255, 0.08); }
     .eye-btn, .gmail-pick-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #d6cec7; cursor: pointer; font-size: 15px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
     .gmail-pick-btn { background: #fff; color: #1a73e8; font-weight: 900; font-size: 14px; }
     .auth-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #d6cec7; margin: 6px 0 18px; gap: 10px; }
-    .btn-grad { width: 100%; padding: 13px 14px; border: none; border-radius: 14px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .btn-grad {
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ffb300, #ff6a00);
+      color: #140d04;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 138, 0, 0.28);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .btn-grad:active { transform: scale(0.985); filter: brightness(1.06); }
     .btn-green { border: none; border-radius: 11px; background: var(--success); color: #fff; font-weight: 800; font-size: 13px; padding: 10px 18px; cursor: pointer; }
     .auth-switch { text-align: center; margin-top: 16px; font-size: 13px; color: #cfc7c0; }
-    .auth-switch a { color: #ff9c38; text-decoration: none; font-weight: 700; cursor: pointer; }
+    .auth-switch a { color: #ffbe3b; text-decoration: none; font-weight: 700; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) {
+      .auth-aurora, .auth-card, .auth-logo, .auth-panel-anim { animation: none !important; }
+    }
+
     .app-shell { display: none; max-width: 540px; margin: 0 auto; min-height: 100vh; padding-bottom: 92px; }
     .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -183,9 +302,11 @@
 </head>
 <body>
   <section id="authScreen" class="auth-wrap">
+    <canvas id="galaxyCanvas" aria-hidden="true"></canvas>
+    <div class="auth-aurora" aria-hidden="true"></div>
     <div class="auth-card">
       <div class="auth-logo" id="authLogo">RBT</div>
-      <div id="signUpBox" style="display:none;">
+      <div id="signUpBox" class="auth-panel-anim" style="display:none;">
         <h1 class="auth-title">Let's Start</h1>
         <p class="auth-sub">Create an account to continue</p>
         <div class="field"><input id="regUsername" placeholder="Username" autocomplete="username" /></div>
@@ -202,7 +323,7 @@
         <button type="button" class="btn-grad" onclick="handleSignUp()">CREATE ACCOUNT</button>
         <div class="auth-switch">Already have an account? <a onclick="switchAuth('signin')">Sign In</a></div>
       </div>
-      <div id="signInBox">
+      <div id="signInBox" class="auth-panel-anim">
         <h1 class="auth-title">Welcome Back</h1>
         <p class="auth-sub">Sign in to continue</p>
         <div class="field"><input id="loginId" placeholder="Username / Email" autocomplete="username" /></div>
@@ -212,7 +333,7 @@
         </div>
         <div class="auth-row">
           <label><input type="checkbox" id="rememberMe" checked /> Remember me</label>
-          <a style="color:#ff9c38;cursor:pointer;" onclick="openForgotModal()">Forgot Password?</a>
+          <a style="color:#ffbe3b;cursor:pointer;" onclick="openForgotModal()">Forgot Password?</a>
         </div>
         <button type="button" class="btn-grad" onclick="handleSignIn()">SIGN IN</button>
         <div class="auth-switch">New User? <a onclick="switchAuth('signup')">Register Now</a></div>
@@ -348,6 +469,88 @@
   <div id="appToast" class="toast"></div>
 
   <script>
+    (function initGalaxyAuthCanvas() {
+      const canvas = document.getElementById("galaxyCanvas");
+      const wrap = document.getElementById("authScreen");
+      if (!canvas || !wrap) return;
+      const ctx = canvas.getContext("2d", { alpha: true });
+      if (!ctx) return;
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0, height = 0, dpr = 1, stars = [], rafId = null, t = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = wrap.clientWidth || window.innerWidth;
+        height = wrap.clientHeight || window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.min(90, Math.max(36, Math.floor((width * height) / 11000)));
+        stars = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.6 + 0.4,
+          speed: (Math.random() * 0.22 + 0.05) * (i % 4 === 0 ? 1.4 : 1),
+          phase: Math.random() * Math.PI * 2,
+          warm: i % 3 === 0
+        }));
+      }
+
+      function drawWave(yBase, amp, freq, phase, color, lineWidth) {
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 12) {
+          const y = yBase + Math.sin(x * freq + phase) * amp + Math.cos(x * freq * 0.55 - phase * 0.7) * (amp * 0.45);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+
+      function frame() {
+        if (wrap.style.display === "none") { rafId = null; return; }
+        ctx.clearRect(0, 0, width, height);
+        t += reduceMotion ? 0 : 0.012;
+
+        // Soft galaxy dust bands
+        const dust = ctx.createRadialGradient(width * 0.5, height * 0.35, 10, width * 0.5, height * 0.45, Math.max(width, height) * 0.65);
+        dust.addColorStop(0, "rgba(255, 186, 66, 0.09)");
+        dust.addColorStop(0.55, "rgba(180, 92, 20, 0.04)");
+        dust.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = dust;
+        ctx.fillRect(0, 0, width, height);
+
+        // Twinkling stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (!reduceMotion) {
+            s.y -= s.speed;
+            if (s.y < -4) { s.y = height + 4; s.x = Math.random() * width; }
+          }
+          const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.warm ? `rgba(255, 214, 112, ${alpha.toFixed(2)})` : `rgba(255, 248, 232, ${(alpha * 0.85).toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // Flowing wave ribbons inspired by reference
+        drawWave(height * 0.78, 26, 0.009, t * 1.4, "rgba(255, 196, 74, 0.14)", 1.3);
+        drawWave(height * 0.85, 34, 0.007, t * 1.05 + 1.5, "rgba(255, 128, 24, 0.11)", 1.1);
+        drawWave(height * 0.92, 22, 0.011, t * 1.7 + 3.1, "rgba(255, 232, 160, 0.09)", 0.9);
+
+        if (!reduceMotion) rafId = requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("resize", () => { resize(); if (reduceMotion) frame(); });
+      resize();
+      frame();
+      window.__restartGalaxyCanvas = () => {
+        resize();
+        if (!rafId && !reduceMotion) rafId = requestAnimationFrame(frame);
+      };
+    })();
+
     const SYNC_KEY = "rbt_shared_sync_v1";
     const LOGO_KEY = "rbt_logo_data_v1";
     const SESSION_KEY = "rbt_active_user_v1";
@@ -728,7 +931,14 @@
       }
       return u;
     };
-    function switchAuth(mode) { signUpBox.style.display = mode === "signup" ? "block" : "none"; signInBox.style.display = mode === "signin" ? "block" : "none"; }
+    function switchAuth(mode) {
+      signUpBox.style.display = mode === "signup" ? "block" : "none";
+      signInBox.style.display = mode === "signin" ? "block" : "none";
+      const activeBox = mode === "signup" ? signUpBox : signInBox;
+      activeBox.classList.remove("auth-panel-anim");
+      void activeBox.offsetWidth;
+      activeBox.classList.add("auth-panel-anim");
+    }
     function togglePass(id, btn) { const el = document.getElementById(id); const p = el.type === "password"; el.type = p ? "text" : "password"; btn.textContent = p ? "🙈" : "👁"; }
     function isValidGmail(e) { return /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(e || "").trim()); }
     function addKnownGmail() {
@@ -768,7 +978,14 @@
       safeSet(SESSION_KEY, u.uid); enterApp(u);
     }
 
-    function handleSignOut() { safeRemove(SESSION_KEY); currentUser = null; appShell.style.display = "none"; authScreen.style.display = "flex"; switchAuth("signin"); }
+    function handleSignOut() {
+      safeRemove(SESSION_KEY);
+      currentUser = null;
+      appShell.style.display = "none";
+      authScreen.style.display = "flex";
+      switchAuth("signin");
+      if (window.__restartGalaxyCanvas) window.__restartGalaxyCanvas();
+    }
     function enterApp(u) { currentUser = u; safeSet(SESSION_KEY, u.uid); authScreen.style.display = "none"; appShell.style.display = "block"; switchNav("play"); renderAll(); }
     function applyTheme(mode) { const dark = mode === "dark" || (mode === "auto" && window.matchMedia?.("(prefers-color-scheme: dark)").matches); document.documentElement.setAttribute("data-theme", dark ? "dark" : "light"); ["light","dark","auto"].forEach(m => document.getElementById("theme-"+m)?.classList.toggle("active", m === mode)); }
     function setThemeMode(mode) { safeSet(THEME_KEY, mode); applyTheme(mode); }
