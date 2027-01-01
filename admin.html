@@ -1,379 +1,778 @@
-<!doctype html>
-<html lang="bn">
+<!DOCTYPE html>
+<html lang="bn" data-theme="auto">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Royal Bengal tour — Admin</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Royal Bengal tour</title>
   <style>
-    :root{ --bg1:#1d1538; --bg2:#0b0816; --ink:#f5f2ff; --muted:#b8addb; --line:rgba(255,255,255,.12); --accent:#ff7a00; --accent2:#ff9c2a; --ok:#22c55e; --bad:#ef4444; }
-    *{box-sizing:border-box;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
-    body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at top,#2d1f61 0%,var(--bg1) 38%,var(--bg2) 100%)}
-    .wrap{max-width:600px;margin:0 auto;padding:14px 12px 76px}
-    .card{background:linear-gradient(180deg,rgba(45,31,97,.92),rgba(23,15,54,.96));border:1px solid var(--line);border-radius:18px;padding:14px}
-    .header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-    .brand{display:flex;align-items:center;gap:10px;min-width:0}
-    .logo-btn{width:50px;height:50px;border-radius:50%;border:2px solid rgba(255,156,42,.55);background:#120c29;padding:0;overflow:hidden;cursor:pointer;flex-shrink:0}
-    .logo-btn img{width:100%;height:100%;object-fit:cover;display:block}
-    .btn{border:1px solid var(--line);border-radius:11px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.07);text-decoration:none}
-    .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#160c00;border:none}
-    .btn-ok{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.45);color:#86efac}
-    .btn-bad{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.45);color:#fca5a5}
-    .btn-info{background:rgba(59,130,246,.22);border-color:rgba(59,130,246,.5);color:#93c5fd}
-    .btn-sm{padding:6px 10px;font-size:12px;border-radius:9px}
-    .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
-    .dash-card{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;cursor:pointer;color:var(--ink);font-weight:700;font-size:12.5px}
-    .dash-card.active{background:linear-gradient(135deg,rgba(79,70,229,.88),rgba(59,130,246,.78))}
-    .drawer{background:rgba(12,8,28,.86);border:1px solid var(--line);border-radius:16px;padding:12px}
-    .item-card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
-    .sec-title{font-size:13.5px;font-weight:800;color:var(--accent2);margin:0 0 8px}
-    .lbl{font-size:11.5px;color:var(--muted);margin:0 0 3px;display:block}
-    input,textarea,select{width:100%;background:rgba(10,6,24,.88);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink);font-size:13px;margin-bottom:8px}
-    .thumb-11{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);cursor:pointer;flex-shrink:0}
-    .banner-thumb{width:100%;height:96px;border-radius:10px;object-fit:cover;border:1px solid var(--line);cursor:pointer;margin-bottom:8px}
-    .role-badge{font-size:10px;background:rgba(255,156,42,.2);color:var(--accent2);border:1px solid rgba(255,156,42,.4);padding:2px 7px;border-radius:999px;font-weight:800;margin-left:6px}
-    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#17102f;border:1px solid var(--accent2);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:9999}
-    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:14px;z-index:9000}
-    .modal-bg.open{display:flex}
-    .modal-box{width:100%;max-width:440px;background:linear-gradient(180deg,#25194d,#120c29);border:1px solid var(--line);border-radius:16px;padding:16px}
+    :root {
+      --bg: #f6f7f9; --surface: #ffffff; --surface-2: #fff4ec; --text: #14171f; --muted: #667085;
+      --border: #e5e7eb; --accent: #ff6a00; --accent-2: #ff8c1a; --accent-soft: rgba(255, 106, 0, 0.12);
+      --success: #12945a; --danger: #d92d20; --shadow: 0 8px 24px rgba(16, 24, 40, 0.06); --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1115; --surface: #181b22; --surface-2: #241b14; --text: #f3f4f6; --muted: #9ca3af;
+      --border: #2a2f3a; --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .auth-wrap { min-height: 100vh; background: radial-gradient(circle at top, #3b1d08 0%, #140c06 60%, #0b0805 100%); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 24px 18px; }
+    .auth-card { width: 100%; max-width: 430px; margin: 0 auto; background: rgba(34, 26, 20, 0.92); border: 1px solid rgba(255, 140, 26, 0.25); border-radius: 22px; padding: 26px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); }
+    .auth-logo { width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 14px; background: linear-gradient(135deg, #f3d26b, #ff8c1a); display: flex; align-items: center; justify-content: center; color: #1c1208; font-weight: 800; font-size: 24px; overflow: hidden; }
+    .auth-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .auth-title { text-align: center; font-size: 24px; font-weight: 800; margin: 0 0 6px; }
+    .auth-sub { text-align: center; color: #c7bfb8; font-size: 13px; margin: 0 0 22px; }
+    .field { position: relative; margin-bottom: 13px; }
+    .field input { width: 100%; padding: 14px 48px 14px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #fff; font-size: 15px; outline: none; }
+    .field input[readonly] { cursor: pointer; background: rgba(255,255,255,0.09); }
+    .eye-btn, .gmail-pick-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #d6cec7; cursor: pointer; font-size: 15px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .gmail-pick-btn { background: #fff; color: #1a73e8; font-weight: 900; font-size: 14px; }
+    .auth-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #d6cec7; margin: 6px 0 18px; gap: 10px; }
+    .btn-grad { width: 100%; padding: 13px 14px; border: none; border-radius: 14px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .btn-green { border: none; border-radius: 11px; background: var(--success); color: #fff; font-weight: 800; font-size: 13px; padding: 10px 18px; cursor: pointer; }
+    .auth-switch { text-align: center; margin-top: 16px; font-size: 13px; color: #cfc7c0; }
+    .auth-switch a { color: #ff9c38; text-decoration: none; font-weight: 700; cursor: pointer; }
+    .app-shell { display: none; max-width: 540px; margin: 0 auto; min-height: 100vh; padding-bottom: 92px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-name { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn { position: relative; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: 16px; }
+    .badge-dot { position: absolute; top: -4px; right: -4px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 999px; }
+    .balance-pill { display: flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid rgba(255,106,0,0.28); color: var(--accent); font-weight: 800; font-size: 13px; padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+    .page { display: none; padding: 14px 16px; }
+    .page.active { display: block; }
+    .slider-box { position: relative; border-radius: var(--radius); overflow: hidden; background: #1b1e26; aspect-ratio: 16 / 8.2; box-shadow: var(--shadow); cursor: pointer; }
+    .slider-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slider-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.72), rgba(0,0,0,0.18)); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; color: #fff; }
+    .watch-pill { align-self: flex-start; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 999px; margin-top: 8px; border: none; cursor: pointer; }
+    .dots { display: flex; justify-content: center; gap: 6px; margin: 10px 0 12px; }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--border); cursor: pointer; }
+    .dot.active { width: 22px; background: var(--accent); }
+    .tg-bar { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1px solid rgba(255,106,0,0.22); color: var(--text); padding: 11px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 16px; overflow: hidden; }
+    .tg-marquee { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-title { font-size: 18px; font-weight: 800; margin: 0; }
+    .count-chip { background: var(--surface-2); color: var(--accent); font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+    .modes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .mode-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); cursor: pointer; }
+    .mode-thumb { position: relative; height: 106px; background: #1f2430; }
+    .mode-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mode-tag { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.72); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+    .mode-body { padding: 11px 12px; }
+    .mode-name { font-size: 14px; font-weight: 800; margin: 0 0 3px; }
+    .mode-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .mode-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--accent); }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 5px; border-radius: 14px; margin-bottom: 14px; }
+    .tab-btn { border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; padding: 10px; border-radius: 10px; cursor: pointer; }
+    .tab-btn.active { background: var(--surface-2); color: var(--accent); }
+    .chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+    .chip-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .chip-btn.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+    .match-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .match-banner { position: relative; height: 104px; background: #1e2430; }
+    .match-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .match-body { padding: 14px; }
+    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); border-radius: 12px; padding: 10px; text-align: center; margin: 12px 0; }
+    .stats-3 small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .stats-3 strong { font-size: 15px; }
+    .profile-top { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .profile-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .avatar-wrap { position: relative; width: 58px; height: 58px; flex-shrink: 0; cursor: pointer; }
+    .avatar { width: 58px; height: 58px; border-radius: 50%; background: var(--surface-2); color: var(--accent); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; overflow: hidden; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-cam { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface); }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 6px; }
+    .stats-row strong { display: block; font-size: 17px; }
+    .stats-row span { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .wallet-hero { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .wallet-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 14px; }
+    .wallet-box { background: rgba(255,255,255,0.16); border-radius: 12px; padding: 10px 12px; }
+    .wallet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .w-btn { padding: 11px; border-radius: 12px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .w-btn.light { background: #fff; color: var(--accent); }
+    .w-btn.ghost { background: rgba(255,255,255,0.2); color: #fff; }
+    .menu-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; }
+    .menu-item { width: 100%; border: none; background: transparent; color: var(--text); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); cursor: pointer; text-align: left; font-size: 14px; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item small { display: block; color: var(--muted); font-size: 12px; }
+    .theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 5px; border-radius: 12px; margin-top: 10px; }
+    .theme-seg button { border: none; background: transparent; color: var(--muted); padding: 8px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+    .theme-seg button.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+    .tx-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .fab-support { position: fixed; right: 16px; bottom: 82px; z-index: 25; width: 50px; height: 50px; border-radius: 16px; border: none; background: var(--accent); color: #fff; font-size: 20px; box-shadow: var(--shadow); cursor: pointer; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px 10px; }
+    .nav-btn { border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .nav-btn.active { color: var(--accent); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.55); display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 18px 16px 26px; }
+    .empty-box { text-align: center; padding: 48px 16px; color: var(--muted); }
+    .input-light { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 10px; font-size: 14px; }
+    .acct-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); margin-bottom: 8px; cursor: pointer; }
+    .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: #14171f; color: #fff; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px; font-weight: 700; display: none; z-index: 999; }
   </style>
 </head>
 <body>
-  <div id="app"></div>
-  <input id="cropFileInput" type="file" accept="image/*" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px" />
-  <div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modalBox"></div></div>
-  <div id="rbtToast" class="toast"></div>
+  <section id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo" id="authLogo">RBT</div>
+      <div id="signUpBox" style="display:none;">
+        <h1 class="auth-title">Let's Start</h1>
+        <p class="auth-sub">Create an account to continue</p>
+        <div class="field"><input id="regUsername" placeholder="Username" autocomplete="username" /></div>
+        <div class="field">
+          <input id="regEmail" type="email" placeholder="Choose Gmail Account" readonly onclick="openGmailPicker()" />
+          <button type="button" class="gmail-pick-btn" onclick="openGmailPicker()">G</button>
+        </div>
+        <div class="field"><input id="regPhone" type="tel" placeholder="Mobile Number" autocomplete="tel" /></div>
+        <div class="field">
+          <input id="regPassword" type="password" placeholder="Password" autocomplete="new-password" />
+          <button type="button" class="eye-btn" onclick="togglePass('regPassword', this)">👁</button>
+        </div>
+        <label class="auth-row" style="justify-content:flex-start;"><input type="checkbox" id="regAgree" /> I agree to Terms &amp; Conditions</label>
+        <button type="button" class="btn-grad" onclick="handleSignUp()">CREATE ACCOUNT</button>
+        <div class="auth-switch">Already have an account? <a onclick="switchAuth('signin')">Sign In</a></div>
+      </div>
+      <div id="signInBox">
+        <h1 class="auth-title">Welcome Back</h1>
+        <p class="auth-sub">Sign in to continue</p>
+        <div class="field"><input id="loginId" placeholder="Username / Email" autocomplete="username" /></div>
+        <div class="field">
+          <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
+          <button type="button" class="eye-btn" onclick="togglePass('loginPassword', this)">👁</button>
+        </div>
+        <div class="auth-row">
+          <label><input type="checkbox" id="rememberMe" checked /> Remember me</label>
+          <a style="color:#ff9c38;cursor:pointer;" onclick="openForgotModal()">Forgot Password?</a>
+        </div>
+        <button type="button" class="btn-grad" onclick="handleSignIn()">SIGN IN</button>
+        <div class="auth-switch">New User? <a onclick="switchAuth('signup')">Register Now</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" id="topLogo">RBT</div>
+        <div>
+          <div class="brand-name" id="appTitle">Royal Bengal tour</div>
+          <div class="brand-sub" id="availableCountText">0 matches available</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" onclick="openNotificationsModal()">🔔 <span class="badge-dot" id="notifBadge" style="display:none;">0</span></button>
+        <button type="button" class="balance-pill" onclick="openSubPage('wallet')">৳ <span id="topBalance">0</span> +</button>
+      </div>
+    </header>
+
+    <main id="page-play" class="page active">
+      <div class="slider-box" id="sliderBox" onclick="openSliderLink()">
+        <img id="sliderImg" src="" alt="Banner" />
+        <div class="slider-overlay">
+          <strong id="sliderTitle" style="font-size:17px;">কিভাবে টাকা এড করবেন</strong>
+          <span class="watch-pill">▶ WATCH NOW</span>
+        </div>
+      </div>
+      <div class="dots" id="sliderDots"></div>
+      <div class="tg-bar" onclick="openTelegram()"><span>📢</span><div class="tg-marquee" id="telegramText">প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।</div></div>
+      <div class="section-head">
+        <div><small style="color:var(--muted);font-weight:700;">ROYAL BENGAL TOUR ARENA</small><h2 class="section-title">Choose Your Mode</h2></div>
+        <span class="count-chip" id="modeTotalChip">0 matches</span>
+      </div>
+      <div class="modes-grid" id="modesGrid"></div>
+    </main>
+
+    <section id="page-matches" class="page">
+      <h2 class="section-title" style="margin-bottom:4px;">My Matches</h2>
+      <div class="brand-sub" id="myMatchSummary" style="margin-bottom:12px;">0 upcoming · 0 past</div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabUpcoming" onclick="setMatchTab('upcoming')">Upcoming <span id="upCount">0</span></button>
+        <button type="button" class="tab-btn" id="tabPast" onclick="setMatchTab('past')">Past <span id="pastCount">0</span></button>
+      </div>
+      <div id="myMatchesList"></div>
+    </section>
+
+    <section id="page-results" class="page">
+      <h2 class="section-title" style="margin-bottom:4px;">Results</h2>
+      <div class="brand-sub" id="resultSummary" style="margin-bottom:10px;">0 published results</div>
+      <div class="chips-scroll" id="resultModeChips"></div>
+      <div id="resultsList"></div>
+    </section>
+
+    <section id="page-profile" class="page">
+      <div class="profile-top">
+        <div class="profile-head">
+          <div class="avatar-wrap" onclick="triggerAvatarUpload()"><div class="avatar" id="profAvatar">R</div><span class="avatar-cam">📷</span></div>
+          <div>
+            <div style="font-weight:800;font-size:18px;" id="profName">Player</div>
+            <div style="font-size:12px;color:var(--muted);">ID #<span id="profUid">000000</span> <button type="button" style="border:none;background:none;color:var(--accent);font-weight:700;cursor:pointer;" onclick="copyUid()">Copy</button></div>
+            <button type="button" style="border:none;background:none;color:var(--accent);font-size:12px;font-weight:700;padding:2px 0 0;cursor:pointer;" onclick="triggerAvatarUpload()">ছবি বদলান</button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div><strong id="statPlayed">0</strong><span>PLAYED</span></div>
+          <div><strong id="statKills">0</strong><span>TOTAL KILLS</span></div>
+          <div><strong>৳ <span id="statWon">0</span></strong><span>TOTAL WON</span></div>
+        </div>
+      </div>
+      <div class="wallet-hero">
+        <small style="opacity:0.9;font-weight:700;">TOTAL BALANCE</small>
+        <div style="font-size:30px;font-weight:900;margin-top:2px;">৳ <span id="profTotalBal">0</span></div>
+        <div class="wallet-split">
+          <div class="wallet-box"><small>Deposit</small><div><strong>৳ <span id="profDeposit">0</span></strong></div></div>
+          <div class="wallet-box"><small>Withdrawable</small><div><strong>৳ <span id="profWinning">0</span></strong></div></div>
+        </div>
+        <div class="wallet-btns">
+          <button type="button" class="w-btn light" onclick="openAddMoneyModal()">+ Add Money</button>
+          <button type="button" class="w-btn ghost" onclick="openWithdrawModal()">↑ Withdraw</button>
+        </div>
+      </div>
+      <div class="menu-list">
+        <button type="button" class="menu-item" onclick="openSubPage('wallet')"><div><strong>Wallet</strong><small>Balance, add money &amp; withdraw</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('myprofile')"><div><strong>My Profile</strong><small>Name, email, mobile, password &amp; avatar</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('transactions')"><div><strong>My Transactions</strong><small>Deposits, withdrawals &amp; match entry</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('leaderboard')"><div><strong>Top Players</strong><small>Top 20 withdraw leaders</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="openSubPage('rules')"><div><strong>All Rules</strong><small>Match &amp; fair-play rules</small></div><span>›</span></button>
+      </div>
+      <div class="profile-top">
+        <strong>Appearance</strong>
+        <div class="theme-seg">
+          <button type="button" id="theme-light" onclick="setThemeMode('light')">Light</button>
+          <button type="button" id="theme-dark" onclick="setThemeMode('dark')">Dark</button>
+          <button type="button" id="theme-auto" onclick="setThemeMode('auto')">Auto</button>
+        </div>
+      </div>
+      <div class="menu-list">
+        <button type="button" class="menu-item" onclick="openSubPage('developer')"><div><strong>Developer Profile</strong><small>About &amp; contact</small></div><span>›</span></button>
+        <button type="button" class="menu-item" onclick="handleSignOut()"><div style="color:var(--danger);font-weight:700;">Sign Out</div><span>›</span></button>
+      </div>
+    </section>
+
+    <section id="page-sub" class="page">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="icon-btn" id="subBackBtn" onclick="switchNav('profile')">←</button>
+          <h2 class="section-title" id="subTitle">Sub Page</h2>
+        </div>
+        <span id="subRightBadge" class="count-chip" style="display:none;"></span>
+      </div>
+      <div id="subContent"></div>
+    </section>
+
+    <button type="button" class="fab-support" onclick="openSupportModal()">🎧</button>
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" id="nav-play" onclick="switchNav('play')">🎮<span>Play</span></button>
+      <button type="button" class="nav-btn" id="nav-matches" onclick="switchNav('matches')">📋<span>My Matches</span></button>
+      <button type="button" class="nav-btn" id="nav-results" onclick="switchNav('results')">📊<span>Results</span></button>
+      <button type="button" class="nav-btn" id="nav-profile" onclick="switchNav('profile')">👤<span>Profile</span></button>
+    </nav>
+  </div>
+
+  <input type="file" id="avatarFileInput" accept="image/*" style="position:fixed;left:-9999px;opacity:0;width:1px;height:1px;" />
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+  <div id="appToast" class="toast"></div>
 
   <script>
-    const SYNC_KEY="rbt_shared_sync_v1", LOGO_KEY="rbt_logo_data_v1", ADMIN_SESSION_KEY="rbt_admin_session_v1", ADMIN_ROLE_KEY="rbt_admin_role_v1", LOCAL_UPDATED_KEY="rbt_local_updated_at_v1";
-    const SUPABASE_URL="https://sutrkmnfbsfjlnfgizgr.supabase.co", SUPABASE_KEY="sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV", SUPABASE_STORAGE_BUCKET="rbt-images", RBT_ROW_ID="main";
-    const ASSETS_BASE="https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
-    const DEFAULT_MODES=[
-      {id:"br",name:"BR MATCH",img:ASSETS_BASE+"/br.jpg"},{id:"cs",name:"CLASH SQUAD",img:ASSETS_BASE+"/cs.jpg"},
-      {id:"lw",name:"LONE WOLF",img:ASSETS_BASE+"/lw.jpg"},{id:"cs12",name:"CS 1v1 2v2",img:ASSETS_BASE+"/cs12.jpg"},
-      {id:"lwhs",name:"LW HEADSHOT",img:ASSETS_BASE+"/lwhs.jpg"},{id:"cshs",name:"CS HEADSHOT",img:ASSETS_BASE+"/cshs.jpg"}
-    ];
-    let activeSection="users", isPushingCloud=false, toastTimer=null;
+    const SYNC_KEY = "rbt_shared_sync_v1";
+    const LOGO_KEY = "rbt_logo_data_v1";
+    const SESSION_KEY = "rbt_active_user_v1";
+    const THEME_KEY = "rbt_theme_mode";
+    const GMAIL_LIST_KEY = "rbt_known_gmails_v1";
+    const AVATAR_KEY_PREFIX = "rbt_avatar_v1_";
+    const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
+    const SUPABASE_STORAGE_BUCKET = "rbt-images";
+    const RBT_ROW_ID = "main";
+    const LOCAL_UPDATED_KEY = "rbt_local_updated_at_v1";
+    const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
 
-    const getAuthHeaders=(extra={})=>{
-      const h={apikey:SUPABASE_KEY,...extra};
-      if(/^eyJ/i.test(String(SUPABASE_KEY||""))) h.Authorization=`Bearer ${SUPABASE_KEY}`;
+    const getAuthHeaders = (extra = {}) => {
+      const h = { apikey: SUPABASE_KEY, ...extra };
+      if (/^eyJ/i.test(String(SUPABASE_KEY || ""))) h.Authorization = `Bearer ${SUPABASE_KEY}`;
       return h;
     };
-    const isHttps=v=>/^https?:\/\//i.test(String(v||"").trim());
-    const isDataUrl=v=>/^data:image\//i.test(String(v||"").trim());
-    const isValidImg=v=>isHttps(v)||isDataUrl(v);
-    const bust=(u,v)=>{
-      const s=String(u||"").trim();
-      if(!isHttps(s)) return s;
-      return `${s}${s.includes("?")?"&":"?"}v=${encodeURIComponent(v||Date.now())}`;
+
+    function normalizeTelegramUrl(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return "https://t.me/";
+      if (/^tg:\/\//i.test(s)) {
+        const m = s.match(/domain=([^&]+)/i);
+        if (m?.[1]) return `https://t.me/${decodeURIComponent(m[1]).replace(/^@/, "")}`;
+        const join = s.match(/invite=([^&]+)/i);
+        if (join?.[1]) return `https://t.me/+${decodeURIComponent(join[1])}`;
+        return "https://t.me/";
+      }
+      if (s.startsWith("@")) return `https://t.me/${s.slice(1)}`;
+      if (/^t\.me\//i.test(s) || /^telegram\.me\//i.test(s)) return `https://${s}`;
+      if (/^https?:\/\//i.test(s)) return s;
+      return `https://t.me/${s.replace(/^\/+/, "")}`;
+    }
+
+    function openExternalUrl(raw) {
+      const url = normalizeTelegramUrl(raw);
+      if (!url) return;
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    let isPushingCloud = false, isUploadingPhoto = false, toastTimer = null;
+    const isHttpsUrl = v => /^https?:\/\//i.test(String(v || "").trim());
+    const isDataUrl = v => /^data:image\//i.test(String(v || "").trim());
+    const isValidImg = v => isHttpsUrl(v) || isDataUrl(v);
+    const withCacheBust = (url, ver) => {
+      const s = String(url || "").trim();
+      if (!isHttpsUrl(s)) return s;
+      const v = encodeURIComponent(String(ver || safeGet(LOCAL_UPDATED_KEY) || Date.now()));
+      return `${s}${s.includes("?") ? "&" : "?"}v=${v}`;
     };
-    const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    function showToast(m){const el=rbtToast;el.textContent=m;el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",2600);}
-    function openModal(html){modalBox.innerHTML=html;modalBg.classList.add("open");}
-    function closeModal(){modalBg.classList.remove("open");}
-    function getRole(){return localStorage.getItem(ADMIN_ROLE_KEY)||"admin";}
+    const toImgSrc = (raw, fallback) => {
+      if (isDataUrl(raw)) return String(raw).trim();
+      if (isHttpsUrl(raw)) return withCacheBust(raw);
+      return fallback;
+    };
+    function showToast(msg) { const el = appToast; el.textContent = msg; el.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.style.display = "none", 2400); }
+    let memoryFallback = {};
+    const safeGet = k => { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch {} return memoryFallback[k] ?? null; };
+    const safeSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch {} memoryFallback[k] = v; return true; };
+    const safeRemove = k => { try { localStorage.removeItem(k); } catch {} delete memoryFallback[k]; };
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const getSavedAvatar = uid => { const v = safeGet(AVATAR_KEY_PREFIX + String(uid || "")); return isValidImg(v) ? v : ""; };
+    const setSavedAvatar = (uid, src) => { if (uid && isValidImg(src)) safeSet(AVATAR_KEY_PREFIX + String(uid), src); };
+    function safeRender(fn, label) { try { fn(); } catch (err) { console.error(label || "Render error:", err); } }
 
-    function defaultState(){
-      return{
-        appName:"Royal Bengal tour",logoUrl:ASSETS_BASE+"/logo.jpg",
-        telegramUrl:"https://t.me/",telegramText:"টেলিগ্রাম আপডেট",supportUrl:"https://t.me/",
-        paymentNumbers:{bkash:"01700000000",nagad:"01356704476",rocket:"01900000000"},minWithdraw:100,
-        adminAuth:{id:"admin",pass:"1234"},
-        staffAuth:{id:"staff",pass:"1234"},
-        sliders:[{title:"কিভাবে টাকা এড করবেন",youtubeUrl:"https://youtube.com",img:ASSETS_BASE+"/slider.jpg"}],
-        modes:DEFAULT_MODES.map(m=>({...m})),users:[],transactions:[],matches:[],results:[],rules:{br:""}
+    const DEFAULT_MODES = [
+      { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: ASSETS_BASE + "/br.jpg" },
+      { id: "cs", name: "CLASH SQUAD", sub: "CS 4V4 Bermuda", tag: "4v4", img: ASSETS_BASE + "/cs.jpg" },
+      { id: "lw", name: "LONE WOLF", sub: "2v2 Iron Cage", tag: "2v2", img: ASSETS_BASE + "/lw.jpg" },
+      { id: "cs12", name: "CS 1v1 2v2", sub: "CS 2V2 Bermuda", tag: "2v2", img: ASSETS_BASE + "/cs12.jpg" },
+      { id: "lwhs", name: "LW HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/lwhs.jpg" },
+      { id: "cshs", name: "CS HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/cshs.jpg" }
+    ];
+
+    function defaultState() {
+      return {
+        appName: "Royal Bengal tour", logoUrl: ASSETS_BASE + "/logo.jpg",
+        telegramUrl: "https://t.me/", telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
+        supportUrl: "https://t.me/", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
+        minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
+        modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
+        rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
+        developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
       };
     }
 
-    function normalizeState(r){
-      const b=defaultState();
-      if(!r||typeof r!=="object") return b;
-      const sliders=Array.isArray(r.sliders)&&r.sliders.length?r.sliders.map(s=>({...s,img:isValidImg(s?.img)?s.img:b.sliders[0].img})):b.sliders;
-      return{
-        ...b,...r,
-        logoUrl:isValidImg(r.logoUrl)?r.logoUrl:b.logoUrl,
-        adminAuth:{id:String(r.adminAuth?.id||"admin"),pass:String(r.adminAuth?.pass||"1234")},
-        staffAuth:{id:String(r.staffAuth?.id||"staff"),pass:String(r.staffAuth?.pass||"1234")},
-        sliders,
-        paymentNumbers:{...b.paymentNumbers,...(r.paymentNumbers||{})},
-        modes:b.modes.map(dm=>{const f=r.modes?.find(x=>x.id===dm.id);return f?{...dm,...f,img:isValidImg(f.img)?f.img:dm.img}:dm;}),
-        users:Array.isArray(r.users)?r.users:[],
-        transactions:Array.isArray(r.transactions)?r.transactions:[],
-        matches:Array.isArray(r.matches)?r.matches:[],
-        results:Array.isArray(r.results)?r.results:[]
+    function normalizeState(p) {
+      const b = defaultState();
+      if (!p || typeof p !== "object") return b;
+      const mergedModes = b.modes.map(dm => {
+        const f = Array.isArray(p.modes) ? p.modes.find(x => x && x.id === dm.id) : null;
+        return f ? { ...dm, ...f, img: isValidImg(f.img) ? f.img : dm.img } : dm;
+      });
+      const sliders = Array.isArray(p.sliders) && p.sliders.length
+        ? p.sliders.map(s => ({ ...(s || {}), img: isValidImg(s?.img) ? s.img : b.sliders[0].img }))
+        : b.sliders;
+      return {
+        ...b, ...p,
+        telegramUrl: normalizeTelegramUrl(p.telegramUrl || b.telegramUrl),
+        supportUrl: normalizeTelegramUrl(p.supportUrl || b.supportUrl),
+        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
+        rules: { ...b.rules, ...(p.rules || {}) },
+        developer: { ...b.developer, ...(p.developer || {}) },
+        logoUrl: isValidImg(p.logoUrl) ? p.logoUrl : b.logoUrl,
+        sliders, modes: mergedModes,
+        users: Array.isArray(p.users) ? p.users.filter(Boolean) : [],
+        matches: Array.isArray(p.matches) ? p.matches.filter(Boolean) : [],
+        results: Array.isArray(p.results) ? p.results.filter(Boolean) : [],
+        transactions: Array.isArray(p.transactions) ? p.transactions.filter(Boolean) : []
       };
     }
 
-    function loadState(){try{return normalizeState(JSON.parse(localStorage.getItem(SYNC_KEY)||"null"));}catch{return defaultState();}}
+    function loadState() { try { return normalizeState(JSON.parse(safeGet(SYNC_KEY) || "null")); } catch { return defaultState(); } }
 
-    async function pushStateToCloud(stateObj){
-      isPushingCloud=true;
-      try{
-        const rawLogo=localStorage.getItem(LOGO_KEY)||stateObj.logoUrl||(ASSETS_BASE+"/logo.jpg");
-        const safeLogo=isValidImg(rawLogo)?rawLogo:(ASSETS_BASE+"/logo.jpg");
-        const updatedAt=new Date().toISOString();
-        localStorage.setItem(LOGO_KEY,safeLogo);
-        localStorage.setItem(LOCAL_UPDATED_KEY,updatedAt);
-        const res=await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`,{
-          method:"POST",
-          headers:getAuthHeaders({"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=representation"}),
-          body:JSON.stringify([{id:RBT_ROW_ID,data:{...stateObj,logoUrl:safeLogo},logo_url:isHttps(safeLogo)?safeLogo:(ASSETS_BASE+"/logo.jpg"),updated_at:updatedAt}])
+    async function pullCloudState(force = false) {
+      if ((isPushingCloud || isUploadingPhoto) && !force) return null;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?id=eq.${encodeURIComponent(RBT_ROW_ID)}&select=data,logo_url,updated_at`, {
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) return null;
+        const row = (await res.json())?.[0];
+        if (!row?.data || typeof row.data !== "object") return null;
+
+        const prev = loadState();
+        const normalized = normalizeState(row.data);
+        const remoteTime = Date.parse(row.updated_at || 0) || 0;
+        const localTime = Date.parse(safeGet(LOCAL_UPDATED_KEY) || 0) || 0;
+
+        if (localTime > remoteTime) {
+          if (!normalized.matches.length && prev.matches.length) normalized.matches = prev.matches;
+          if (!normalized.sliders.length && prev.sliders.length) normalized.sliders = prev.sliders;
+          if (!normalized.results.length && prev.results.length) normalized.results = prev.results;
+          if (!normalized.transactions.length && prev.transactions.length) normalized.transactions = prev.transactions;
+          if (!normalized.users.length && prev.users.length) normalized.users = prev.users;
+        } else {
+          if (!normalized.matches.length && prev.matches.length) normalized.matches = prev.matches;
+          if (!normalized.results.length && prev.results.length) normalized.results = prev.results;
+          if (!normalized.transactions.length && prev.transactions.length) normalized.transactions = prev.transactions;
+          if (!normalized.users.length && prev.users.length) normalized.users = prev.users;
+        }
+
+        const cleanRemoteLogo = isHttpsUrl(row.logo_url) ? row.logo_url.trim() : normalized.logoUrl;
+        safeSet(LOGO_KEY, cleanRemoteLogo);
+        normalized.logoUrl = cleanRemoteLogo;
+
+        const uid = safeGet(SESSION_KEY);
+        if (uid) {
+          const savedAv = getSavedAvatar(uid);
+          const lu = prev.users.find(x => String(x.uid) === String(uid));
+          const bestAv = savedAv || (lu && isValidImg(lu.avatar) ? lu.avatar : "");
+          const ru = normalized.users.find(x => String(x.uid) === String(uid));
+          if (bestAv && (!ru || !isValidImg(ru.avatar))) {
+            if (ru) ru.avatar = bestAv;
+            else normalized.users.push({ ...(lu || {}), uid: String(uid), username: lu?.username || "Player", avatar: bestAv, deposit: lu?.deposit || 0, winning: lu?.winning || 0, notifications: lu?.notifications || [] });
+          }
+          if (ru && isValidImg(ru.avatar)) setSavedAvatar(uid, ru.avatar);
+        }
+
+        if (row.updated_at && remoteTime >= localTime) safeSet(LOCAL_UPDATED_KEY, row.updated_at);
+        safeSet(SYNC_KEY, JSON.stringify(normalized));
+        state = normalized;
+        return normalized;
+      } catch { return null; }
+    }
+
+    async function pushCloudState(stateObj) {
+      isPushingCloud = true;
+      try {
+        const updatedAt = new Date().toISOString();
+        const rawLogo = safeGet(LOGO_KEY) || stateObj?.logoUrl || (ASSETS_BASE + "/logo.jpg");
+        const safeLogoUrl = isHttpsUrl(rawLogo) ? rawLogo : (ASSETS_BASE + "/logo.jpg");
+        safeSet(LOCAL_UPDATED_KEY, updatedAt);
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
+          method: "POST",
+          headers: getAuthHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=representation" }),
+          body: JSON.stringify([{ id: RBT_ROW_ID, data: { ...(stateObj || {}), logoUrl: safeLogoUrl }, logo_url: safeLogoUrl, updated_at: updatedAt }])
         });
         return res.ok;
-      }finally{isPushingCloud=false;}
+      } catch { return false; } finally { isPushingCloud = false; }
     }
 
-    async function pullStateFromCloud(force=false){
-      if(isPushingCloud&&!force) return null;
-      try{
-        const res=await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?id=eq.${encodeURIComponent(RBT_ROW_ID)}&select=data,logo_url,updated_at`,{headers:getAuthHeaders()});
-        if(!res.ok) return null;
-        const row=(await res.json())?.[0];
-        if(!row?.data) return null;
-        const norm=normalizeState(row.data);
-        const safeLogo=isHttps(row.logo_url)?row.logo_url.trim():norm.logoUrl;
-        localStorage.setItem(LOGO_KEY,safeLogo);
-        norm.logoUrl=safeLogo;
-        if(row.updated_at) localStorage.setItem(LOCAL_UPDATED_KEY,row.updated_at);
-        localStorage.setItem(SYNC_KEY,JSON.stringify(norm));
-        return norm;
-      }catch{return null;}
+    async function saveState(nextState, msg) {
+      state = normalizeState(nextState);
+      safeSet(SYNC_KEY, JSON.stringify(state));
+      const ok = await pushCloudState(state);
+      if (msg) showToast(ok ? msg : (msg + " (লোকালি সেভ হয়েছে)"));
+      return ok;
     }
 
-    async function saveState(next,msg){
-      const norm=normalizeState(next);
-      localStorage.setItem(SYNC_KEY,JSON.stringify(norm));
-      const ok=await pushStateToCloud(norm);
-      mountApp();
-      showToast(ok?(msg||"সেভ ও সিঙ্ক হয়েছে!"):(msg||"লোকালি সেভ হয়েছে!"));
-    }
-
-    function compressImageToDataUrl(file,maxSize=640,quality=0.82){
-      return new Promise(resolve=>{
-        const reader=new FileReader();
-        reader.onload=()=>{
-          const img=new Image();
-          img.onload=()=>{
-            const scale=Math.min(1,maxSize/Math.max(img.width||1,img.height||1));
-            const canvas=document.createElement("canvas");
-            canvas.width=Math.max(1,Math.round(img.width*scale));
-            canvas.height=Math.max(1,Math.round(img.height*scale));
-            canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-            resolve(canvas.toDataURL("image/jpeg",quality));
+    function compressImageToDataUrl(file, maxSize = 360, quality = 0.75) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
           };
-          img.onerror=()=>resolve(null);
-          img.src=reader.result;
+          img.onerror = () => resolve(null);
+          img.src = reader.result;
         };
-        reader.onerror=()=>resolve(null);
+        reader.onerror = () => resolve(null);
         reader.readAsDataURL(file);
       });
     }
 
-    function renderGate(){
-      app.innerHTML=`<div class="wrap"><div class="card">
-        <h2 style="margin:0 0 6px;">Admin / Staff Login</h2>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Admin বা Staff আইডি ও পাসওয়ার্ড দিয়ে লগইন করুন</div>
-        <label class="lbl">Login ID</label>
-        <input id="loginId" placeholder="admin / staff" value="admin" />
-        <label class="lbl">Password</label>
-        <input id="loginPass" type="password" placeholder="Password" />
-        <button class="btn btn-primary" style="width:100%;" onclick="doAdminLogin()">Login</button>
-      </div></div>`;
+    function triggerAvatarUpload() {
+      if (!currentUser) return alert("আগে লগইন করুন।");
+      try { avatarFileInput.value = ""; } catch {}
+      avatarFileInput.click();
     }
 
-    async function doAdminLogin(){
-      const s=await pullStateFromCloud(true)||loadState();
-      const id=loginId.value.trim(), pass=loginPass.value;
-      if(id===String(s.adminAuth.id)&&pass===String(s.adminAuth.pass)){
-        localStorage.setItem(ADMIN_SESSION_KEY,"1");
-        localStorage.setItem(ADMIN_ROLE_KEY,"admin");
-        mountApp();
-      }else if(id===String(s.staffAuth.id)&&pass===String(s.staffAuth.pass)){
-        localStorage.setItem(ADMIN_SESSION_KEY,"1");
-        localStorage.setItem(ADMIN_ROLE_KEY,"staff");
-        activeSection="add_money";
-        mountApp();
-      }else{
-        showToast("ভুল আইডি বা পাসওয়ার্ড!");
-      }
-    }
-
-    function mountApp(){
-      const s=loadState(), v=localStorage.getItem(LOCAL_UPDATED_KEY), role=getRole(), isAdmin=role==="admin";
-      if(!isAdmin&&["settings","image_upload"].includes(activeSection)) activeSection="users";
-      const logo=bust(localStorage.getItem(LOGO_KEY)||s.logoUrl,v);
-      const pendingAdd=s.transactions.filter(t=>t.type==="add_money"&&(t.status||"pending")==="pending").length;
-      const pendingWd=s.transactions.filter(t=>t.type==="withdraw"&&(t.status||"pending")==="pending").length;
-      app.innerHTML=`<div class="wrap"><div class="card">
-        <div class="header">
-          <div class="brand">
-            <button class="logo-btn" onclick="${isAdmin?"pickImage('appLogo')":"showToast('শুধু Admin লোগো বদলাতে পারবে')"}" title="ফটোতে চাপুন"><img src="${esc(logo)}" alt="Logo" /></button>
-            <div>
-              <div style="font-weight:800;">${esc(s.appName)} <span class="role-badge">${isAdmin?"ADMIN":"STAFF"}</span></div>
-              <div style="font-size:12px;color:var(--muted);">সব ফটো ও ডেটা সরাসরি সিঙ্ক হয়</div>
-            </div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <a class="btn btn-sm" href="./index.html">App</a>
-            <button class="btn btn-bad btn-sm" onclick="localStorage.removeItem(ADMIN_SESSION_KEY);localStorage.removeItem(ADMIN_ROLE_KEY);renderGate();">Logout</button>
-          </div>
-        </div>
-        <div class="dash-grid">
-          <button class="dash-card ${activeSection==='users'?'active':''}" onclick="activeSection='users';mountApp()">👥 USERS (${s.users.length})</button>
-          <button class="dash-card ${activeSection==='add_money'?'active':''}" onclick="activeSection='add_money';mountApp()">💵 ADD MONEY (${pendingAdd})</button>
-          <button class="dash-card ${activeSection==='withdraw'?'active':''}" onclick="activeSection='withdraw';mountApp()">💸 WITHDRAW (${pendingWd})</button>
-          <button class="dash-card ${activeSection==='matches'?'active':''}" onclick="activeSection='matches';mountApp()">🎮 MATCHES (${s.matches.length})</button>
-          ${isAdmin?`<button class="dash-card ${activeSection==='image_upload'?'active':''}" onclick="activeSection='image_upload';mountApp()">☁️ ALL PHOTOS</button>`:""}
-          ${isAdmin?`<button class="dash-card ${activeSection==='settings'?'active':''}" onclick="activeSection='settings';mountApp()">⚙️ SETTINGS</button>`:""}
-        </div>
-        <div class="drawer" id="drawer"></div>
-      </div></div>`;
-      renderDrawer(s, v, isAdmin);
-    }
-
-    function renderDrawer(s, v, isAdmin){
-      if(activeSection==="users"){
-        drawer.innerHTML=s.users.map(u=>`<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div>
-            <strong>${esc(u.username)}</strong> (#${esc(u.uid)}) ${u.banned?'<span style="color:#fca5a5;">[BANNED]</span>':''}
-            <div style="font-size:12px;color:var(--muted);">Email: ${esc(u.email||'-')} · Phone: ${esc(u.phone||'-')}</div>
-            <div style="font-size:12px;color:var(--muted);">Pass: <code>${esc(u.password||'-')}</code> · Dep: ৳${Number(u.deposit||0)} · Win: ৳${Number(u.winning||0)}</div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-info btn-sm" onclick="openEditUserModal('${esc(u.uid)}')">ID / Pass</button>
-            <button class="btn btn-ok btn-sm" onclick="adjustBalCustom('${esc(u.uid)}','deposit')">Edit Dep</button>
-            <button class="btn btn-primary btn-sm" onclick="adjustBalCustom('${esc(u.uid)}','winning')">Edit Win</button>
-            <button class="btn btn-bad btn-sm" onclick="toggleBanUser('${esc(u.uid)}')">${u.banned?'Unban':'Ban'}</button>
-          </div>
-        </div></div>`).join("")||"কোনো ইউজার নেই।";
-      }
-      else if(activeSection==="add_money"||activeSection==="withdraw"){
-        const tp=activeSection;
-        drawer.innerHTML=s.transactions.filter(t=>t.type===tp).map(t=>`<div class="item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>${esc(t.username)}</strong> (${esc(t.uid||'')}) · ৳${t.amount} · ${esc(t.method||'')} · <code>${esc(t.trxId||'')}</code><div style="font-size:12px;color:var(--muted);">Status: ${esc(t.status||'pending')} · ${esc(t.createdAt||'')}</div></div><div style="display:flex;gap:6px;">${(t.status||"pending")==="pending"?`<button class="btn btn-ok btn-sm" onclick="decideTx('${esc(t.id)}','approve')">Approve</button><button class="btn btn-bad btn-sm" onclick="decideTx('${esc(t.id)}','reject')">Reject</button>`:""}</div></div></div>`).join("")||"কোনো রিকোয়েস্ট নেই।";
-      }
-      else if(activeSection==="image_upload"){
-        const logoUrl=bust(localStorage.getItem(LOGO_KEY)||s.logoUrl,v);
-        const slidersHtml=s.sliders.map((sl,i)=>`<div class="item-card"><img class="banner-thumb" src="${esc(bust(sl.img,v))}" onclick="pickImage('slider:${i}')" title="চাপুন" /><div style="display:flex;justify-content:space-between;align-items:center;"><strong>Slider #${i+1}: ${esc(sl.title)}</strong><button class="btn btn-primary btn-sm" onclick="pickImage('slider:${i}')">Change</button></div></div>`).join("");
-        const modesHtml=s.modes.map(m=>`<div class="item-card"><div style="display:flex;align-items:center;gap:10px;"><img class="thumb-11" src="${esc(bust(m.img,v))}" onclick="pickImage('mode:${esc(m.id)}')" title="চাপুন" /><strong>${esc(m.name)}</strong><button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="pickImage('mode:${esc(m.id)}')">Change</button></div></div>`).join("");
-        drawer.innerHTML=`<div class="item-card"><div style="display:flex;align-items:center;gap:10px;"><img class="thumb-11" src="${esc(logoUrl)}" onclick="pickImage('appLogo')" title="চাপুন" /><strong>App Logo</strong><button class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="pickImage('appLogo')">Change</button></div></div>`+slidersHtml+modesHtml;
-      }
-      else if(activeSection==="matches"){
-        const modeOpts=s.modes.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
-        const mHtml=s.matches.map(m=>`<div class="item-card">${m.bannerImg?`<img class="banner-thumb" src="${esc(bust(m.bannerImg,v))}" onclick="pickImage('match:${esc(m.id)}')" />`:""}<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><div><strong>${esc(m.title)}</strong> (#${esc(m.id)}) · ${esc(m.modeId||'br')} · Joined: ${(m.joinedUsers||[]).length}<div style="font-size:12px;color:var(--muted);">Entry ৳${m.entryFee||0} · Kill ৳${m.perKill||0} · Win ৳${m.winPrize||0} · Room: ${esc(m.roomId||'-')}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="pickImage('match:${esc(m.id)}')">Banner</button><button class="btn btn-ok btn-sm" onclick="setRoom('${esc(m.id)}')">Room</button><button class="btn btn-sm" onclick="publishResult('${esc(m.id)}')">Result</button><button class="btn btn-bad btn-sm" onclick="delMatch('${esc(m.id)}')">Del</button></div></div></div>`).join("");
-        drawer.innerHTML=`<div class="item-card"><select id="mMode">${modeOpts}</select><input id="mTitle" placeholder="Match Title" /><input id="mEntry" type="number" placeholder="Entry Fee" value="20" /><input id="mKill" type="number" placeholder="Per Kill" value="10" /><input id="mPrize" type="number" placeholder="Win Prize" value="500" /><input id="mTime" placeholder="Time (e.g. Today 9:00 PM)" /><button class="btn btn-primary" onclick="createMatch()">+ Create Match</button></div>`+mHtml;
-      }
-      else if(activeSection==="settings"&&isAdmin){
-        drawer.innerHTML=`
-          <div class="item-card">
-            <div class="sec-title">🔐 Admin Panel ID &amp; Password</div>
-            <label class="lbl">Admin ID</label><input id="setAdminId" value="${esc(s.adminAuth.id)}" />
-            <label class="lbl">Admin Password</label><input id="setAdminPass" value="${esc(s.adminAuth.pass)}" />
-            <button class="btn btn-primary btn-sm" onclick="saveAdminCreds()">Update Admin ID / Pass</button>
-          </div>
-          <div class="item-card">
-            <div class="sec-title">🛡️ Staff Admin ID &amp; Password</div>
-            <label class="lbl">Staff ID</label><input id="setStaffId" value="${esc(s.staffAuth.id)}" />
-            <label class="lbl">Staff Password</label><input id="setStaffPass" value="${esc(s.staffAuth.pass)}" />
-            <button class="btn btn-info btn-sm" onclick="saveStaffCreds()">Update Staff ID / Pass</button>
-          </div>
-          <div class="item-card">
-            <div class="sec-title">⚙️ App &amp; Payment Settings</div>
-            <label class="lbl">App Name</label><input id="setAppName" value="${esc(s.appName)}" />
-            <label class="lbl">Telegram URL</label><input id="setTgUrl" value="${esc(s.telegramUrl||'')}" />
-            <label class="lbl">Telegram Notice</label><input id="setTgText" value="${esc(s.telegramText)}" />
-            <label class="lbl">Slider Title</label><input id="setSliderTitle" value="${esc(s.sliders?.[0]?.title||'')}" />
-            <label class="lbl">Slider YouTube URL</label><input id="setSliderYt" value="${esc(s.sliders?.[0]?.youtubeUrl||'')}" />
-            <label class="lbl">bKash</label><input id="setBkash" value="${esc(s.paymentNumbers.bkash)}" />
-            <label class="lbl">Nagad</label><input id="setNagad" value="${esc(s.paymentNumbers.nagad)}" />
-            <label class="lbl">Rocket</label><input id="setRocket" value="${esc(s.paymentNumbers.rocket||'')}" />
-            <label class="lbl">Rules</label><textarea id="setRules" rows="3">${esc(s.rules?.br||'')}</textarea>
-            <button class="btn btn-ok" onclick="saveSettings()">Save Settings</button>
-          </div>`;
-      }
-    }
-
-    function openEditUserModal(uid){
-      const s=loadState(), u=s.users.find(x=>String(x.uid)===String(uid));
-      if(!u) return;
-      openModal(`
-        <h3 style="margin:0 0 10px;">Edit User (#${esc(u.uid)})</h3>
-        <label class="lbl">Username / ID</label><input id="euName" value="${esc(u.username||'')}" />
-        <label class="lbl">Email</label><input id="euEmail" value="${esc(u.email||'')}" />
-        <label class="lbl">Phone</label><input id="euPhone" value="${esc(u.phone||'')}" />
-        <label class="lbl">Password (নতুন বা বর্তমান)</label><input id="euPass" value="${esc(u.password||'')}" />
-        <div style="display:flex;gap:8px;margin-top:6px;">
-          <button class="btn btn-ok" style="flex:1;" onclick="saveUserCreds('${esc(u.uid)}')">Save</button>
-          <button class="btn" onclick="closeModal()">Cancel</button>
-        </div>`);
-    }
-
-    async function saveUserCreds(uid){
-      const next=await pullStateFromCloud(true)||loadState();
-      const u=next.users.find(x=>String(x.uid)===String(uid));
-      if(!u) return;
-      u.username=euName.value.trim()||u.username;
-      u.email=euEmail.value.trim().toLowerCase()||u.email;
-      u.phone=euPhone.value.trim()||u.phone;
-      u.password=euPass.value||u.password;
-      closeModal();
-      await saveState(next,"ইউজারের আইডি ও পাসওয়ার্ড আপডেট হয়েছে!");
-    }
-
-    async function saveAdminCreds(){
-      const id=setAdminId.value.trim(), pass=setAdminPass.value.trim();
-      if(!id||!pass) return showToast("আইডি ও পাসওয়ার্ড খালি রাখা যাবে না!");
-      const next=await pullStateFromCloud(true)||loadState();
-      next.adminAuth={id,pass};
-      await saveState(next,"Admin আইডি/পাসওয়ার্ড আপডেট হয়েছে!");
-    }
-
-    async function saveStaffCreds(){
-      const id=setStaffId.value.trim(), pass=setStaffPass.value.trim();
-      if(!id||!pass) return showToast("আইডি ও পাসওয়ার্ড খালি রাখা যাবে না!");
-      const next=await pullStateFromCloud(true)||loadState();
-      next.staffAuth={id,pass};
-      await saveState(next,"Staff আইডি/পাসওয়ার্ড আপডেট হয়েছে!");
-    }
-
-    function pickImage(target){
-      try{cropFileInput.value="";}catch{}
-      cropFileInput.onchange=async e=>{
-        const f=e.target.files?.[0]; if(!f) return;
-        showToast("ছবি আপলোড হচ্ছে...");
-        let url="";
-        try{
-          const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-          const path=`${target.replace(/[^a-zA-Z0-9_-]/g,"_")}_${Date.now()}.${ext}`;
-          const res=await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`,{
-            method:"POST",
-            headers:getAuthHeaders({"Content-Type":f.type||"image/jpeg","x-upsert":"true"}),
-            body:f
+    avatarFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !currentUser) return;
+      isUploadingPhoto = true;
+      showToast("প্রোফাইল ছবি আপলোড হচ্ছে...");
+      try {
+        let finalUrl = "";
+        try {
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+          const path = `avatar_${currentUser.uid}_${Date.now()}.${ext}`;
+          const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
+            method: "POST",
+            headers: getAuthHeaders({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
+            body: file
           });
-          if(res.ok) url=`${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
-        }catch{}
-        if(!url) url=await compressImageToDataUrl(f,640,0.82)||"";
-        if(!url) return showToast("ছবি আপলোড ব্যর্থ!");
+          if (upRes.ok) finalUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+        } catch {}
+        if (!finalUrl) finalUrl = await compressImageToDataUrl(file, 360, 0.75) || "";
+        if (!finalUrl) throw new Error("ছবি প্রসেস করা যায়নি");
 
-        const next=await pullStateFromCloud(true)||loadState();
-        if(target==="appLogo"){localStorage.setItem(LOGO_KEY,url);next.logoUrl=url;}
-        else if(target.startsWith("mode:")){const id=target.split(":")[1];next.modes=next.modes.map(m=>m.id===id?{...m,img:url}:m);}
-        else if(target.startsWith("slider:")){const i=Number(target.split(":")[1]||0);if(!next.sliders[i])next.sliders[i]={title:"Banner",youtubeUrl:"https://youtube.com",img:url};else next.sliders[i].img=url;}
-        else if(target.startsWith("match:")){const mid=target.split(":")[1];next.matches=next.matches.map(m=>String(m.id)===String(mid)?{...m,bannerImg:url}:m);}
-        await saveState(next,"নতুন ছবি সেভ ও সিঙ্ক হয়েছে!");
-      };
-      setTimeout(()=>{try{if(typeof cropFileInput.showPicker==="function")cropFileInput.showPicker();else cropFileInput.click();}catch{cropFileInput.click();}},0);
+        state = loadState();
+        let u = state.users.find(x => String(x.uid) === String(currentUser.uid));
+        if (!u) { u = { ...currentUser }; state.users.push(u); }
+        u.avatar = finalUrl;
+        currentUser = u;
+        setSavedAvatar(currentUser.uid, finalUrl);
+        safeSet(SYNC_KEY, JSON.stringify(state));
+        if (isHttpsUrl(finalUrl)) await pushCloudState(state);
+        showToast("প্রোফাইল ছবি আপডেট হয়েছে!");
+        renderAll();
+      } catch (err) {
+        alert("ছবি আপলোড ব্যর্থ: " + err.message);
+      } finally {
+        isUploadingPhoto = false;
+      }
+    });
+
+    let state = loadState(), currentUser = null, currentMatchTab = "upcoming", currentResultMode = "all", sliderIndex = 0;
+    const getCurrentUser = () => {
+      state = loadState();
+      const uid = safeGet(SESSION_KEY);
+      if (!uid) return null;
+      const u = (state.users || []).find(x => String(x.uid) === String(uid)) || null;
+      if (u && !isValidImg(u.avatar)) {
+        const av = getSavedAvatar(uid);
+        if (av) u.avatar = av;
+      }
+      return u;
+    };
+    function switchAuth(mode) { signUpBox.style.display = mode === "signup" ? "block" : "none"; signInBox.style.display = mode === "signin" ? "block" : "none"; }
+    function togglePass(id, btn) { const el = document.getElementById(id); const p = el.type === "password"; el.type = p ? "text" : "password"; btn.textContent = p ? "🙈" : "👁"; }
+    function isValidGmail(e) { return /^[a-z0-9._%+-]+@gmail\.com$/i.test(String(e || "").trim()); }
+    function openGmailPicker() {
+      const set = new Set();
+      try { JSON.parse(safeGet(GMAIL_LIST_KEY) || "[]").forEach(e => { if (isValidGmail(e)) set.add(e.toLowerCase()); }); } catch {}
+      const list = Array.from(set);
+      openModal(`<h3 style="margin:0 0 8px;">Choose Gmail Account</h3>${list.map(g => `<div class="acct-row" onclick="regEmail.value='${esc(g)}';closeModal();"><strong>${esc(g)}</strong></div>`).join("")}<div style="display:flex;gap:8px;"><input id="pickerNewGmail" class="input-light" placeholder="example@gmail.com" /><button type="button" class="btn-green" onclick="const v=pickerNewGmail.value.trim().toLowerCase();if(!isValidGmail(v))return alert('Valid @gmail.com');const n=[v,...list.filter(x=>x!==v)].slice(0,20);safeSet(GMAIL_LIST_KEY,JSON.stringify(n));regEmail.value=v;closeModal();">Add</button></div>`);
     }
 
-    async function decideTx(id,act){const next=await pullStateFromCloud(true)||loadState();const tx=next.transactions.find(x=>String(x.id)===String(id));if(!tx)return;const u=next.users.find(x=>String(x.uid)===String(tx.uid));if(act==="approve"){tx.status="approved";if(tx.type==="add_money"&&u)u.deposit=Number(u.deposit||0)+Number(tx.amount||0);}else{tx.status="rejected";if(tx.type==="withdraw"&&u)u.winning=Number(u.winning||0)+Number(tx.amount||0);}await saveState(next,"আপডেট হয়েছে!");}
-    async function adjustBalCustom(uid,field){const val=prompt("নতুন ব্যালেন্স লিখুন:");if(val===null||val==="")return;const num=Number(val);if(Number.isNaN(num))return showToast("সঠিক সংখ্যা দিন");const next=await pullStateFromCloud(true)||loadState();const u=next.users.find(x=>String(x.uid)===String(uid));if(!u)return;u[field]=num;await saveState(next,"ব্যালেন্স আপডেট হয়েছে!");}
-    async function toggleBanUser(uid){const next=await pullStateFromCloud(true)||loadState();const u=next.users.find(x=>String(x.uid)===String(uid));if(!u)return;u.banned=!u.banned;await saveState(next,u.banned?"ইউজার ব্যান করা হয়েছে":"ইউজার আনব্যান করা হয়েছে");}
-    async function createMatch(){const next=await pullStateFromCloud(true)||loadState();next.matches.unshift({id:String(Math.floor(1000+Math.random()*9000)),modeId:mMode?.value||"br",title:mTitle.value.trim()||"BR Match",entryFee:Number(mEntry.value||0),perKill:Number(mKill?.value||0),winPrize:Number(mPrize.value||0),time:mTime?.value||"",status:"upcoming",joinedUsers:[]});await saveState(next,"ম্যাচ তৈরি হয়েছে!");}
-    async function publishResult(mid){const winner=prompt("Winner নাম/UID:");if(winner===null)return;const prize=Number(prompt("Prize (৳):")||0);const next=await pullStateFromCloud(true)||loadState();const m=next.matches.find(x=>String(x.id)===String(mid));if(!m)return;m.status="past";next.results.unshift({id:"RES"+Date.now(),matchId:m.id,modeId:m.modeId||"br",title:`${m.title} — Winner: ${winner}`,prize});await saveState(next,"রেজাল্ট পাবলিশ হয়েছে!");}
-    async function setRoom(mid){const roomId=prompt("Room ID:");if(roomId===null)return;const roomPass=prompt("Password:")||"";const next=await pullStateFromCloud(true)||loadState();next.matches=next.matches.map(m=>String(m.id)===String(mid)?{...m,roomId,roomPass}:m);await saveState(next,"রুম সেট হয়েছে!");}
-    async function delMatch(mid){const next=await pullStateFromCloud(true)||loadState();next.matches=next.matches.filter(m=>String(m.id)!==String(mid));await saveState(next,"ম্যাচ ডিলিট হয়েছে!");}
-    async function saveSettings(){const next=await pullStateFromCloud(true)||loadState();next.appName=setAppName.value.trim()||next.appName;next.telegramUrl=setTgUrl.value.trim()||next.telegramUrl;next.telegramText=setTgText.value.trim();if(next.sliders?.[0]){next.sliders[0].title=setSliderTitle.value.trim()||next.sliders[0].title;next.sliders[0].youtubeUrl=setSliderYt.value.trim()||next.sliders[0].youtubeUrl;}next.paymentNumbers.bkash=setBkash.value.trim();next.paymentNumbers.nagad=setNagad.value.trim();next.paymentNumbers.rocket=setRocket.value.trim();next.rules={...(next.rules||{}),br:setRules.value};await saveState(next,"সেটিংস সেভ হয়েছে!");}
+    async function handleSignUp() {
+      await pullCloudState(true);
+      const username = regUsername.value.trim(), email = regEmail.value.trim().toLowerCase(), phone = regPhone.value.trim(), password = regPassword.value;
+      if (!username || !email || !phone || !password || !regAgree.checked) return alert("সব ঘর পূরণ করুন।");
+      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email)) return alert("ইতিমধ্যে অ্যাকাউন্ট আছে।");
+      const newUser = { uid: String(Math.floor(100000 + Math.random() * 900000)), username, email, phone, password, avatar: "", deposit: 0, winning: 0, notifications: [] };
+      state.users.push(newUser); await saveState(state); safeSet(SESSION_KEY, newUser.uid); enterApp(newUser);
+    }
 
-    if(localStorage.getItem(ADMIN_SESSION_KEY)==="1"){pullStateFromCloud(true).then(mountApp);}else{renderGate();}
+    async function handleSignIn() {
+      await pullCloudState(true);
+      const id = loginId.value.trim().toLowerCase(), password = loginPassword.value;
+      const u = (state.users || []).find(x => (x.username.toLowerCase() === id || x.email.toLowerCase() === id) && String(x.password) === String(password));
+      if (!u) return alert("ভুল তথ্য।");
+      safeSet(SESSION_KEY, u.uid); enterApp(u);
+    }
+
+    function handleSignOut() { safeRemove(SESSION_KEY); currentUser = null; appShell.style.display = "none"; authScreen.style.display = "flex"; switchAuth("signin"); }
+    function enterApp(u) { currentUser = u; safeSet(SESSION_KEY, u.uid); authScreen.style.display = "none"; appShell.style.display = "block"; switchNav("play"); renderAll(); }
+    function applyTheme(mode) { const dark = mode === "dark" || (mode === "auto" && window.matchMedia?.("(prefers-color-scheme: dark)").matches); document.documentElement.setAttribute("data-theme", dark ? "dark" : "light"); ["light","dark","auto"].forEach(m => document.getElementById("theme-"+m)?.classList.toggle("active", m === mode)); }
+    function setThemeMode(mode) { safeSet(THEME_KEY, mode); applyTheme(mode); }
+
+    function renderLogo() {
+      const raw = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      const src = toImgSrc(raw, ASSETS_BASE + "/logo.jpg");
+      const html = `<img src="${esc(src)}" alt="Logo" onerror="this.onerror=null;this.src='${ASSETS_BASE}/logo.jpg';" />`;
+      authLogo.innerHTML = html;
+      topLogo.innerHTML = html;
+    }
+
+    function renderAll() {
+      state = loadState();
+      const freshUser = getCurrentUser();
+      if (freshUser) currentUser = freshUser;
+      safeRender(() => renderLogo(), "Logo");
+      if (!currentUser) return;
+      document.title = state.appName || "Royal Bengal tour";
+      appTitle.textContent = state.appName || "Royal Bengal tour";
+      telegramText.textContent = state.telegramText || "";
+      topBalance.textContent = Number(currentUser.deposit || 0) + Number(currentUser.winning || 0);
+      safeRender(() => renderSlider(), "Slider");
+      safeRender(() => renderModes(), "Modes");
+      safeRender(() => renderMyMatches(), "MyMatches");
+      safeRender(() => renderResults(), "Results");
+      safeRender(() => renderProfile(), "Profile");
+    }
+
+    function renderSlider() {
+      const list = Array.isArray(state.sliders) && state.sliders.length ? state.sliders : defaultState().sliders;
+      const item = list[sliderIndex % list.length] || defaultState().sliders[0];
+      const fallback = ASSETS_BASE + "/logo.jpg";
+      const rawImg = isValidImg(item.img) ? item.img : (isValidImg(state.logoUrl) ? state.logoUrl : fallback);
+      sliderImg.onerror = () => { sliderImg.onerror = null; sliderImg.src = fallback; };
+      sliderImg.src = toImgSrc(rawImg, fallback);
+      sliderTitle.textContent = item.title || "WATCH NOW";
+      sliderDots.innerHTML = list.map((_, i) => `<span class="dot ${i === sliderIndex % list.length ? "active" : ""}" onclick="event.stopPropagation();sliderIndex=${i};renderSlider();"></span>`).join("");
+    }
+    function openSliderLink() { const item = (state.sliders || defaultState().sliders)[sliderIndex % (state.sliders?.length || 1)]; if (item?.youtubeUrl) openExternalUrl(item.youtubeUrl); }
+    function openTelegram() { openExternalUrl(state.telegramUrl || "https://t.me/"); }
+
+    function renderModes() {
+      const up = (state.matches || []).filter(m => m && m.status !== "past");
+      availableCountText.textContent = `${up.length} matches available`;
+      modeTotalChip.textContent = `${up.length} matches`;
+      const modes = Array.isArray(state.modes) && state.modes.length ? state.modes : DEFAULT_MODES;
+      const fallback = ASSETS_BASE + "/logo.jpg";
+      modesGrid.innerHTML = modes.map(mode => {
+        const def = DEFAULT_MODES.find(d => d.id === mode.id) || DEFAULT_MODES[0];
+        const raw = isValidImg(mode.img) ? mode.img : def.img;
+        const src = toImgSrc(raw, def.img);
+        return `<div class="mode-card" onclick="openModeMatchesModal('${esc(mode.id)}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="mode-tag">${esc(mode.tag)}</span></div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
+      }).join("");
+    }
+
+    function openModeMatchesModal(modeId) {
+      const mode = state.modes.find(m => m.id === modeId);
+      const list = state.matches.filter(m => m.modeId === modeId && m.status !== "past");
+      openModal(`<h3 style="margin:0 0 12px;">${esc(mode?.name || "Matches")} (${list.length})</h3>${list.length ? list.map(m => `<div class="match-card">${m.bannerImg ? `<div class="match-banner"><img src="${esc(toImgSrc(m.bannerImg, ASSETS_BASE + "/logo.jpg"))}" onerror="this.parentElement.style.display='none';" /></div>` : ""}<div class="match-body"><strong>${esc(m.title)}</strong><div class="stats-3"><div><small>WIN</small><strong>৳${m.winPrize||0}</strong></div><div><small>KILL</small><strong>৳${m.perKill||0}</strong></div><div><small>ENTRY</small><strong>৳${m.entryFee||0}</strong></div></div><button type="button" class="btn-green" style="width:100%;" onclick="confirmJoin('${esc(m.id)}')">${(m.joinedUsers||[]).includes(currentUser.uid) ? "Joined ✓" : "Join Match"}</button></div></div>`).join("") : `<div class="empty-box">কোনো ম্যাচ নেই।</div>`}`);
+    }
+
+    async function confirmJoin(matchId) {
+      await pullCloudState(true);
+      const u = state.users.find(x => x.uid === currentUser.uid), m = state.matches.find(x => String(x.id) === String(matchId));
+      if (!u || !m) return;
+      m.joinedUsers = m.joinedUsers || [];
+      if (m.joinedUsers.includes(u.uid)) return alert("ইতিমধ্যে জয়েন করেছেন।");
+      const fee = Number(m.entryFee || 0);
+      if (Number(u.deposit||0) + Number(u.winning||0) < fee) return alert("ব্যালেন্স কম।");
+      const fromDep = Math.min(Number(u.deposit||0), fee);
+      u.deposit = Number(u.deposit||0) - fromDep;
+      u.winning = Number(u.winning||0) - (fee - fromDep);
+      m.joinedUsers.push(u.uid);
+      state.transactions.unshift({ id: "TX"+Date.now(), uid: u.uid, username: u.username, type: "match_entry", method: "MatchEntry", amount: fee, trxId: "MATCH#"+m.id, status: "debited", createdAt: new Date().toISOString().slice(0,16) });
+      await saveState(state, "জয়েন সম্পন্ন!"); closeModal(); switchNav("matches"); renderAll();
+    }
+
+    function setMatchTab(t) { currentMatchTab = t; tabUpcoming.classList.toggle("active", t==="upcoming"); tabPast.classList.toggle("active", t==="past"); renderMyMatches(); }
+    function renderMyMatches() {
+      const joined = state.matches.filter(m => (m.joinedUsers||[]).includes(currentUser.uid));
+      const up = joined.filter(m => m.status !== "past"), past = joined.filter(m => m.status === "past");
+      myMatchSummary.textContent = `${up.length} upcoming · ${past.length} past`; upCount.textContent = up.length; pastCount.textContent = past.length;
+      const list = currentMatchTab === "upcoming" ? up : past;
+      myMatchesList.innerHTML = list.length ? list.map(m => `<div class="match-card"><div class="match-body"><strong>${esc(m.title)}</strong><div class="brand-sub">Room: ${esc(m.roomId||"-")} · Pass: ${esc(m.roomPass||"-")}</div></div></div>`).join("") : `<div class="empty-box">কোনো ম্যাচ নেই।</div>`;
+    }
+
+    function renderResults() {
+      const chips = [{ id: "all", name: "All" }, ...state.modes];
+      resultModeChips.innerHTML = chips.map(c => `<button type="button" class="chip-btn ${currentResultMode===c.id?"active":""}" onclick="currentResultMode='${c.id}';renderResults();">${esc(c.name)}</button>`).join("");
+      const list = currentResultMode === "all" ? state.results : state.results.filter(r => r.modeId === currentResultMode);
+      resultSummary.textContent = `${list.length} published results`;
+      resultsList.innerHTML = list.length ? list.map(r => `<div class="match-card"><div class="match-body"><strong>${esc(r.title)}</strong><div class="brand-sub">Match #${esc(r.matchId)}</div></div></div>`).join("") : `<div class="empty-box">কোনো রেজাল্ট নেই।</div>`;
+    }
+
+    function renderProfile() {
+      if (!currentUser) return;
+      profName.textContent = currentUser.username || "Player";
+      profUid.textContent = currentUser.uid || "000000";
+      const av = isValidImg(currentUser.avatar) ? currentUser.avatar : getSavedAvatar(currentUser.uid);
+      const avSrc = toImgSrc(av, "");
+      profAvatar.innerHTML = avSrc ? `<img src="${esc(avSrc)}" alt="Avatar" onerror="this.parentElement.textContent='${esc((currentUser.username||'P').slice(0,1).toUpperCase())}';" />` : esc((currentUser.username||"P").slice(0,1).toUpperCase());
+      const dep = Number(currentUser.deposit||0), win = Number(currentUser.winning||0);
+      profTotalBal.textContent = dep + win; profDeposit.textContent = dep; profWinning.textContent = win;
+      const joinedMatches = state.matches.filter(m => (m.joinedUsers||[]).includes(currentUser.uid));
+      const userResults = state.results.filter(r => String(r.uid||"") === String(currentUser.uid) || (Array.isArray(r.players) && r.players.some(p => String(p.uid) === String(currentUser.uid))));
+      statPlayed.textContent = Number(currentUser.playedCount ?? Math.max(joinedMatches.length, userResults.length));
+      statKills.textContent = Number(currentUser.totalKills ?? userResults.reduce((a,b) => a + Number(b.kills||0), 0));
+      statWon.textContent = Number(currentUser.totalWon ?? userResults.reduce((a,b) => a + Number(b.prize||0), 0));
+      const notifs = Array.isArray(currentUser.notifications) ? currentUser.notifications : [];
+      const unread = notifs.filter(n => !n.read).length;
+      notifBadge.textContent = unread;
+      notifBadge.style.display = unread > 0 ? "inline-block" : "none";
+    }
+
+    function copyUid() { navigator.clipboard?.writeText(currentUser.uid); showToast("UID কপি হয়েছে!"); }
+    function switchNav(page) {
+      ["play","matches","results","profile"].forEach(p => {
+        document.getElementById("page-"+p).classList.toggle("active", p===page);
+        document.getElementById("nav-"+p).classList.toggle("active", p===page);
+      });
+      document.getElementById("page-sub").classList.remove("active");
+    }
+    function openSubPage(name) {
+      ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
+      document.getElementById("page-sub").classList.add("active");
+      subTitle.textContent = name.toUpperCase();
+      if (name === "wallet") subContent.innerHTML = `<div class="wallet-hero"><div>৳ ${Number(currentUser.deposit||0)+Number(currentUser.winning||0)}</div><div class="wallet-btns" style="margin-top:10px;"><button class="w-btn light" onclick="openAddMoneyModal()">+ Add Money</button><button class="w-btn ghost" onclick="openWithdrawModal()">↑ Withdraw</button></div></div>`;
+      else if (name === "transactions") subContent.innerHTML = state.transactions.filter(t => t.uid === currentUser.uid).map(t => `<div class="tx-item"><div><strong>${esc(t.method)}</strong><div class="brand-sub">${esc(t.status)}</div></div><strong>৳${t.amount}</strong></div>`).join("") || `<div class="empty-box">খালি</div>`;
+      else if (name === "leaderboard") {
+        const top = [...state.users].sort((a,b) => Number(b.winning||0) - Number(a.winning||0)).slice(0,20);
+        subContent.innerHTML = top.map((u,i) => `<div class="tx-item"><div>#${i+1} <strong>${esc(u.username)}</strong></div><strong>৳${Number(u.winning||0)}</strong></div>`).join("") || `<div class="empty-box">খালি</div>`;
+      } else if (name === "myprofile") {
+        const av = isValidImg(currentUser.avatar) ? currentUser.avatar : getSavedAvatar(currentUser.uid);
+        const avSrc = toImgSrc(av, "");
+        subContent.innerHTML = `<div class="profile-top"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><div class="avatar-wrap" onclick="triggerAvatarUpload()"><div class="avatar">${avSrc?`<img src="${esc(avSrc)}" />`:esc((currentUser.username||'P').slice(0,1).toUpperCase())}</div><span class="avatar-cam">📷</span></div><button type="button" class="btn-green" onclick="triggerAvatarUpload()">ছবি বদলান</button></div><input id="editName" class="input-light" value="${esc(currentUser.username)}" /><input id="editPhone" class="input-light" value="${esc(currentUser.phone||"")}" /><input id="editPass" class="input-light" value="${esc(currentUser.password||"")}" /><button class="btn-grad" onclick="saveProfileEdit()">Save Profile</button></div>`;
+      } else if (name === "rules") subContent.innerHTML = `<div class="profile-top" style="white-space:pre-line;">${esc(state.rules?.br || "")}</div>`;
+      else if (name === "developer") {
+        const d = state.developer || {};
+        subContent.innerHTML = `<div class="profile-top"><h3 style="margin:0 0 8px;">${esc(state.appName || "Royal Bengal tour")}</h3><p style="margin:0 0 10px;color:var(--muted);">${esc(d.about || "Esports tournament platform.")}</p><div class="brand-sub">Email: ${esc(d.email || "-")}</div><div class="brand-sub" style="margin-bottom:12px;">WhatsApp: ${esc(d.whatsapp || "-")}</div>${d.whatsapp ? `<button class="btn-grad" onclick="openExternalUrl('${esc(d.whatsapp)}')">Contact Developer</button>` : ""}</div>`;
+      } else subContent.innerHTML = `<div class="profile-top"><strong>${esc(currentUser.username)}</strong><div class="brand-sub">${esc(currentUser.email)}</div></div>`;
+    }
+
+    async function saveProfileEdit() {
+      await pullCloudState(true);
+      const u = state.users.find(x => x.uid === currentUser.uid); if (!u) return;
+      u.username = editName.value.trim() || u.username; u.phone = editPhone.value.trim() || u.phone; u.password = editPass.value || u.password;
+      currentUser = u; await saveState(state, "প্রোফাইল সেভ হয়েছে!"); renderAll();
+    }
+
+    function openAddMoneyModal() { openModal(`<h3 style="margin:0 0 8px;">Add Money</h3><div class="brand-sub" style="margin-bottom:8px;">bKash: ${esc(state.paymentNumbers.bkash)} · Nagad: ${esc(state.paymentNumbers.nagad)}</div><input id="manualAmt" type="number" class="input-light" placeholder="Amount" /><input id="manualTrx" class="input-light" placeholder="TxnID" /><button class="btn-grad" onclick="submitManualAddMoney()">Submit</button>`); }
+    async function submitManualAddMoney() {
+      const amount = Number(manualAmt.value||0), trxId = manualTrx.value.trim(); if (!amount || !trxId) return alert("তথ্য দিন।");
+      await pullCloudState(true);
+      state.transactions.unshift({ id: "TX"+Date.now(), uid: currentUser.uid, username: currentUser.username, type: "add_money", method: "bKash", amount, trxId, status: "pending", createdAt: new Date().toISOString().slice(0,16) });
+      await saveState(state, "রিকোয়েস্ট পাঠানো হয়েছে!"); closeModal();
+    }
+    function openWithdrawModal() { openModal(`<h3 style="margin:0 0 8px;">Withdraw</h3><input id="wdNumber" class="input-light" placeholder="Number" /><input id="wdAmount" type="number" class="input-light" placeholder="Amount" /><button class="btn-grad" onclick="submitWithdraw()">Request</button>`); }
+    async function submitWithdraw() {
+      const number = wdNumber.value.trim(), amount = Number(wdAmount.value||0); if (!number || amount < (state.minWithdraw||100)) return alert("সঠিক তথ্য দিন।");
+      await pullCloudState(true);
+      const u = state.users.find(x => x.uid === currentUser.uid); if (!u || Number(u.winning||0) < amount) return alert("ব্যালেন্স কম।");
+      u.winning = Number(u.winning||0) - amount;
+      state.transactions.unshift({ id: "TX"+Date.now(), uid: u.uid, username: u.username, type: "withdraw", method: "bKash", amount, trxId: number, status: "pending", createdAt: new Date().toISOString().slice(0,16) });
+      currentUser = u; await saveState(state, "Withdraw জমা হয়েছে!"); closeModal(); renderAll();
+    }
+    async function openNotificationsModal() {
+      const list = currentUser.notifications || [];
+      openModal(`<h3 style="margin:0 0 8px;">Notifications</h3>${list.map(n => `<div class="tx-item"><div><strong>${esc(n.text)}</strong><div class="brand-sub">${esc(n.time||"")}</div></div></div>`).join("") || `<div class="empty-box">খালি</div>`}`);
+      if (list.some(n => !n.read)) {
+        await pullCloudState(true);
+        const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
+        if (u && Array.isArray(u.notifications)) {
+          u.notifications = u.notifications.map(n => ({ ...n, read: true }));
+          currentUser = u;
+          await saveState(state);
+          renderProfile();
+        }
+      }
+    }
+    function openSupportModal() { openModal(`<h3>Support</h3><button class="btn-grad" onclick="openExternalUrl('${esc(normalizeTelegramUrl(state.supportUrl||state.telegramUrl))}')">Open</button>`); }
+    function openForgotModal() { openModal(`<h3>Forgot Password</h3><button class="btn-grad" onclick="openExternalUrl('${esc(normalizeTelegramUrl(state.telegramUrl))}')">Contact Admin</button>`); }
+    function openModal(html) { modalSheet.innerHTML = html; modalBackdrop.classList.add("open"); }
+    function closeModal() { modalBackdrop.classList.remove("open"); }
+
+    applyTheme(safeGet(THEME_KEY) || "auto");
+    renderLogo();
+    const activeUser = getCurrentUser();
+    if (activeUser) enterApp(activeUser); else switchAuth("signin");
+    pullCloudState(true).then(() => { if (getCurrentUser()) renderAll(); else renderLogo(); });
+    setInterval(() => { if (!isUploadingPhoto && !modalBackdrop.classList.contains("open")) pullCloudState(false).then(() => { if (currentUser) renderAll(); }); }, 15000);
   </script>
 </body>
 </html>
