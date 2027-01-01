@@ -88,7 +88,7 @@
 
     <div class="nav-bar">
       <button type="button" class="nav-tab active" data-tab="dash" onclick="switchTab('dash')">Dashboard</button>
-      <button type="button" class="nav-tab admin-only" data-tab="modes" onclick="switchTab('modes')">Modes &amp; Logos</button>
+      <button type="button" class="nav-tab" data-tab="modes" onclick="switchTab('modes')">Modes &amp; Logos</button>
       <button type="button" class="nav-tab" data-tab="matches" onclick="switchTab('matches')">Matches &amp; Room</button>
       <button type="button" class="nav-tab" data-tab="results" onclick="switchTab('results')">Results Auto</button>
       <button type="button" class="nav-tab" data-tab="payments" onclick="switchTab('payments')">Deposits &amp; Withdraw</button>
@@ -102,7 +102,7 @@
       <div class="card">
         <h3 style="margin:0 0 8px;">Quick Actions</h3>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn" onclick="switchTab('modes')">Modes &amp; Logos</button>
+          <button type="button" class="btn" onclick="switchTab('modes')">Modes &amp; Logo Edit</button>
           <button type="button" class="btn" onclick="switchTab('matches')">+ নতুন ম্যাচ তৈরি</button>
           <button type="button" class="btn ok" onclick="switchTab('payments')">Pending পেমেন্ট চেক</button>
           <button type="button" class="btn ghost" onclick="switchTab('results')">রেজাল্ট পাবলিশ</button>
@@ -131,7 +131,7 @@
 
     <section id="tab-matches" class="panel">
       <div class="card">
-        <h3 style="margin:0 0 10px;">নতুন ম্যাচ তৈরি করুন</h3>
+        <h3 style="margin:0 0 10px;">নতুন ম্যাচ তৈরি করুন (যেকোনো Mode-এ)</h3>
         <div class="grid-2">
           <div><label>Mode</label><select id="mMode"></select></div>
           <div><label>Match No (#)</label><input id="mNo" placeholder="98210" /></div>
@@ -419,7 +419,7 @@
         headers: getAuthHeaders({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
         body: file
       });
-      if (!upRes.ok) throw new Error("Storage upload failed");
+      if (!upRes.ok) throw new Error("Upload failed");
       return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
     }
 
@@ -454,7 +454,7 @@
         const url = await uploadToStorage(file, "mode");
         document.getElementById("newModeImg").value = url;
         toast("Mode Logo আপলোড হয়েছে");
-      } catch { alert("Storage-এ আপলোড করা যায়নি; Direct URL বসিয়ে দিন।"); }
+      } catch { alert("Upload ব্যর্থ; URL বসিয়ে দিন।"); }
     }
 
     async function addNewMode() {
@@ -653,12 +653,8 @@
       if (u && t.type === "add_money") {
         u.deposit = Number(u.deposit || 0) + Number(t.amount || 0);
         u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + Number(t.amount || 0);
-        u.notifications = u.notifications || [];
-        u.notifications.unshift({ text: `${esc(t.method)} ডিপোজিট ৳${t.amount} অ্যাপ্রুভ হয়েছে।`, time: new Date().toLocaleString(), read: false });
       } else if (u && t.type === "withdraw") {
         u.lifetimeWithdraw = Number(u.lifetimeWithdraw || 0) + Number(t.amount || 0);
-        u.notifications = u.notifications || [];
-        u.notifications.unshift({ text: `${esc(t.method)} উইথড্র ৳${t.amount} কমপ্লিট হয়েছে।`, time: new Date().toLocaleString(), read: false });
       }
       await pushState("ট্রানজেকশন অ্যাপ্রুভ হয়েছে");
     }
