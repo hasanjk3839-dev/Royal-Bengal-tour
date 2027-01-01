@@ -670,7 +670,12 @@
       const sliders = Array.isArray(p.sliders) && p.sliders.length ? p.sliders.map(s => ({ ...(s || {}), img: isValidImg(s?.img) ? s.img : b.sliders[0].img })) : b.sliders;
       return {
         ...b, ...p, telegramUrl: normalizeTelegramUrl(p.telegramUrl || b.telegramUrl), supportUrl: normalizeTelegramUrl(p.supportUrl || b.supportUrl),
-        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) }, notice: { ...b.notice, ...(p.notice || {}) }, rules: { ...b.rules, ...(p.rules || {}) }, developer: { ...b.developer, ...(p.developer || {}) },
+        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
+        noticeBoard: { ...(p.noticeBoard || {}) },
+        notice: (p.noticeBoard && typeof p.noticeBoard === "object" && (String(p.noticeBoard.body || "").trim() || p.noticeBoard.enabled === false))
+          ? { ...b.notice, ...(p.notice || {}), ...p.noticeBoard }
+          : { ...b.notice, ...(p.notice || {}) },
+        rules: { ...b.rules, ...(p.rules || {}) }, developer: { ...b.developer, ...(p.developer || {}) },
         logoUrl: isValidImg(p.logoUrl) ? p.logoUrl : b.logoUrl, sliders, modes: [...mergedDefault, ...extraModes],
         users: Array.isArray(p.users) ? p.users.filter(Boolean) : [], matches: Array.isArray(p.matches) ? p.matches.filter(Boolean) : [],
         results: Array.isArray(p.results) ? p.results.filter(Boolean) : [], transactions: Array.isArray(p.transactions) ? p.transactions.filter(Boolean) : []
@@ -724,6 +729,10 @@
         const remoteCandidate = extractNoticeCandidate(row.data);
         if (remoteCandidate) {
           normalized.notice = { ...(normalized.notice || {}), ...remoteCandidate };
+        }
+        if (row.data?.noticeBoard && typeof row.data.noticeBoard === "object") {
+          normalized.noticeBoard = { ...row.data.noticeBoard };
+          normalized.notice = { ...(normalized.notice || {}), ...row.data.noticeBoard };
         }
         const cleanRemoteLogo = isHttpsUrl(row.logo_url) ? row.logo_url.trim() : normalized.logoUrl;
         safeSet(LOGO_KEY, cleanRemoteLogo); normalized.logoUrl = cleanRemoteLogo;
