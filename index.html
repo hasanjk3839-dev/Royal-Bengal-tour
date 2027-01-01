@@ -777,17 +777,41 @@
     function parseMatchStartTime(match) {
       const raw = String(match?.matchTime || match?.time || "").trim();
       if (!raw) return NaN;
-      let t = Date.parse(raw.replace(" ", "T"));
-      if (!Number.isNaN(t)) return t;
-      const m12 = raw.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
-      if (m12) {
-        let hr = Number(m12[2]) % 12;
-        if (m12[5].toUpperCase() === "PM") hr += 12;
-        const iso = `${m12[1]}T${String(hr).padStart(2,"0")}:${m12[3]}:${String(Number(m12[4]||0)).padStart(2,"0")}`;
-        t = Date.parse(iso);
-        if (!Number.isNaN(t)) return t;
+
+      // 1) Full date + 12h/24h time: YYYY-MM-DD HH:MM(:SS) [AM/PM]
+      const mFull = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+      if (mFull) {
+        let hr = Number(mFull[4]);
+        const min = Number(mFull[5]);
+        const sec = Number(mFull[6] || 0);
+        const mer = (mFull[7] || "").toUpperCase();
+        if (mer === "PM" && hr < 12) hr += 12;
+        if (mer === "AM" && hr === 12) hr = 0;
+        const dt = new Date(Number(mFull[1]), Number(mFull[2]) - 1, Number(mFull[3]), hr, min, sec, 0);
+        if (!Number.isNaN(dt.getTime())) return dt.getTime();
       }
-      return NaN;
+
+      // 2) Time-only string like "7:30 pm", "07:30 PM", "19:30"
+      const mTimeOnly = raw.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+      if (mTimeOnly) {
+        let hr = Number(mTimeOnly[1]);
+        const min = Number(mTimeOnly[2]);
+        const sec = Number(mTimeOnly[3] || 0);
+        const mer = (mTimeOnly[4] || "").toUpperCase();
+        if (mer === "PM" && hr < 12) hr += 12;
+        if (mer === "AM" && hr === 12) hr = 0;
+        const now = new Date();
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hr, min, sec, 0);
+        // যদি আজকের ওই সময় ইতিমধ্যে পার হয়ে গিয়ে থাকে, তবে আগামীকালের ওই সময় ধরুন
+        if (dt.getTime() <= now.getTime() - 60000) {
+          dt.setDate(dt.getDate() + 1);
+        }
+        return dt.getTime();
+      }
+
+      // 3) Fallback ISO/native parse
+      const t = Date.parse(raw.replace(" ", "T"));
+      return Number.isNaN(t) ? NaN : t;
     }
 
     function getMatchTargetMs(match) {
@@ -809,9 +833,10 @@
       const h = Math.floor(diffSec / 3600);
       const m = Math.floor((diffSec % 3600) / 60);
       const s = diffSec % 60;
-      return h > 0
-        ? `STARTS IN ${String(h).padStart(2,"0")}h:${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`
-        : `STARTS IN ${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`;
+      if (h > 0) {
+        return `STARTS IN ${h}h ${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`;
+      }
+      return `STARTS IN ${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`;
     }
 
     function tickArenaTimers() {
