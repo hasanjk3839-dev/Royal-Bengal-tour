@@ -33,7 +33,7 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(90px, 1fr)); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(84px, 1fr)); gap: 8px; }
     label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0 0 5px; text-transform: uppercase; }
     input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none; }
     textarea { min-height: 82px; resize: vertical; }
@@ -56,6 +56,7 @@
     .ocr-table th, .ocr-table td { border: 1px solid var(--border); padding: 6px; text-align: left; }
     .ocr-table th { background: var(--surface-2); color: var(--muted); }
     .ocr-table input { margin-bottom: 0; padding: 6px 8px; font-size: 12px; }
+    .calc-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-weight: 800; color: #4ade80; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -148,31 +149,41 @@
     <section id="tab-results" class="panel">
       <div class="card">
         <h3 style="margin:0 0 6px;">Position Bonus Rules (ডিফল্ট: 90, 70, 40, 30, 20)</h3>
-        <p class="muted" style="margin:0 0 10px;">মোট টাকা = Position Bonus + (Kills × ম্যাচের Per Kill)। স্কোয়াড হলে বোনাস ভাগ হবে কি না তাও বেছে নিন।</p>
+        <p class="muted" style="margin:0 0 10px;">মোট টাকা = Position Bonus + (Kills × Per Kill)। যেমন: Rank 1 + 6 Kills × ৳10 = ৳150।</p>
         <div class="grid-5">
-          <div><label>#1 (৳)</label><input id="rb1" type="number" value="90" onchange="recalcOcrRows()" /></div>
-          <div><label>#2 (৳)</label><input id="rb2" type="number" value="70" onchange="recalcOcrRows()" /></div>
-          <div><label>#3 (৳)</label><input id="rb3" type="number" value="40" onchange="recalcOcrRows()" /></div>
-          <div><label>#4 (৳)</label><input id="rb4" type="number" value="30" onchange="recalcOcrRows()" /></div>
-          <div><label>#5 (৳)</label><input id="rb5" type="number" value="20" onchange="recalcOcrRows()" /></div>
+          <div><label>#1 (৳)</label><input id="rb1" type="number" value="90" oninput="recalcAllResultViews()" /></div>
+          <div><label>#2 (৳)</label><input id="rb2" type="number" value="70" oninput="recalcAllResultViews()" /></div>
+          <div><label>#3 (৳)</label><input id="rb3" type="number" value="40" oninput="recalcAllResultViews()" /></div>
+          <div><label>#4 (৳)</label><input id="rb4" type="number" value="30" oninput="recalcAllResultViews()" /></div>
+          <div><label>#5 (৳)</label><input id="rb5" type="number" value="20" oninput="recalcAllResultViews()" /></div>
         </div>
         <div class="grid-2">
           <div>
             <label>Squad Position Bonus Mode</label>
-            <select id="rSquadBonusMode" onchange="recalcOcrRows()">
-              <option value="split">Split Across Squad (ভাগ করে দেওয়া)</option>
+            <select id="rSquadBonusMode" onchange="recalcAllResultViews()">
               <option value="per_player">Per Player (প্রত্যেক প্লেয়ারকে আলাদা)</option>
+              <option value="split">Split Across Squad (ভাগ করে দেওয়া)</option>
             </select>
           </div>
           <div style="display:flex;align-items:flex-end;">
             <button type="button" class="btn ghost" style="width:100%;margin-bottom:10px;" onclick="saveRankBonusRules()">Save Bonus Rules</button>
           </div>
         </div>
+
+        <div class="editor-box">
+          <div style="font-weight:800;font-size:12px;margin-bottom:8px;">⚡ Quick Formula Calculator</div>
+          <div class="grid-3">
+            <div><label>Rank</label><input id="calcRank" type="number" min="1" value="1" oninput="updateQuickCalcPreview()" style="margin-bottom:0;" /></div>
+            <div><label>Kills</label><input id="calcKills" type="number" min="0" value="6" oninput="updateQuickCalcPreview()" style="margin-bottom:0;" /></div>
+            <div><label>Per Kill (৳)</label><input id="calcPerKill" type="number" min="0" value="10" oninput="updateQuickCalcPreview()" style="margin-bottom:0;" /></div>
+          </div>
+          <div class="calc-box" id="calcResultText" style="margin-top:8px;">Rank #1 Bonus: ৳90 + Kills (6 × ৳10 = ৳60) = ৳150</div>
+        </div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 6px;">📸 Screenshot Scoreboard Reader (Auto Points &amp; Standings)</h3>
-        <p class="muted" style="margin:0 0 10px;">Free Fire স্কোরবোর্ডের ১ বা একাধিক ছবি দিন (Rank 1–11)। পড়ার পর টেবিলে নাম/UID/কিল ঠিক করে নিচে বসান।</p>
+        <h3 style="margin:0 0 6px;">📸 Screenshot Scoreboard Reader (Auto Points &amp; Name Match)</h3>
+        <p class="muted" style="margin:0 0 10px;">স্ক্রিনশট আপলোড করলে নাম/UID ঠিক রেখে র‍্যাংক ও কিল সাজাবে। প্রয়োজনে টেবিলে নাম/UID/কিল এডিট করুন।</p>
         <input id="rScreenshotFiles" type="file" accept="image/*" multiple onchange="runScreenshotOcr(event)" />
         <div class="muted" id="ocrStatusText" style="margin-bottom:8px;">Ready for screenshot upload</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -182,7 +193,7 @@
         <div class="ocr-table-wrap">
           <table class="ocr-table">
             <thead>
-              <tr><th>Rank</th><th>IGN (Screenshot)</th><th>Matched UID</th><th>Kills</th><th>Bonus</th><th>Total (৳)</th><th></th></tr>
+              <tr><th>Rank</th><th>IGN (Name)</th><th>UID</th><th>Kills</th><th>Bonus</th><th>Total (৳)</th><th></th></tr>
             </thead>
             <tbody id="ocrRowsBody"></tbody>
           </table>
@@ -192,11 +203,12 @@
       <div class="card">
         <h3 style="margin:0 0 10px;">রেজাল্ট পাবলিশ (Auto Prize &amp; Standings)</h3>
         <div class="grid-2">
-          <div><label>Select Match</label><select id="rMatchSelect" onchange="recalcOcrRows()"></select></div>
+          <div><label>Select Match</label><select id="rMatchSelect" onchange="syncCalcPerKillWithMatch();recalcAllResultViews();"></select></div>
           <div><label>Played Date/Time</label><input id="rPlayedAt" placeholder="2027-01-01 03:20 PM" /></div>
         </div>
         <label>Player Standings (প্রতি লাইনে: UID, Name, Rank, Kills, ExtraBonus)</label>
-        <textarea id="rRowsInput" placeholder="345560, meiusis, 1, 5, 90&#10;123456, Player2, 2, 3, 70"></textarea>
+        <textarea id="rRowsInput" oninput="recalcAllResultViews()" placeholder="345560, meiusis, 1, 6, 90&#10;123456, Player2, 2, 5, 70"></textarea>
+        <div class="calc-box" id="textareaPreviewText" style="margin-bottom:10px;">Preview: Ready</div>
         <button type="button" class="btn ok" onclick="publishResultAuto()">Publish &amp; Auto-Credit Winners</button>
       </div>
       <div id="adminResultsList"></div>
@@ -292,7 +304,7 @@
         supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
         minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
-        rankBonuses: DEFAULT_RANK_BONUSES, squadBonusMode: "split",
+        rankBonuses: DEFAULT_RANK_BONUSES, squadBonusMode: "per_player",
         adminAuth: { adminId: "rbt_admin", adminPass: "rbt2027" },
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
@@ -308,7 +320,7 @@
       return {
         ...b, ...p,
         rankBonuses: rb,
-        squadBonusMode: p.squadBonusMode === "per_player" ? "per_player" : "split",
+        squadBonusMode: p.squadBonusMode === "split" ? "split" : "per_player",
         paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
         adminAuth: { adminId: p.adminAuth?.adminId || b.adminAuth.adminId, adminPass: p.adminAuth?.adminPass || b.adminAuth.adminPass },
         rules: { ...b.rules, ...(p.rules || {}) },
@@ -326,13 +338,16 @@
     let ocrRows = [];
     let bonusInputsInitialized = false;
 
-    function getRankBonusList() {
-      const ids = ["rb1","rb2","rb3","rb4","rb5"];
-      const vals = ids.map((id, i) => {
+    function getRankBonusArray() {
+      const fallback = Array.isArray(state.rankBonuses) && state.rankBonuses.length === 5
+        ? state.rankBonuses.map(n => Number(n || 0))
+        : DEFAULT_RANK_BONUSES;
+      return ["rb1","rb2","rb3","rb4","rb5"].map((id, i) => {
         const el = document.getElementById(id);
-        return el && el.value !== "" ? Number(el.value) : (state.rankBonuses?.[i] ?? DEFAULT_RANK_BONUSES[i]);
+        if (!el || el.value === "") return fallback[i];
+        const num = Number(el.value);
+        return Number.isFinite(num) ? num : fallback[i];
       });
-      return vals;
     }
 
     function syncBonusInputsFromState() {
@@ -340,14 +355,64 @@
       const rb = state.rankBonuses || DEFAULT_RANK_BONUSES;
       ["rb1","rb2","rb3","rb4","rb5"].forEach((id, i) => { const el = document.getElementById(id); if (el) el.value = rb[i] ?? DEFAULT_RANK_BONUSES[i]; });
       const sel = document.getElementById("rSquadBonusMode");
-      if (sel) sel.value = state.squadBonusMode || "split";
+      if (sel) sel.value = state.squadBonusMode || "per_player";
       bonusInputsInitialized = true;
     }
 
+    function getSelectedMatchPerKill() {
+      const matchId = document.getElementById("rMatchSelect")?.value;
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      const pk = Number(m?.perKill);
+      return Number.isFinite(pk) && pk > 0 ? pk : 10;
+    }
+
+    function syncCalcPerKillWithMatch() {
+      const calcEl = document.getElementById("calcPerKill");
+      if (calcEl) calcEl.value = getSelectedMatchPerKill();
+    }
+
+    function calculatePlayerPayout({ rank, kills, perKill, squadCount = 1, mode = "per_player", manualBonus = null }) {
+      const rk = Math.max(1, Number(rank || 1));
+      const kl = Math.max(0, Number(kills || 0));
+      const pk = Math.max(0, Number(perKill ?? 10));
+      const bonuses = getRankBonusArray();
+      const baseRankBonus = rk <= 5 ? Number(bonuses[rk - 1] || 0) : 0;
+
+      let posBonus = baseRankBonus;
+      if (manualBonus !== null && manualBonus !== "" && Number.isFinite(Number(manualBonus))) {
+        posBonus = Number(manualBonus);
+      } else if (mode === "split" && squadCount > 1) {
+        posBonus = Math.round(baseRankBonus / squadCount);
+      }
+
+      const killPrize = kl * pk;
+      const total = posBonus + killPrize;
+      return { rank: rk, kills: kl, perKill: pk, posBonus, killPrize, total };
+    }
+
+    function updateQuickCalcPreview() {
+      const rank = Number(document.getElementById("calcRank")?.value || 1);
+      const kills = Number(document.getElementById("calcKills")?.value || 0);
+      const perKill = Number(document.getElementById("calcPerKill")?.value ?? getSelectedMatchPerKill());
+      const mode = document.getElementById("rSquadBonusMode")?.value || "per_player";
+      const res = calculatePlayerPayout({ rank, kills, perKill, squadCount: 1, mode });
+      const out = document.getElementById("calcResultText");
+      if (out) {
+        out.textContent = `Rank #${res.rank} Bonus: ৳${res.posBonus} + Kills (${res.kills} × ৳${res.perKill} = ৳${res.killPrize}) = ৳${res.total}`;
+      }
+    }
+
     async function saveRankBonusRules() {
-      state.rankBonuses = getRankBonusList();
-      state.squadBonusMode = document.getElementById("rSquadBonusMode")?.value === "per_player" ? "per_player" : "split";
+      state.rankBonuses = getRankBonusArray();
+      state.squadBonusMode = document.getElementById("rSquadBonusMode")?.value === "split" ? "split" : "per_player";
       await pushState("Position Bonus Rules সেভ হয়েছে");
+    }
+
+    function cleanIgnName(raw) {
+      return String(raw || "")
+        .replace(/[^\x20-\x7E\u0980-\u09FF•·\-_!?.~| ]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
     function matchUserByIgn(ign, matchObj) {
@@ -365,53 +430,74 @@
       return u ? String(u.uid) : "";
     }
 
-    function computeRowBonusesAndTotals() {
-      const rb = getRankBonusList();
-      const mode = document.getElementById("rSquadBonusMode")?.value || "split";
-      const matchId = document.getElementById("rMatchSelect")?.value;
-      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
-      const perKill = Number(m?.perKill ?? 10);
-
+    function computeOcrRowsWithPayout() {
+      const mode = document.getElementById("rSquadBonusMode")?.value || "per_player";
+      const perKill = getSelectedMatchPerKill();
       const rankCounts = {};
       ocrRows.forEach(r => { const rk = Number(r.rank || 0); if (rk >= 1 && rk <= 5) rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
 
       return ocrRows.map(r => {
-        const rk = Number(r.rank || 0);
-        const kills = Number(r.kills || 0);
-        const rawPos = (rk >= 1 && rk <= 5) ? Number(rb[rk - 1] || 0) : 0;
-        const cnt = Math.max(1, rankCounts[rk] || 1);
-        const bonus = mode === "split" ? Math.round(rawPos / cnt) : rawPos;
-        const total = kills * perKill + bonus;
-        return { ...r, bonus, total };
+        const rk = Math.max(1, Number(r.rank || 1));
+        const kills = Math.max(0, Number(r.kills || 0));
+        const squadCount = Math.max(1, rankCounts[rk] || 1);
+        const calc = calculatePlayerPayout({ rank: rk, kills, perKill, squadCount, mode });
+        return { ...r, rank: rk, kills, bonus: calc.posBonus, total: calc.total };
       });
     }
 
     function renderOcrRows() {
-      const computed = computeRowBonusesAndTotals();
+      const computed = computeOcrRowsWithPayout();
       const tb = document.getElementById("ocrRowsBody");
       if (!tb) return;
       tb.innerHTML = computed.map((r, i) => `
         <tr>
-          <td style="width:62px;"><input type="number" min="1" value="${esc(r.rank)}" onchange="ocrRows[${i}].rank=Number(this.value||1);renderOcrRows();" /></td>
+          <td style="width:62px;"><input type="number" min="1" value="${esc(r.rank)}" onchange="ocrRows[${i}].rank=Number(this.value||1);recalcAllResultViews();" /></td>
           <td><input value="${esc(r.name)}" onchange="ocrRows[${i}].name=this.value;" /></td>
           <td style="width:105px;"><input value="${esc(r.uid)}" placeholder="UID" onchange="ocrRows[${i}].uid=this.value.trim();" /></td>
-          <td style="width:68px;"><input type="number" min="0" value="${esc(r.kills)}" onchange="ocrRows[${i}].kills=Number(this.value||0);renderOcrRows();" /></td>
+          <td style="width:68px;"><input type="number" min="0" value="${esc(r.kills)}" onchange="ocrRows[${i}].kills=Number(this.value||0);recalcAllResultViews();" /></td>
           <td style="width:66px;">৳${r.bonus}</td>
           <td style="width:74px;"><strong style="color:#4ade80;">৳${r.total}</strong></td>
-          <td style="width:42px;"><button type="button" class="btn bad" style="padding:5px 8px;" onclick="ocrRows.splice(${i},1);renderOcrRows();">✕</button></td>
+          <td style="width:42px;"><button type="button" class="btn bad" style="padding:5px 8px;" onclick="ocrRows.splice(${i},1);recalcAllResultViews();">✕</button></td>
         </tr>
       `).join("") || `<tr><td colspan="7" class="muted" style="text-align:center;">কোনো রো নেই — স্ক্রিনশট আপলোড করুন বা + Row চাপুন।</td></tr>`;
     }
 
-    function recalcOcrRows() { renderOcrRows(); }
-    function addOcrRow() { ocrRows.push({ rank: 1, name: "", uid: "", kills: 0 }); renderOcrRows(); }
+    function updateTextareaPreview() {
+      const el = document.getElementById("textareaPreviewText");
+      if (!el) return;
+      const perKill = getSelectedMatchPerKill();
+      const rb = getRankBonusArray();
+      const lines = (document.getElementById("rRowsInput")?.value || "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { el.textContent = `Preview: Per Kill ৳${perKill} · Rank Bonus [${rb.join(", ")}]`; return; }
+      let sum = 0;
+      lines.forEach(line => {
+        const p = line.split(",").map(s => s.trim());
+        const rk = Math.max(1, Number(p[2] || 1));
+        const kl = Math.max(0, Number(p[3] || 0));
+        const bonus = (p[4] !== undefined && p[4] !== "" && Number.isFinite(Number(p[4]))) ? Number(p[4]) : (rk <= 5 ? rb[rk - 1] : 0);
+        sum += kl * perKill + bonus;
+      });
+      el.textContent = `Preview: ${lines.length} Players · Per Kill ৳${perKill} · Total Payout: ৳${sum}`;
+    }
+
+    function recalcAllResultViews() {
+      renderOcrRows();
+      updateQuickCalcPreview();
+      updateTextareaPreview();
+    }
+
+    function addOcrRow() {
+      ocrRows.push({ rank: 1, name: "", uid: "", kills: 0 });
+      recalcAllResultViews();
+    }
 
     function applyOcrToTextarea() {
-      const computed = computeRowBonusesAndTotals();
+      const computed = computeOcrRowsWithPayout();
       if (!computed.length) return alert("আগে রো বা স্ক্রিনশট যোগ করুন।");
       document.getElementById("rRowsInput").value = computed
-        .map(r => `${r.uid || ""}, ${r.name || "Player"}, ${r.rank || 1}, ${r.kills || 0}, ${r.bonus || 0}`)
+        .map(r => `${r.uid || ""}, ${cleanIgnName(r.name) || "Player"}, ${r.rank || 1}, ${r.kills || 0}, ${r.bonus || 0}`)
         .join("\n");
+      updateTextareaPreview();
       toast("Standings Box-এ সাজানো হয়েছে");
     }
 
@@ -428,7 +514,7 @@
         const killMatch = line.match(/(\d+)\s*(?:eliminat|elim|kill|k\b)/i);
         if (killMatch) {
           const kills = Number(killMatch[1] || 0);
-          const name = line.slice(0, killMatch.index).replace(/^[\d#.\-•|:\s]+/, "").trim();
+          const name = cleanIgnName(line.slice(0, killMatch.index).replace(/^[\d#.\-•|:\s]+/, ""));
           if (name.length >= 2) {
             parsed.push({ rank: curRank, name, uid: matchUserByIgn(name, matchObj), kills });
           }
@@ -458,7 +544,7 @@
 
       if (collected.length) {
         ocrRows = collected;
-        renderOcrRows();
+        recalcAllResultViews();
         applyOcrToTextarea();
         statusEl.textContent = `${collected.length}টি প্লেয়ার রো পাওয়া গেছে — যাচাই করে Publish করুন।`;
         toast("স্ক্রিনশট থেকে পয়েন্ট সাজানো হয়েছে");
@@ -712,7 +798,8 @@
       const prevVal = sel.value;
       sel.innerHTML = state.matches.map(m => `<option value="${esc(m.id)}">#${esc(m.matchNo||m.id)} - ${esc(m.title)}</option>`).join("");
       if (prevVal && state.matches.some(m => String(m.id) === String(prevVal))) sel.value = prevVal;
-      renderOcrRows();
+      syncCalcPerKillWithMatch();
+      recalcAllResultViews();
       document.getElementById("adminResultsList").innerHTML = state.results.map(r => `
         <div class="row-card"><div class="row-top"><div><strong>#${esc(r.matchNo||r.matchId)} · ${esc(r.title)}</strong><div class="muted">Players: ${(r.players||[]).length} · ${esc(r.playedAt||"")}</div></div><span class="pill ok">Published</span></div></div>
       `).join("") || `<div class="muted">কোনো রেজাল্ট নেই।</div>`;
@@ -722,18 +809,19 @@
       const matchId = document.getElementById("rMatchSelect").value;
       const m = state.matches.find(x => String(x.id) === String(matchId));
       if (!m) return alert("ম্যাচ নির্বাচন করুন।");
-      const rb = getRankBonusList();
+      const rb = getRankBonusArray();
+      const perKill = Number(m.perKill ?? 10);
       const lines = document.getElementById("rRowsInput").value.split("\n").map(l => l.trim()).filter(Boolean);
       const players = lines.map((line, i) => {
         const parts = line.split(",").map(s => s.trim());
         const uid = parts[0] || "";
         const u = state.users.find(x => String(x.uid) === String(uid));
-        const name = parts[1] || u?.username || `Player ${i+1}`;
-        const rank = Number(parts[2] || (i+1));
-        const kills = Number(parts[3] || 0);
-        const defaultBonus = (rank >= 1 && rank <= 5) ? Number(rb[rank - 1] || 0) : 0;
-        const bonus = (parts[4] !== undefined && parts[4] !== "") ? Number(parts[4]) : defaultBonus;
-        const won = kills * Number(m.perKill || 0) + bonus;
+        const name = cleanIgnName(parts[1]) || u?.username || `Player ${i+1}`;
+        const rank = Math.max(1, Number(parts[2] || (i+1)));
+        const kills = Math.max(0, Number(parts[3] || 0));
+        const manualBonus = (parts[4] !== undefined && parts[4] !== "" && Number.isFinite(Number(parts[4]))) ? Number(parts[4]) : null;
+        const calc = calculatePlayerPayout({ rank, kills, perKill, squadCount: 1, mode: "per_player", manualBonus });
+        const won = calc.total;
         if (u) {
           u.winning = Number(u.winning || 0) + won;
           u.lifetimeWinning = Number(u.lifetimeWinning || 0) + won;
