@@ -172,7 +172,7 @@
 
     <main id="page-play" class="page active">
       <div class="slider-box" id="sliderBox" onclick="openSliderLink()">
-        <img id="sliderImg" src="" alt="Banner" />
+        <img id="sliderImg" src="" alt="Banner" decoding="async" loading="eager" />
         <div class="slider-overlay">
           <strong id="sliderTitle" style="font-size:17px;">কিভাবে টাকা এড করবেন</strong>
           <span class="watch-pill">▶ WATCH NOW</span>
@@ -299,6 +299,37 @@
       return h;
     };
 
+    function normalizeTelegramUrl(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return "https://t.me/";
+      if (/^tg:\/\//i.test(s)) {
+        const m = s.match(/domain=([^&]+)/i);
+        if (m?.[1]) return `https://t.me/${decodeURIComponent(m[1]).replace(/^@/, "")}`;
+        const join = s.match(/invite=([^&]+)/i);
+        if (join?.[1]) return `https://t.me/+${decodeURIComponent(join[1])}`;
+        return "https://t.me/";
+      }
+      if (s.startsWith("@")) return `https://t.me/${s.slice(1)}`;
+      if (/^t\.me\//i.test(s) || /^telegram\.me\//i.test(s)) return `https://${s}`;
+      if (/^https?:\/\//i.test(s)) return s;
+      return `https://t.me/${s.replace(/^\/+/, "")}`;
+    }
+
+    function openExternalUrl(raw) {
+      const url = normalizeTelegramUrl(raw);
+      if (!url) return;
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
     let isPushingCloud = false, isUploadingPhoto = false, toastTimer = null;
     const isHttpsUrl = v => /^https?:\/\//i.test(String(v || "").trim());
     const isDataUrl = v => /^data:image\//i.test(String(v || "").trim());
@@ -306,8 +337,9 @@
     const withCacheBust = (url, ver) => {
       const s = String(url || "").trim();
       if (!isHttpsUrl(s)) return s;
-      const v = encodeURIComponent(String(ver || safeGet(LOCAL_UPDATED_KEY) || Date.now()));
-      return `${s}${s.includes("?") ? "&" : "?"}v=${v}`;
+      const v = String(ver || safeGet(LOCAL_UPDATED_KEY) || "").trim();
+      if (!v) return s;
+      return `${s}${s.includes("?") ? "&" : "?"}v=${encodeURIComponent(v)}`;
     };
     const toImgSrc = (raw, fallback) => {
       if (isDataUrl(raw)) return String(raw).trim();
@@ -357,6 +389,8 @@
         : b.sliders;
       return {
         ...b, ...p,
+        telegramUrl: normalizeTelegramUrl(p.telegramUrl || b.telegramUrl),
+        supportUrl: normalizeTelegramUrl(p.supportUrl || b.supportUrl),
         paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
         rules: { ...b.rules, ...(p.rules || {}) },
         developer: { ...b.developer, ...(p.developer || {}) },
@@ -370,6 +404,17 @@
     }
 
     function loadState() { try { return normalizeState(JSON.parse(safeGet(SYNC_KEY) || "null")); } catch { return defaultState(); } }
+
+    function preloadImages(urls) {
+      const seen = new Set();
+      urls.forEach(u => {
+        if (!isValidImg(u) || seen.has(u)) return;
+        seen.add(u);
+        const im = new Image();
+        im.decoding = "async";
+        im.src = toImgSrc(u, ASSETS_BASE + "/logo.jpg");
+      });
+    }
 
     async function pullCloudState(force = false) {
       if ((isPushingCloud || isUploadingPhoto) && !force) return null;
@@ -419,6 +464,11 @@
         if (row.updated_at && remoteTime >= localTime) safeSet(LOCAL_UPDATED_KEY, row.updated_at);
         safeSet(SYNC_KEY, JSON.stringify(normalized));
         state = normalized;
+        preloadImages([
+          normalized.logoUrl,
+          ...(normalized.sliders || []).map(s => s?.img),
+          ...(normalized.modes || []).map(m => m?.img)
+        ]);
         return normalized;
       } catch { return null; }
     }
@@ -559,7 +609,7 @@
     function renderLogo() {
       const raw = safeGet(LOGO_KEY) || state.logoUrl || (ASSETS_BASE + "/logo.jpg");
       const src = toImgSrc(raw, ASSETS_BASE + "/logo.jpg");
-      const html = `<img src="${esc(src)}" alt="Logo" onerror="this.onerror=null;this.src='${ASSETS_BASE}/logo.jpg';" />`;
+      const html = `<img src="${esc(src)}" alt="Logo" decoding="async" loading="eager" onerror="this.onerror=null;this.src='${ASSETS_BASE}/logo.jpg';" />`;
       authLogo.innerHTML = html;
       topLogo.innerHTML = html;
     }
@@ -591,8 +641,8 @@
       sliderTitle.textContent = item.title || "WATCH NOW";
       sliderDots.innerHTML = list.map((_, i) => `<span class="dot ${i === sliderIndex % list.length ? "active" : ""}" onclick="event.stopPropagation();sliderIndex=${i};renderSlider();"></span>`).join("");
     }
-    function openSliderLink() { const item = (state.sliders || defaultState().sliders)[sliderIndex % (state.sliders?.length || 1)]; if (item?.youtubeUrl) window.open(item.youtubeUrl, "_blank"); }
-    function openTelegram() { if (state.telegramUrl) window.open(state.telegramUrl, "_blank"); }
+    function openSliderLink() { const item = (state.sliders || defaultState().sliders)[sliderIndex % (state.sliders?.length || 1)]; if (item?.youtubeUrl) openExternalUrl(item.youtubeUrl); }
+    function openTelegram() { openExternalUrl(state.telegramUrl || "https://t.me/"); }
 
     function renderModes() {
       const up = (state.matches || []).filter(m => m && m.status !== "past");
@@ -604,14 +654,14 @@
         const def = DEFAULT_MODES.find(d => d.id === mode.id) || DEFAULT_MODES[0];
         const raw = isValidImg(mode.img) ? mode.img : def.img;
         const src = toImgSrc(raw, def.img);
-        return `<div class="mode-card" onclick="openModeMatchesModal('${esc(mode.id)}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="mode-tag">${esc(mode.tag)}</span></div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
+        return `<div class="mode-card" onclick="openModeMatchesModal('${esc(mode.id)}')"><div class="mode-thumb"><img src="${esc(src)}" alt="${esc(mode.name)}" decoding="async" loading="eager" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="mode-tag">${esc(mode.tag)}</span></div><div class="mode-body"><div class="mode-name">${esc(mode.name)}</div><div class="mode-sub">${esc(mode.sub)}</div><div class="mode-foot"><span>${up.filter(m => m.modeId === mode.id).length} matches</span><span>→</span></div></div></div>`;
       }).join("");
     }
 
     function openModeMatchesModal(modeId) {
       const mode = state.modes.find(m => m.id === modeId);
       const list = state.matches.filter(m => m.modeId === modeId && m.status !== "past");
-      openModal(`<h3 style="margin:0 0 12px;">${esc(mode?.name || "Matches")} (${list.length})</h3>${list.length ? list.map(m => `<div class="match-card">${m.bannerImg ? `<div class="match-banner"><img src="${esc(toImgSrc(m.bannerImg, ASSETS_BASE + "/logo.jpg"))}" onerror="this.parentElement.style.display='none';" /></div>` : ""}<div class="match-body"><strong>${esc(m.title)}</strong><div class="stats-3"><div><small>WIN</small><strong>৳${m.winPrize||0}</strong></div><div><small>KILL</small><strong>৳${m.perKill||0}</strong></div><div><small>ENTRY</small><strong>৳${m.entryFee||0}</strong></div></div><button type="button" class="btn-green" style="width:100%;" onclick="confirmJoin('${esc(m.id)}')">${(m.joinedUsers||[]).includes(currentUser.uid) ? "Joined ✓" : "Join Match"}</button></div></div>`).join("") : `<div class="empty-box">কোনো ম্যাচ নেই।</div>`}`);
+      openModal(`<h3 style="margin:0 0 12px;">${esc(mode?.name || "Matches")} (${list.length})</h3>${list.length ? list.map(m => `<div class="match-card">${m.bannerImg ? `<div class="match-banner"><img src="${esc(toImgSrc(m.bannerImg, ASSETS_BASE + "/logo.jpg"))}" decoding="async" onerror="this.parentElement.style.display='none';" /></div>` : ""}<div class="match-body"><strong>${esc(m.title)}</strong><div class="stats-3"><div><small>WIN</small><strong>৳${m.winPrize||0}</strong></div><div><small>KILL</small><strong>৳${m.perKill||0}</strong></div><div><small>ENTRY</small><strong>৳${m.entryFee||0}</strong></div></div><button type="button" class="btn-green" style="width:100%;" onclick="confirmJoin('${esc(m.id)}')">${(m.joinedUsers||[]).includes(currentUser.uid) ? "Joined ✓" : "Join Match"}</button></div></div>`).join("") : `<div class="empty-box">কোনো ম্যাচ নেই।</div>`}`);
     }
 
     async function confirmJoin(matchId) {
@@ -653,7 +703,7 @@
       profUid.textContent = currentUser.uid || "000000";
       const av = isValidImg(currentUser.avatar) ? currentUser.avatar : getSavedAvatar(currentUser.uid);
       const avSrc = toImgSrc(av, "");
-      profAvatar.innerHTML = avSrc ? `<img src="${esc(avSrc)}" alt="Avatar" onerror="this.parentElement.textContent='${esc((currentUser.username||'P').slice(0,1).toUpperCase())}';" />` : esc((currentUser.username||"P").slice(0,1).toUpperCase());
+      profAvatar.innerHTML = avSrc ? `<img src="${esc(avSrc)}" alt="Avatar" decoding="async" onerror="this.parentElement.textContent='${esc((currentUser.username||'P').slice(0,1).toUpperCase())}';" />` : esc((currentUser.username||"P").slice(0,1).toUpperCase());
       const dep = Number(currentUser.deposit||0), win = Number(currentUser.winning||0);
       profTotalBal.textContent = dep + win; profDeposit.textContent = dep; profWinning.textContent = win;
       const joinedMatches = state.matches.filter(m => (m.joinedUsers||[]).includes(currentUser.uid));
@@ -691,7 +741,7 @@
       } else if (name === "rules") subContent.innerHTML = `<div class="profile-top" style="white-space:pre-line;">${esc(state.rules?.br || "")}</div>`;
       else if (name === "developer") {
         const d = state.developer || {};
-        subContent.innerHTML = `<div class="profile-top"><h3 style="margin:0 0 8px;">${esc(state.appName || "Royal Bengal tour")}</h3><p style="margin:0 0 10px;color:var(--muted);">${esc(d.about || "Esports tournament platform.")}</p><div class="brand-sub">Email: ${esc(d.email || "-")}</div><div class="brand-sub" style="margin-bottom:12px;">WhatsApp: ${esc(d.whatsapp || "-")}</div>${d.whatsapp ? `<button class="btn-grad" onclick="window.open('${esc(d.whatsapp)}','_blank')">Contact Developer</button>` : ""}</div>`;
+        subContent.innerHTML = `<div class="profile-top"><h3 style="margin:0 0 8px;">${esc(state.appName || "Royal Bengal tour")}</h3><p style="margin:0 0 10px;color:var(--muted);">${esc(d.about || "Esports tournament platform.")}</p><div class="brand-sub">Email: ${esc(d.email || "-")}</div><div class="brand-sub" style="margin-bottom:12px;">WhatsApp: ${esc(d.whatsapp || "-")}</div>${d.whatsapp ? `<button class="btn-grad" onclick="openExternalUrl('${esc(d.whatsapp)}')">Contact Developer</button>` : ""}</div>`;
       } else subContent.innerHTML = `<div class="profile-top"><strong>${esc(currentUser.username)}</strong><div class="brand-sub">${esc(currentUser.email)}</div></div>`;
     }
 
@@ -732,13 +782,14 @@
         }
       }
     }
-    function openSupportModal() { openModal(`<h3>Support</h3><button class="btn-grad" onclick="window.open('${esc(state.supportUrl||state.telegramUrl)}','_blank')">Open</button>`); }
-    function openForgotModal() { openModal(`<h3>Forgot Password</h3><button class="btn-grad" onclick="window.open('${esc(state.telegramUrl)}','_blank')">Contact Admin</button>`); }
+    function openSupportModal() { openModal(`<h3>Support</h3><button class="btn-grad" onclick="openExternalUrl('${esc(normalizeTelegramUrl(state.supportUrl||state.telegramUrl))}')">Open</button>`); }
+    function openForgotModal() { openModal(`<h3>Forgot Password</h3><button class="btn-grad" onclick="openExternalUrl('${esc(normalizeTelegramUrl(state.telegramUrl))}')">Contact Admin</button>`); }
     function openModal(html) { modalSheet.innerHTML = html; modalBackdrop.classList.add("open"); }
     function closeModal() { modalBackdrop.classList.remove("open"); }
 
     applyTheme(safeGet(THEME_KEY) || "auto");
     renderLogo();
+    preloadImages([state.logoUrl, ...DEFAULT_MODES.map(m => m.img)]);
     const activeUser = getCurrentUser();
     if (activeUser) enterApp(activeUser); else switchAuth("signin");
     pullCloudState(true).then(() => { if (getCurrentUser()) renderAll(); else renderLogo(); });
