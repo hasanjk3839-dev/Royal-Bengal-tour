@@ -67,6 +67,9 @@
     .name-input { font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0.2px; }
     .standings-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
     .standings-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; }
+    .notice-preview { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 11px; padding: 11px 13px; margin: 6px 0 12px; font-size: 13px; line-height: 1.5; }
+    .switch-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
+    .switch-row input[type="checkbox"] { width: auto; margin: 0; transform: scale(1.2); accent-color: var(--accent); }
 
   </style>
 </head>
@@ -104,6 +107,7 @@
       <button type="button" class="nav-tab" data-tab="results" onclick="switchTab('results')">Results Auto</button>
       <button type="button" class="nav-tab" data-tab="payments" onclick="switchTab('payments')">Deposits &amp; Withdraw</button>
       <button type="button" class="nav-tab" data-tab="users" onclick="switchTab('users')">Users &amp; Top 20</button>
+      <button type="button" class="nav-tab" data-tab="notices" onclick="switchTab('notices')">Notices &amp; Alerts</button>
       <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Logo</button>
     </div>
 
@@ -249,6 +253,60 @@
       </div>
     </section>
 
+    <section id="tab-notices" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">📢 Home Notice Board &amp; Ticker Control</h3>
+        <p class="muted" style="margin:0 0 12px;">অ্যাডমিন প্যানেল থেকেই মূল অ্যাপের নোটিশ, ব্যানার অ্যালার্ট ও টেলিগ্রাম নোটিশ কন্ট্রোল করুন।</p>
+        <div class="switch-row">
+          <input id="nEnabled" type="checkbox" checked onchange="updateNoticePreview()" />
+          <label for="nEnabled" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">Notice Board Active (অ্যাপে নোটিশ দেখান)</label>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>Notice Type / Badge</label>
+            <select id="nType" onchange="updateNoticePreview()">
+              <option value="info">INFO</option>
+              <option value="warning">WARNING</option>
+              <option value="urgent">URGENT</option>
+              <option value="promo">PROMO</option>
+            </select>
+          </div>
+          <div><label>Notice Title</label><input id="nTitle" placeholder="যেমন: আজকের ম্যাচ আপডেট" oninput="updateNoticePreview()" /></div>
+          <div><label>Action Link (optional)</label><input id="nLink" placeholder="https://t.me/..." oninput="updateNoticePreview()" /></div>
+        </div>
+        <label>Notice Message (যে লেখাটা নোটিশে দেখাবে)</label>
+        <textarea id="nBody" oninput="updateNoticePreview()" placeholder="এখানে নোটিশের মূল লেখা লিখুন..."></textarea>
+        <label>Telegram / Ticker Notice Text</label>
+        <input id="nTgText" oninput="updateNoticePreview()" placeholder="প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।" />
+        <div class="notice-preview" id="noticeLivePreview">Live Preview: Ready</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn ok" onclick="saveNoticeBoard()">Save &amp; Publish Notice</button>
+          <button type="button" class="btn ghost" onclick="clearNoticeBoard()">Clear Notice</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">📌 Extra Notice / Announcement Items</h3>
+        <div class="grid-3">
+          <div><label>Title</label><input id="annTitle" placeholder="যেমন: উইথড্র নিয়মাবলী" /></div>
+          <div>
+            <label>Tag</label>
+            <select id="annTag">
+              <option value="NOTICE">NOTICE</option>
+              <option value="ROOM">ROOM</option>
+              <option value="PAYMENT">PAYMENT</option>
+              <option value="EVENT">EVENT</option>
+            </select>
+          </div>
+          <div><label>Link (optional)</label><input id="annLink" placeholder="https://..." /></div>
+        </div>
+        <label>Announcement Text</label>
+        <textarea id="annText" placeholder="অতিরিক্ত নোটিশ বা ঘোষণা লিখুন..."></textarea>
+        <button type="button" class="btn" onclick="addAnnouncementItem()">+ Add Announcement</button>
+        <div id="adminAnnouncementsList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
     <section id="tab-settings" class="panel">
       <div class="card">
         <h3 style="margin:0 0 10px;">Admin Password Change</h3>
@@ -277,7 +335,14 @@
         <input id="sTgText" />
         <label>Rules Text</label>
         <textarea id="sRules"></textarea>
-        <button type="button" class="btn ok" onclick="saveSettings()">Save Settings</button>
+        <div class="switch-row">
+          <input id="sMaintenance" type="checkbox" />
+          <label for="sMaintenance" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">Maintenance Mode (অ্যাপে মেইনটেন্যান্স নোটিশ দেখান)</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn ok" onclick="saveSettings()">Save Settings</button>
+          <button type="button" class="btn ghost" onclick="switchTab('notices')">Open Notice Control →</button>
+        </div>
       </div>
     </section>
   </div>
@@ -364,6 +429,9 @@
         rankBonuses: DEFAULT_RANK_BONUSES, maxKills: DEFAULT_MAX_KILLS, squadBonusMode: "per_player",
         adminAuth: { adminId: "rbt_admin", adminPass: "rbt2027" },
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
+        noticeBoard: { enabled: true, type: "info", title: "গুরুত্বপূর্ণ নোটিশ", body: "", link: "" },
+        announcements: [],
+        maintenanceMode: false,
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
       };
       if (!p || typeof p !== "object") return b;
@@ -383,6 +451,9 @@
         paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
         adminAuth: { adminId: p.adminAuth?.adminId || b.adminAuth.adminId, adminPass: p.adminAuth?.adminPass || b.adminAuth.adminPass },
         rules: { ...b.rules, ...(p.rules || {}) },
+        noticeBoard: { ...b.noticeBoard, ...(p.noticeBoard || {}) },
+        announcements: Array.isArray(p.announcements) ? p.announcements : [],
+        maintenanceMode: Boolean(p.maintenanceMode),
         developer: { ...b.developer, ...(p.developer || {}) },
         modes: [...mergedDefault, ...extraModes],
         users: Array.isArray(p.users) ? p.users : [],
@@ -743,6 +814,9 @@
               remoteState.adminAuth = state.adminAuth;
               remoteState.modes = state.modes;
               remoteState.users = state.users;
+              remoteState.noticeBoard = state.noticeBoard;
+              remoteState.announcements = state.announcements;
+              remoteState.maintenanceMode = state.maintenanceMode;
               state = remoteState;
             } else {
               state = remoteState;
@@ -810,6 +884,7 @@
       renderResultsAdmin();
       renderPaymentsAdmin();
       renderUsersAdmin();
+      renderNoticesAdmin();
       fillSettingsForm();
     }
 
@@ -1153,6 +1228,7 @@
       document.getElementById("sTgUrl").value = state.telegramUrl || "";
       document.getElementById("sTgText").value = state.telegramText || "";
       document.getElementById("sRules").value = state.rules?.br || "";
+      document.getElementById("sMaintenance").checked = Boolean(state.maintenanceMode);
     }
 
     async function saveAdminPassword() {
@@ -1184,7 +1260,96 @@
       }
     }
 
-    async function saveSettings() {
+    function updateNoticePreview() {
+      const enabled = Boolean(document.getElementById("nEnabled")?.checked);
+      const type = String(document.getElementById("nType")?.value || "info").toUpperCase();
+      const title = document.getElementById("nTitle")?.value.trim() || "নোটিশ";
+      const body = document.getElementById("nBody")?.value.trim() || "(কোনো নোটিশ লেখা নেই)";
+      const tg = document.getElementById("nTgText")?.value.trim() || "";
+      const el = document.getElementById("noticeLivePreview");
+      if (!el) return;
+      el.innerHTML = `<span class="pill ${enabled ? "ok" : "bad"}" style="margin-right:6px;">${enabled ? type : "OFF"}</span><strong>${esc(title)}</strong><div style="margin-top:4px;">${esc(body)}</div>${tg ? `<div class="muted" style="margin-top:4px;">Ticker/TG: ${esc(tg)}</div>` : ""}`;
+    }
+
+    function renderNoticesAdmin() {
+      const nb = state.noticeBoard || {};
+      const enEl = document.getElementById("nEnabled");
+      if (enEl && document.activeElement !== enEl) enEl.checked = nb.enabled !== false;
+      const tEl = document.getElementById("nType");
+      if (tEl && document.activeElement !== tEl) tEl.value = nb.type || "info";
+      const tiEl = document.getElementById("nTitle");
+      if (tiEl && document.activeElement !== tiEl) tiEl.value = nb.title || "গুরুত্বপূর্ণ নোটিশ";
+      const lEl = document.getElementById("nLink");
+      if (lEl && document.activeElement !== lEl) lEl.value = nb.link || "";
+      const bEl = document.getElementById("nBody");
+      if (bEl && document.activeElement !== bEl) bEl.value = nb.body || "";
+      const tgEl = document.getElementById("nTgText");
+      if (tgEl && document.activeElement !== tgEl) tgEl.value = state.telegramText || "";
+      updateNoticePreview();
+
+      const list = Array.isArray(state.announcements) ? state.announcements : [];
+      const wrap = document.getElementById("adminAnnouncementsList");
+      if (!wrap) return;
+      wrap.innerHTML = list.map((a, idx) => `
+        <div class="row-card">
+          <div class="row-top">
+            <div>
+              <span class="pill ok" style="margin-right:6px;">${esc(a.tag || "NOTICE")}</span>
+              <strong>${esc(a.title || "Announcement")}</strong>
+              <div class="muted">${esc(a.createdAt || "")}${a.link ? ` · ${esc(a.link)}` : ""}</div>
+            </div>
+            <button type="button" class="btn bad" onclick="removeAnnouncementItem(${idx})">Delete</button>
+          </div>
+          <div style="font-size:13px;white-space:pre-wrap;">${esc(a.text || "")}</div>
+        </div>
+      `).join("") || `<div class="muted">কোনো অতিরিক্ত ঘোষণা নেই।</div>`;
+    }
+
+    async function saveNoticeBoard() {
+      const enabled = Boolean(document.getElementById("nEnabled")?.checked);
+      const type = document.getElementById("nType")?.value || "info";
+      const title = document.getElementById("nTitle")?.value.trim() || "গুরুত্বপূর্ণ নোটিশ";
+      const link = document.getElementById("nLink")?.value.trim() || "";
+      const body = document.getElementById("nBody")?.value.trim() || "";
+      const tgText = document.getElementById("nTgText")?.value.trim() || "";
+      state.noticeBoard = { enabled, type, title, body, link, updatedAt: new Date().toISOString() };
+      if (tgText) state.telegramText = tgText;
+      await pushState("নোটিশ বোর্ড সেভ ও সিঙ্ক হয়েছে");
+    }
+
+    async function clearNoticeBoard() {
+      state.noticeBoard = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt: new Date().toISOString() };
+      await pushState("নোটিশ ক্লিয়ার করা হয়েছে");
+    }
+
+    async function addAnnouncementItem() {
+      const title = document.getElementById("annTitle")?.value.trim() || "";
+      const text = document.getElementById("annText")?.value.trim() || "";
+      if (!title && !text) return alert("ঘোষণার শিরোনাম বা লেখা দিন।");
+      const tag = document.getElementById("annTag")?.value || "NOTICE";
+      const link = document.getElementById("annLink")?.value.trim() || "";
+      state.announcements = Array.isArray(state.announcements) ? state.announcements : [];
+      state.announcements.unshift({
+        id: "N" + Date.now(),
+        title: title || "Notice",
+        tag,
+        link,
+        text,
+        createdAt: new Date().toLocaleString()
+      });
+      document.getElementById("annTitle").value = "";
+      document.getElementById("annLink").value = "";
+      document.getElementById("annText").value = "";
+      await pushState("নতুন ঘোষণা যুক্ত হয়েছে");
+    }
+
+    async function removeAnnouncementItem(idx) {
+      if (!Array.isArray(state.announcements) || !state.announcements[idx]) return;
+      state.announcements.splice(idx, 1);
+      await pushState("ঘোষণা মুছে ফেলা হয়েছে");
+    }
+
+        async function saveSettings() {
       state.appName = document.getElementById("sAppName").value.trim() || "Royal Bengal tour";
       state.minWithdraw = Number(document.getElementById("sMinWd").value || 100);
       state.paymentNumbers = {
@@ -1195,6 +1360,7 @@
       state.telegramUrl = document.getElementById("sTgUrl").value.trim();
       state.telegramText = document.getElementById("sTgText").value.trim();
       state.rules = { ...(state.rules || {}), br: document.getElementById("sRules").value };
+      state.maintenanceMode = Boolean(document.getElementById("sMaintenance")?.checked);
       await pushState("সেটিংস সেভ হয়েছে");
     }
 
