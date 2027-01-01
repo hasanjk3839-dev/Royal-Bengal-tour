@@ -88,6 +88,36 @@
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--bg); border-radius: 12px; padding: 10px; text-align: center; margin: 12px 0; }
     .stats-3 small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
     .stats-3 strong { font-size: 15px; }
+
+    /* Arena Match List & 2-Step Join Flow Styles */
+    .arena-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .arena-top { padding: 14px 14px 10px; display: flex; align-items: center; gap: 12px; position: relative; }
+    .arena-thumb { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: var(--surface-2); }
+    .arena-num-pill { position: absolute; top: 0; right: 0; background: #5a46d6; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 11px; border-bottom-left-radius: 12px; }
+    .arena-3box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px; }
+    .arena-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 6px; text-align: center; }
+    .arena-box small { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .arena-box strong { font-size: 15px; font-weight: 900; }
+    .arena-tags { display: flex; justify-content: space-between; padding: 10px 14px 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .arena-join-row { display: flex; align-items: center; gap: 10px; padding: 0 14px 12px; }
+    .arena-prog-wrap { flex: 1; }
+    .arena-prog-text { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .arena-prog-bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .arena-prog-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .arena-actions-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 12px; }
+    .arena-sec-btn { padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .arena-timer { background: linear-gradient(90deg, #16a34a, #65c23b); color: #fff; text-align: center; font-weight: 800; font-size: 13px; padding: 9px 12px; }
+    .join-step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+    .entry-type-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg); padding: 5px; border-radius: 14px; }
+    .entry-type-btn { border: none; background: transparent; color: var(--muted); padding: 11px; border-radius: 11px; font-weight: 800; cursor: pointer; }
+    .entry-type-btn.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+    .warn-banner { background: #fff7e6; border: 1px solid #f5d08a; color: #8a5300; border-radius: 12px; padding: 11px 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+    [data-theme="dark"] .warn-banner { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.32); color: #fcd34d; }
+    .player-inp-row { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 4px 12px; margin-bottom: 9px; }
+    .player-num-badge { width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); color: var(--accent); font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .player-inp-row input { flex: 1; border: none; background: transparent; color: var(--text); padding: 10px 4px; font-size: 14px; outline: none; }
+    .sticky-join-bar { position: sticky; bottom: 68px; z-index: 22; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); margin-top: 12px; }
+
     .profile-top { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
     .profile-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .avatar-wrap { position: relative; width: 58px; height: 58px; flex-shrink: 0; cursor: pointer; }
@@ -292,7 +322,10 @@
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:10px;">
           <button type="button" class="icon-btn" id="subBackBtn" onclick="handleSubBack()">←</button>
-          <h2 class="section-title" id="subTitle">Sub Page</h2>
+          <div>
+            <h2 class="section-title" id="subTitle">Sub Page</h2>
+            <div class="brand-sub" id="subSubtitle" style="display:none;"></div>
+          </div>
         </div>
         <span id="subRightBadge" class="count-chip" style="display:none;"></span>
       </div>
@@ -380,7 +413,7 @@
       }
     }
 
-    let isPushingCloud = false, isUploadingPhoto = false, toastTimer = null;
+    let isPushingCloud = false, isUploadingPhoto = false, toastTimer = null, countdownTimer = null;
     const isHttpsUrl = v => /^https?:\/\//i.test(String(v || "").trim());
     const isDataUrl = v => /^data:image\//i.test(String(v || "").trim());
     const isValidImg = v => isHttpsUrl(v) || isDataUrl(v);
@@ -609,6 +642,8 @@
     });
 
     let state = loadState(), currentUser = null, currentMatchTab = "upcoming", currentResultMode = "all", currentTxTab = "add_money", subReturnNav = "profile", sliderIndex = 0;
+    let activeArenaModeId = null, joinDraft = { matchId: null, returnModeId: null, entryType: "solo", players: [""] };
+
     const getCurrentUser = () => {
       state = loadState();
       const uid = safeGet(SESSION_KEY);
@@ -739,10 +774,234 @@
       }).join("");
     }
 
+    function formatCountdown(match) {
+      const raw = match?.matchTime || match?.time || "";
+      const target = Date.parse(String(raw).replace(" ", "T"));
+      if (!Number.isNaN(target) && target > Date.now()) {
+        const diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
+        const h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+        return h > 0 ? `STARTS IN ${String(h).padStart(2,"0")}h:${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s` : `STARTS IN ${String(m).padStart(2,"0")}m:${String(s).padStart(2,"0")}s`;
+      }
+      const seed = Math.abs(String(match?.id || "1").split("").reduce((a,c) => a + c.charCodeAt(0), 0)) % 55 + 10;
+      return `STARTS IN ${String(seed).padStart(2,"0")}m:09s`;
+    }
+
+    function startArenaTimers() {
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        document.querySelectorAll("[data-countdown-match]").forEach(el => {
+          const mid = el.getAttribute("data-countdown-match");
+          const m = (state.matches || []).find(x => String(x.id) === String(mid));
+          if (m) el.textContent = "🕒 " + formatCountdown(m);
+        });
+      }, 1000);
+    }
+
     function openModeMatchesModal(modeId) {
-      const mode = state.modes.find(m => m.id === modeId);
-      const list = state.matches.filter(m => m.modeId === modeId && m.status !== "past");
-      openModal(`<h3 style="margin:0 0 12px;">${esc(mode?.name || "Matches")} (${list.length})</h3>${list.length ? list.map(m => `<div class="match-card">${m.bannerImg ? `<div class="match-banner"><img src="${esc(toImgSrc(m.bannerImg, ASSETS_BASE + "/logo.jpg"))}" decoding="async" onerror="this.parentElement.style.display='none';" /></div>` : ""}<div class="match-body"><strong>${esc(m.title)}</strong><div class="stats-3"><div><small>WIN</small><strong>৳${m.winPrize||0}</strong></div><div><small>KILL</small><strong>৳${m.perKill||0}</strong></div><div><small>ENTRY</small><strong>৳${m.entryFee||0}</strong></div></div><button type="button" class="btn-green" style="width:100%;" onclick="confirmJoin('${esc(m.id)}')">${(m.joinedUsers||[]).includes(currentUser.uid) ? "Joined ✓" : "Join Match"}</button></div></div>`).join("") : `<div class="empty-box">কোনো ম্যাচ নেই।</div>`}`);
+      activeArenaModeId = modeId;
+      const mode = (state.modes || []).find(m => m.id === modeId);
+      const list = (state.matches || []).filter(m => m.modeId === modeId && m.status !== "past");
+      subReturnNav = "play";
+      ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
+      document.getElementById("page-sub").classList.add("active");
+      subTitle.textContent = `${mode?.name || "Matches"} Matches`;
+      subSubtitle.style.display = "block";
+      subSubtitle.textContent = mode?.sub || "Tournament Arena";
+      subRightBadge.style.display = "inline-block";
+      subRightBadge.textContent = `${list.length} matches`;
+
+      const fallback = ASSETS_BASE + "/logo.jpg";
+      subContent.innerHTML = list.length ? list.map(m => {
+        const maxSlots = Number(m.maxPlayers || (modeId === "br" ? 48 : modeId === "cs" ? 8 : 4));
+        const joinedCount = Array.isArray(m.joinedUsers) ? m.joinedUsers.length : 0;
+        const leftSlots = Math.max(0, maxSlots - joinedCount);
+        const pct = Math.min(100, Math.round((joinedCount / Math.max(1, maxSlots)) * 100));
+        const isJoined = (m.joinedUsers || []).includes(currentUser.uid);
+        const thumb = isValidImg(m.bannerImg) ? m.bannerImg : (mode?.img || fallback);
+        const teamLabel = m.teamType || (modeId === "br" ? "Duo" : modeId === "cs" ? "4v4" : "2v2");
+        const mapLabel = m.mapName || "Bermuda";
+        const verLabel = m.version || "MOBILE";
+        return `
+          <div class="arena-card">
+            <div class="arena-top">
+              <span class="arena-num-pill">#${esc(m.matchNo || m.id)}</span>
+              <img class="arena-thumb" src="${esc(toImgSrc(thumb, fallback))}" onerror="this.src='${fallback}';" />
+              <div>
+                <strong style="font-size:15px;display:block;">${esc(m.title || "Match")}</strong>
+                <span class="brand-sub">${esc(m.matchTime || "Upcoming")}</span>
+              </div>
+            </div>
+            <div class="arena-3box">
+              <div class="arena-box"><small>WIN PRIZE</small><strong>${Number(m.winPrize||0)} TK</strong></div>
+              <div class="arena-box"><small>PER KILL</small><strong>${Number(m.perKill||0)} TK</strong></div>
+              <div class="arena-box"><small>ENTRY FEE</small><strong>${Number(m.entryFee||0)} TK</strong></div>
+            </div>
+            <div class="arena-tags"><span>${esc(teamLabel)}</span><span>${esc(mapLabel)}</span><span>${esc(verLabel)}</span></div>
+            <div class="arena-join-row">
+              <div class="arena-prog-wrap">
+                <div class="arena-prog-text"><span>Only ${leftSlots} spots are left</span><strong>${joinedCount}/${maxSlots}</strong></div>
+                <div class="arena-prog-bar"><div class="arena-prog-fill" style="width:${pct}%;"></div></div>
+              </div>
+              <button type="button" class="btn-green" ${isJoined || leftSlots === 0 ? "disabled style='opacity:0.75;'" : ""} onclick="openJoinStep1('${esc(m.id)}','${esc(modeId)}')">${isJoined ? "Joined ✓" : (leftSlots === 0 ? "Full" : "Join")}</button>
+            </div>
+            <div class="arena-actions-2">
+              <button type="button" class="arena-sec-btn" onclick="openRoomDetailsModal('${esc(m.id)}')">Room Details</button>
+              <button type="button" class="arena-sec-btn" onclick="openPrizePoolModal('${esc(m.id)}')">Prize Pool</button>
+            </div>
+            <div class="arena-timer" data-countdown-match="${esc(m.id)}">🕒 ${esc(formatCountdown(m))}</div>
+          </div>
+        `;
+      }).join("") : `<div class="empty-box">এই মোডে এখনো কোনো ম্যাচ নেই।</div>`;
+      startArenaTimers();
+    }
+
+    function openPrizePoolModal(matchId) {
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      if (!m) return;
+      const win = Number(m.winPrize || 0), kill = Number(m.perKill || 0);
+      openModal(`
+        <h3 style="margin:0 0 10px;">🏆 Prize Pool — #${esc(m.matchNo || m.id)}</h3>
+        <div class="tx-item"><span>1st / Booyah Prize</span><strong style="color:var(--success);">৳${win}</strong></div>
+        <div class="tx-item"><span>Per Kill Reward</span><strong style="color:var(--accent);">৳${kill}</strong></div>
+        <div class="tx-item"><span>Entry Fee</span><strong>৳${Number(m.entryFee||0)}</strong></div>
+        <button type="button" class="btn-grad" style="margin-top:10px;" onclick="closeModal()">Close</button>
+      `);
+    }
+
+    function openJoinStep1(matchId, returnModeId = null) {
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      if (!m) return;
+      if (currentUser?.banned) return alert("আপনার অ্যাকাউন্ট ব্যান করা হয়েছে।");
+      if ((m.joinedUsers || []).includes(currentUser.uid)) return alert("আপনি ইতিমধ্যে এই ম্যাচে জয়েন করেছেন।");
+      const maxSlots = Number(m.maxPlayers || 48);
+      const leftSlots = Math.max(0, maxSlots - (m.joinedUsers || []).length);
+      if (joinDraft.matchId !== String(matchId)) {
+        joinDraft = { matchId: String(matchId), returnModeId: returnModeId || m.modeId, entryType: "solo", players: [currentUser.username || ""] };
+      } else {
+        joinDraft.returnModeId = returnModeId || m.modeId;
+      }
+      subReturnNav = "arena_list";
+      ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
+      document.getElementById("page-sub").classList.add("active");
+      subTitle.textContent = "Join Match";
+      subSubtitle.style.display = "block";
+      subSubtitle.textContent = "Step 1 of 2 · Select team & players";
+      subRightBadge.style.display = "inline-block";
+      subRightBadge.textContent = `${leftSlots} / ${maxSlots} left`;
+
+      const fee = Number(m.entryFee || 0);
+      const count = joinDraft.entryType === "duo" ? 2 : 1;
+      const totalFee = fee * count;
+      const typeBadge = (m.teamType || "DUO").toUpperCase();
+
+      subContent.innerHTML = `
+        <div class="join-step-card">
+          <div style="font-size:11px;font-weight:800;color:var(--accent);">MATCH #${esc(m.matchNo || m.id)} <span class="copy-pill" style="margin-left:6px;">${esc(typeBadge)}</span></div>
+          <h3 style="margin:4px 0 4px;">${esc(m.title || "Match")}</h3>
+          <div class="brand-sub">🕒 ${esc(m.matchTime || "-")}</div>
+          <div class="stats-3" style="margin-bottom:0;">
+            <div><small>PRIZE POOL</small><strong style="color:var(--success);">৳${Number(m.winPrize||0)}</strong></div>
+            <div><small>PER PLAYER</small><strong>৳${fee}</strong></div>
+            <div><small>PER KILL</small><strong>৳${Number(m.perKill||0)}</strong></div>
+          </div>
+        </div>
+
+        <div class="join-step-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>Select Entry Type</strong>
+            <span class="brand-sub">Up to 2 players</span>
+          </div>
+          <div class="entry-type-seg">
+            <button type="button" class="entry-type-btn ${joinDraft.entryType==="solo"?"active":""}" onclick="setJoinEntryType('${esc(m.id)}','solo')">Solo<div style="font-size:12px;">৳${fee}</div></button>
+            <button type="button" class="entry-type-btn ${joinDraft.entryType==="duo"?"active":""}" onclick="setJoinEntryType('${esc(m.id)}','duo')">Duo<div style="font-size:12px;">৳${fee*2}</div></button>
+          </div>
+        </div>
+
+        <div class="warn-banner">ⓘ অবশ্যই গেমের সঠিক ইন-গেম নাম কপি করে দিবেন — ভুল নাম দিলে রিওয়ার্ড পাবেন না।</div>
+
+        <div class="join-step-card">
+          <strong style="display:block;margin-bottom:10px;">In-Game Player Names</strong>
+          ${Array.from({ length: count }).map((_, i) => `
+            <div class="player-inp-row">
+              <span class="player-num-badge">${i + 1}</span>
+              <input id="joinPlayer_${i}" value="${esc(joinDraft.players[i] || "")}" placeholder="Player ${i + 1} In-Game Name" oninput="joinDraft.players[${i}] = this.value" />
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="sticky-join-bar">
+          <div><small class="brand-sub">TOTAL FEE</small><div style="font-weight:900;font-size:18px;">৳${totalFee} <span class="brand-sub">· ${count} ${count>1?"Players":"Player"}</span></div></div>
+          <button type="button" class="btn-grad" style="width:auto;padding:12px 22px;" onclick="openJoinStep2('${esc(m.id)}')">Continue →</button>
+        </div>
+      `;
+    }
+
+    function setJoinEntryType(matchId, type) {
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      if (!m) return;
+      const curInputs = Array.from(document.querySelectorAll("[id^='joinPlayer_']")).map(inp => inp.value);
+      joinDraft.entryType = type === "duo" ? "duo" : "solo";
+      joinDraft.players = joinDraft.entryType === "duo"
+        ? [curInputs[0] ?? currentUser.username ?? "", curInputs[1] ?? ""]
+        : [curInputs[0] ?? currentUser.username ?? ""];
+      openJoinStep1(matchId, joinDraft.returnModeId);
+    }
+
+    function openJoinStep2(matchId) {
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      if (!m) return;
+      const count = joinDraft.entryType === "duo" ? 2 : 1;
+      const names = Array.from({ length: count }).map((_, i) => (document.getElementById(`joinPlayer_${i}`)?.value ?? joinDraft.players[i] ?? "").trim());
+      if (names.some(n => !n)) return alert("সব প্লেয়ারের ইন-গেম নাম দিন।");
+      joinDraft.players = names;
+
+      const maxSlots = Number(m.maxPlayers || 48);
+      const leftSlots = Math.max(0, maxSlots - (m.joinedUsers || []).length);
+      const fee = Number(m.entryFee || 0);
+      const totalPayable = fee * count;
+
+      subReturnNav = "join_step1";
+      subTitle.textContent = "Join Match";
+      subSubtitle.style.display = "block";
+      subSubtitle.textContent = "Step 2 of 2 · Review & confirm payment";
+      subRightBadge.style.display = "inline-block";
+      subRightBadge.textContent = `${leftSlots} / ${maxSlots} left`;
+
+      subContent.innerHTML = `
+        <div class="join-step-card">
+          <div style="font-size:11px;font-weight:800;color:var(--accent);">MATCH #${esc(m.matchNo || m.id)} <span class="copy-pill" style="margin-left:6px;">${esc(joinDraft.entryType.toUpperCase())}</span></div>
+          <h3 style="margin:4px 0 4px;">${esc(m.title || "Match")}</h3>
+          <div class="brand-sub">🕒 ${esc(m.matchTime || "-")}</div>
+          <div class="stats-3" style="margin-bottom:0;">
+            <div><small>PRIZE POOL</small><strong style="color:var(--success);">৳${Number(m.winPrize||0)}</strong></div>
+            <div><small>PER PLAYER</small><strong>৳${fee}</strong></div>
+          </div>
+        </div>
+
+        <div class="join-step-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>Registered Players</strong>
+            <button type="button" style="border:none;background:none;color:var(--accent);font-weight:800;cursor:pointer;" onclick="openJoinStep1('${esc(m.id)}','${esc(joinDraft.returnModeId||m.modeId)}')">Edit</button>
+          </div>
+          ${names.map((n, i) => `
+            <div class="player-inp-row" style="justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;"><span class="player-num-badge">${i+1}</span><strong>${esc(n)}</strong></div>
+              <span class="brand-sub">৳${fee}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="join-step-card">
+          <strong style="display:block;margin-bottom:10px;">Payment Summary</strong>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="brand-sub">Entry Fee (৳${fee} × ${count} ${count>1?"players":"player"})</span><strong>৳${totalPayable}</strong></div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;"><strong>Total Payable</strong><strong style="color:var(--accent);font-size:17px;">৳${totalPayable}</strong></div>
+        </div>
+
+        <div class="sticky-join-bar">
+          <div><small class="brand-sub">TOTAL FEE</small><div style="font-weight:900;font-size:18px;">৳${totalPayable} <span class="brand-sub">· ${count} ${count>1?"Players":"Player"}</span></div></div>
+          <button type="button" class="btn-grad" style="width:auto;padding:12px 20px;" onclick="confirmJoin('${esc(m.id)}')">Confirm &amp; Pay ৳${totalPayable}</button>
+        </div>
+      `;
     }
 
     async function confirmJoin(matchId) {
@@ -752,7 +1011,8 @@
       if (u.banned) return alert("আপনার অ্যাকাউন্ট ব্যান করা হয়েছে।");
       m.joinedUsers = m.joinedUsers || [];
       if (m.joinedUsers.includes(u.uid)) return alert("ইতিমধ্যে জয়েন করেছেন।");
-      const fee = Number(m.entryFee || 0);
+      const count = (joinDraft.matchId === String(matchId) && joinDraft.entryType === "duo") ? 2 : 1;
+      const fee = Number(m.entryFee || 0) * count;
       if (Number(u.deposit||0) + Number(u.winning||0) < fee) return alert("ব্যালেন্স কম।");
       const fromDep = Math.min(Number(u.deposit||0), fee);
       u.deposit = Number(u.deposit||0) - fromDep;
@@ -760,7 +1020,11 @@
       m.joinedUsers.push(u.uid);
       const now = new Date();
       const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+      m.joinedAt = stamp;
+      m.playerEntries = m.playerEntries || {};
+      m.playerEntries[u.uid] = { entryType: count === 2 ? "duo" : "solo", players: joinDraft.matchId === String(matchId) ? joinDraft.players : [u.username] };
       state.transactions.unshift({ id: "TX"+Date.now(), uid: u.uid, username: u.username, type: "match_entry", method: "MatchEntry", amount: fee, trxId: "MATCH#"+m.id, status: "debited", createdAt: stamp });
+      joinDraft = { matchId: null, returnModeId: null, entryType: "solo", players: [""] };
       await saveState(state, "জয়েন সম্পন্ন!"); closeModal(); switchNav("matches"); renderAll();
     }
 
@@ -783,7 +1047,8 @@
         const won = getUserWonInMatch(currentUser.uid, m.id);
         const isPast = m.status === "past";
         const badgeText = isPast ? (won > 0 ? `Won ৳${won}` : "Completed") : "Upcoming";
-        return `<div class="match-card"><div class="match-banner"><img src="${esc(toImgSrc(banner, fallback))}" decoding="async" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="match-badge ${won > 0 ? "won" : ""}">${esc(badgeText)}</span><span class="match-num">#${esc(m.matchNo || m.id || "")}</span></div><div class="match-body"><div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">${esc(mode?.name || "MATCH")}</div><strong style="font-size:16px;display:block;margin:2px 0 8px;">${esc(m.title || "Tournament Match")}</strong><div class="meta-grid-2"><div><small>MATCH TIME</small><strong>${esc(m.matchTime || m.time || "-")}</strong></div><div><small>JOINED</small><strong>${esc(m.joinedAt || "-")}</strong></div><div><small>ENTRY PAID</small><strong>৳${Number(m.entryFee || 0)}</strong></div><div><small>WON AMOUNT</small><strong>৳${won}</strong></div></div><button type="button" class="room-btn accent" onclick="openRoomDetailsModal('${esc(m.id)}')">🔑 Room Details</button></div></div>`;
+        const pNames = m.playerEntries?.[currentUser.uid]?.players;
+        return `<div class="match-card"><div class="match-banner"><img src="${esc(toImgSrc(banner, fallback))}" decoding="async" onerror="this.onerror=null;this.src='${esc(fallback)}';" /><span class="match-badge ${won > 0 ? "won" : ""}">${esc(badgeText)}</span><span class="match-num">#${esc(m.matchNo || m.id || "")}</span></div><div class="match-body"><div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;">${esc(mode?.name || "MATCH")}</div><strong style="font-size:16px;display:block;margin:2px 0 6px;">${esc(m.title || "Tournament Match")}</strong>${Array.isArray(pNames)&&pNames.length?`<div class="brand-sub" style="margin-bottom:6px;">IGN: <strong>${esc(pNames.join(", "))}</strong></div>`:""}<div class="meta-grid-2"><div><small>MATCH TIME</small><strong>${esc(m.matchTime || m.time || "-")}</strong></div><div><small>JOINED</small><strong>${esc(m.joinedAt || "-")}</strong></div><div><small>ENTRY PAID</small><strong>৳${Number(m.entryFee || 0)}</strong></div><div><small>WON AMOUNT</small><strong>৳${won}</strong></div></div><button type="button" class="room-btn accent" onclick="openRoomDetailsModal('${esc(m.id)}')">🔑 Room Details</button></div></div>`;
       }).join("");
     }
 
@@ -824,6 +1089,7 @@
       ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
       document.getElementById("page-sub").classList.add("active");
       subTitle.textContent = r.title || "Match Result";
+      subSubtitle.style.display = "none";
       subRightBadge.style.display = "inline-block"; subRightBadge.textContent = `#${r.matchNo || r.matchId || r.id}`;
       subContent.innerHTML = `<div class="profile-top"><div style="font-size:11px;font-weight:800;color:var(--accent);">MATCH #${esc(r.matchNo || r.matchId || r.id)} · ${esc(mode?.name || "RESULT")}</div><h3 style="margin:4px 0 2px;">${esc(r.title || m?.title || "Match Result")}</h3><div class="brand-sub">Played on ${esc(r.playedAt || m?.matchTime || "-")}</div><div class="stats-3"><div><small>WIN PRIZE</small><strong style="color:var(--success);">৳${Number(r.winPrize ?? m?.winPrize ?? 0)}</strong></div><div><small>PER KILL</small><strong>৳${Number(r.perKill ?? m?.perKill ?? 0)}</strong></div><div><small>ENTRY FEE</small><strong>৳${Number(r.entryFee ?? m?.entryFee ?? 0)}</strong></div></div></div><div class="section-head"><h3 class="section-title" style="font-size:15px;">🏆 TOP WINNERS</h3><span class="count-chip">${topWinners.length} winners</span></div>${topWinners.length ? topWinners.map((p, idx) => { const u = (state.users || []).find(x => String(x.uid) === String(p.uid)); const name = p.name || u?.username || `Player #${p.uid || ""}`; const label = idx === 0 ? "1ST" : idx === 1 ? "2ND" : "3RD"; return `<div class="winner-card"><div style="display:flex;align-items:center;gap:10px;"><span class="rank-tag">${label}</span><div><strong>${esc(name)}</strong><div class="brand-sub">${Number(p.kills||0)} kills</div></div></div><div style="text-align:right;"><small style="color:var(--muted);font-weight:800;">WON</small><div style="color:var(--success);font-weight:900;">৳${Number(p.won ?? p.prize ?? 0)}</div></div></div>`; }).join("") : `<div class="empty-box" style="padding:18px;">Winner তথ্য নেই।</div>`}<div class="section-head" style="margin-top:14px;"><h3 class="section-title" style="font-size:15px;">FULL STANDINGS</h3><span class="count-chip">${players.length} players</span></div>${players.length ? `<table class="standings-table"><thead><tr><th>#</th><th>PLAYER</th><th>KILLS</th><th>WON</th></tr></thead><tbody>${players.map((p, i) => { const u = (state.users || []).find(x => String(x.uid) === String(p.uid)); const name = p.name || u?.username || `Player #${p.uid || ""}`; return `<tr><td>${esc(p.rank ?? (i+1))}</td><td><strong>${esc(name)}</strong></td><td>${Number(p.kills||0)}</td><td style="color:var(--success);font-weight:800;">৳${Number(p.won ?? p.prize ?? 0)}</td></tr>`; }).join("")}</tbody></table>` : `<div class="empty-box" style="padding:18px;">Standings তথ্য নেই।</div>`}`;
     }
@@ -848,9 +1114,17 @@
     }
 
     function copyUid() { copyText(currentUser.uid, "UID কপি হয়েছে!"); }
-    function handleSubBack() { subRightBadge.style.display = "none"; switchNav(subReturnNav || "profile"); }
+    function handleSubBack() {
+      clearInterval(countdownTimer);
+      subRightBadge.style.display = "none";
+      subSubtitle.style.display = "none";
+      if (subReturnNav === "arena_list" && activeArenaModeId) { openModeMatchesModal(activeArenaModeId); return; }
+      if (subReturnNav === "join_step1" && joinDraft.matchId) { openJoinStep1(joinDraft.matchId, joinDraft.returnModeId); return; }
+      switchNav(subReturnNav || "profile");
+    }
     function switchNav(page) {
-      subReturnNav = page; subRightBadge.style.display = "none";
+      clearInterval(countdownTimer);
+      subReturnNav = page; subRightBadge.style.display = "none"; subSubtitle.style.display = "none";
       ["play","matches","results","profile"].forEach(p => {
         document.getElementById("page-"+p).classList.toggle("active", p===page);
         document.getElementById("nav-"+p).classList.toggle("active", p===page);
@@ -869,7 +1143,7 @@
     }
 
     function openSubPage(name) {
-      subReturnNav = "profile"; subRightBadge.style.display = "none";
+      subReturnNav = "profile"; subRightBadge.style.display = "none"; subSubtitle.style.display = "none";
       ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
       document.getElementById("page-sub").classList.add("active");
       if (name === "wallet") {
