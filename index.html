@@ -265,6 +265,12 @@
     .notice-body { flex: 1; overflow-y: auto; padding: 14px 16px; font-size: 13.5px; line-height: 1.65; white-space: pre-line; }
     .notice-foot { padding: 12px 16px 16px; border-top: 1px solid var(--border); }
     .notice-btn { width: 100%; padding: 13px 16px; border: none; border-radius: 14px; background: #ff5a00; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+    .maint-banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 14px; padding: 11px 14px; font-size: 13px; font-weight: 800; margin-bottom: 12px; }
+    [data-theme="dark"] .maint-banner { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .notice-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 900; background: var(--surface-2); color: var(--accent); margin-bottom: 8px; }
+    .notice-link-btn { display: inline-block; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); color: var(--accent); font-weight: 800; font-size: 12px; text-decoration: none; border: 1px solid rgba(255,106,0,0.28); }
+    .ann-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .ann-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; }
 
     /* Top 20 Leaderboard */
     .lb-subhead { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.5px; margin: 14px 0 8px; text-transform: uppercase; }
@@ -378,6 +384,7 @@
     </header>
 
     <main id="page-play" class="page active">
+      <div class="maint-banner" id="maintenanceBanner">⚠️ অ্যাপে মেইনটেন্যান্স চলছে। কিছু সেবা সাময়িকভাবে ধীর হতে পারে।</div>
       <div class="slider-box" id="sliderBox" onclick="openSliderLink()">
         <img id="sliderImg" src="" alt="Banner" decoding="async" loading="eager" fetchpriority="high" />
         <div class="slider-overlay">
@@ -658,6 +665,9 @@
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
         notice: { enabled: true, title: "Notice & Updates", body: "WELCOME TO ROYAL BENGAL TOUR 💖\n\n➡️ ফ্রি-ফায়ার আইডির নাম গেম থেকে কপি করে দিবেন ⬅️\n➡️ ক্লাসিক ম্যাচ এ গাড়ি চালানো যাবে না। ⬅️\n\n⚠️ সময় দেখে জয়েন করবেন। সময় মত না আসলে টাকা রিফান্ড দেওয়া হবে না!\n🟣 রুল দেখে ম্যাচ এ জয়েন করবেন!\n🔴 উইথড্র প্রতিদিন রাতে দেওয়া হয়!\n👉 ১ দিনে সর্বনিম্ন ১০০ এবং সর্বোচ্চ ২০০ টাকা উইথড্র দিতে পারবেন!\n👈 ১ দিনে ১ বার এর বেশি উইথড্র দেওয়া যাবে না!" },
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
+        noticeBoard: { enabled: true, type: "info", title: "Notice & Updates", body: "", link: "" },
+        announcements: [],
+        maintenanceMode: false,
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
       };
     }
@@ -670,7 +680,7 @@
       const sliders = Array.isArray(p.sliders) && p.sliders.length ? p.sliders.map(s => ({ ...(s || {}), img: isValidImg(s?.img) ? s.img : b.sliders[0].img })) : b.sliders;
       return {
         ...b, ...p, telegramUrl: normalizeTelegramUrl(p.telegramUrl || b.telegramUrl), supportUrl: normalizeTelegramUrl(p.supportUrl || b.supportUrl),
-        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) }, notice: { ...b.notice, ...(p.notice || {}) }, rules: { ...b.rules, ...(p.rules || {}) }, developer: { ...b.developer, ...(p.developer || {}) },
+        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) }, notice: { ...b.notice, ...(p.notice || {}) }, noticeBoard: { ...b.noticeBoard, ...(p.noticeBoard || {}) }, announcements: Array.isArray(p.announcements) ? p.announcements.filter(Boolean) : [], maintenanceMode: Boolean(p.maintenanceMode), rules: { ...b.rules, ...(p.rules || {}) }, developer: { ...b.developer, ...(p.developer || {}) },
         logoUrl: isValidImg(p.logoUrl) ? p.logoUrl : b.logoUrl, sliders, modes: [...mergedDefault, ...extraModes],
         users: Array.isArray(p.users) ? p.users.filter(Boolean) : [], matches: Array.isArray(p.matches) ? p.matches.filter(Boolean) : [],
         results: Array.isArray(p.results) ? p.results.filter(Boolean) : [], transactions: Array.isArray(p.transactions) ? p.transactions.filter(Boolean) : []
@@ -718,6 +728,9 @@
           if (!normalized.results.length && prev.results.length) normalized.results = prev.results;
           if (!normalized.transactions.length && prev.transactions.length) normalized.transactions = prev.transactions;
           if (!normalized.users.length && prev.users.length) normalized.users = prev.users;
+          if ((!normalized.noticeBoard || !normalized.noticeBoard.body) && prev.noticeBoard?.body) normalized.noticeBoard = prev.noticeBoard;
+          if (!normalized.announcements.length && prev.announcements?.length) normalized.announcements = prev.announcements;
+          normalized.maintenanceMode = normalized.maintenanceMode || Boolean(prev.maintenanceMode);
         }
         const cleanRemoteLogo = isHttpsUrl(row.logo_url) ? row.logo_url.trim() : normalized.logoUrl;
         safeSet(LOGO_KEY, cleanRemoteLogo); normalized.logoUrl = cleanRemoteLogo;
@@ -932,17 +945,47 @@
     function handleSignOut() { safeRemove(SESSION_KEY); currentUser = null; appShell.style.display = "none"; authScreen.style.display = "flex"; switchAuth("signin"); window.__restartGalaxyCanvas?.(); }
 
     const NOTICE_SHOWN_KEY = "rbt_notice_shown_session_v1";
-    function openOfficialNoticeModal(force = false) {
+    function getActiveNoticePayload() {
+      const nb = state.noticeBoard || {};
       const n = state.notice || {};
-      if (!force && n.enabled === false) return;
-      const bodyText = String(n.body || state.rules?.br || "ম্যাচের নিয়মাবলি মেনে খেলুন।").trim();
-      if (!bodyText) return;
+      const hasBoardBody = Boolean(String(nb.body || "").trim());
+      if (nb.enabled === false && !hasBoardBody) {
+        return { enabled: false, type: "info", title: n.title || "Notice & Updates", body: "", link: "" };
+      }
+      if (hasBoardBody && nb.enabled !== false) {
+        return {
+          enabled: true,
+          type: String(nb.type || "promo").toUpperCase(),
+          title: String(nb.title || n.title || "Notice & Updates").trim(),
+          body: String(nb.body || "").trim(),
+          link: String(nb.link || "").trim()
+        };
+      }
+      const fallbackBody = String(n.body || state.rules?.br || "ম্যাচের নিয়মাবলি মেনে খেলুন।").trim();
+      return {
+        enabled: n.enabled !== false,
+        type: "NOTICE",
+        title: String(n.title || "Notice & Updates").trim(),
+        body: fallbackBody,
+        link: String(nb.link || "").trim()
+      };
+    }
+
+    function openOfficialNoticeModal(force = false) {
+      const payload = getActiveNoticePayload();
+      if (!force && payload.enabled === false) return;
+      const anns = Array.isArray(state.announcements) ? state.announcements : [];
+      if (!payload.body && !anns.length) return;
       const titleEl = document.getElementById("noticeTitleText");
       const bodyEl = document.getElementById("noticeBodyText");
       const backdrop = document.getElementById("noticeBackdrop");
       if (!titleEl || !bodyEl || !backdrop) return;
-      titleEl.textContent = n.title || "Notice & Updates";
-      bodyEl.textContent = bodyText;
+      titleEl.textContent = payload.title || "Notice & Updates";
+      const safeLink = isHttpsUrl(payload.link) ? normalizeTelegramUrl(payload.link) : "";
+      const annHtml = anns.length
+        ? `<div class="ann-list">${anns.map(a => `<div class="ann-item"><span class="notice-badge">${esc(a.tag || "NOTICE")}</span> <strong>${esc(a.title || "Announcement")}</strong><div style="margin-top:4px;white-space:pre-line;">${esc(a.text || "")}</div></div>`).join("")}</div>`
+        : "";
+      bodyEl.innerHTML = `<span class="notice-badge">${esc(payload.type || "NOTICE")}</span><div style="white-space:pre-line;">${esc(payload.body)}</div>${safeLink ? `<a class="notice-link-btn" href="${esc(safeLink)}" target="_blank" rel="noopener noreferrer">Open Link →</a>` : ""}${annHtml}`;
       backdrop.classList.add("open");
     }
     function closeOfficialNoticeModal() {
@@ -996,6 +1039,8 @@
       document.title = state.appName || "Royal Bengal tour";
       appTitle.textContent = state.appName || "Royal Bengal tour";
       telegramText.textContent = state.telegramText || "";
+      const maintEl = document.getElementById("maintenanceBanner");
+      if (maintEl) maintEl.style.display = state.maintenanceMode ? "block" : "none";
       const wStats = computeUserWalletStats(currentUser.uid);
       topBalance.textContent = wStats.deposit + wStats.winning;
       safeRender(() => renderSlider(), "Slider");
