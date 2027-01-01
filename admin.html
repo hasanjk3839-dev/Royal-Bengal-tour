@@ -3,490 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RBT Admin Panel Live Preview — Royal Bengal tour</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>RBT Admin Panel — Royal Bengal tour</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #0c0f16;
-      --surface: #141923;
-      --surface-2: #1c2331;
-      --text: #f3f6fb;
-      --muted: #9aa6b8;
-      --border: #273042;
-      --accent: #ff6a00;
-      --accent-2: #ff922b;
-      --accent-soft: rgba(255, 106, 0, 0.14);
-      --success: #16a34a;
-      --danger: #ef4444;
-      --warn: #f59e0b;
-      --radius: 14px;
+      --bg: #0c0f16; --surface: #141923; --surface-2: #1c2331; --text: #f3f6fb; --muted: #9aa6b8;
+      --border: #273042; --accent: #ff6a00; --accent-2: #ff922b; --accent-soft: rgba(255, 106, 0, 0.14);
+      --success: #16a34a; --danger: #ef4444; --warn: #f59e0b; --radius: 14px;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .lock-wrap {
-      min-height: 100vh;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at top, #361906 0%, #0c0f16 65%);
-    }
-    .lock-wrap.active { display: flex; }
-
-    .lock-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-
-    .lock-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--accent-soft);
-      color: var(--accent-2);
-      font-weight: 800;
-      font-size: 12px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .auth-role-row { display: flex; gap: 8px; margin-bottom: 14px; }
-    .role-chip {
-      flex: 1;
-      min-height: 46px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .role-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    .shell { max-width: 1120px; margin: 0 auto; padding-bottom: 92px; }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(20, 25, 35, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .lock-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #361906 0%, #0c0f16 65%); }
+    .lock-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .lock-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); color: var(--accent-2); font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .shell { display: none; max-width: 1040px; margin: 0 auto; padding-bottom: 84px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(20,25,35,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--accent-soft);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 14px;
-      color: var(--accent-2);
-      overflow: hidden;
-      flex-shrink: 0;
-    }
+    .brand-logo { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--accent-2); }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
-
-    .preview-banner {
-      margin: 12px 16px 0;
-      background: linear-gradient(90deg, rgba(255, 106, 0, 0.16), rgba(56, 189, 248, 0.12));
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-    }
-
-    .review-bar {
-      margin: 10px 16px 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-    }
-
-    .nav-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 16px 4px;
-    }
-    .nav-tab {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 13px 18px;
-      min-height: 48px;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 14px;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .nav-tab:hover { border-color: var(--accent-2); color: var(--text); }
+    .nav-bar { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; }
+    .nav-tab { border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 9px 14px; border-radius: 12px; font-weight: 800; font-size: 13px; white-space: nowrap; cursor: pointer; }
     .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    .quick-dock {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 10px;
-      padding: 12px 16px 6px;
-    }
-    .q-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 14px;
-      padding: 13px 14px;
-      min-height: 54px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13.5px;
-      font-weight: 800;
-      transition: all 0.15s ease;
-    }
-    .q-btn:hover { border-color: var(--accent); background: var(--surface-2); }
-    .q-btn.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent) inset;
-      background: var(--accent-soft);
-    }
-    .q-ico { font-size: 19px; line-height: 1; flex-shrink: 0; }
-
     .panel { display: none; padding: 14px 16px; }
     .panel.active { display: block; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
     .kpi small { color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
     .kpi strong { display: block; font-size: 22px; margin-top: 4px; color: var(--accent-2); }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
-
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      margin: 0 0 5px;
-      text-transform: uppercase;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 10px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    textarea { min-height: 86px; resize: vertical; }
-
-    .btn {
-      border: none;
-      border-radius: 13px;
-      padding: 12px 18px;
-      min-height: 46px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      color: #fff;
-      background: var(--accent);
-      transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-    .btn:active { transform: scale(0.97); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(84px, 1fr)); gap: 8px; }
+    label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0 0 5px; text-transform: uppercase; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none; }
+    textarea { min-height: 82px; resize: vertical; }
+    .btn { border: none; border-radius: 11px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; background: var(--accent); }
     .btn.ok { background: var(--success); }
     .btn.bad { background: var(--danger); }
     .btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-
-    .row-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .row-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
     .row-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .editor-box { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
     .mode-thumb-preview { width: 96px; height: 54px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--bg); }
-
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .pill.pending { background: rgba(245, 158, 11, 0.18); color: var(--warn); }
-    .pill.ok { background: rgba(22, 163, 74, 0.18); color: #4ade80; }
-    .pill.bad { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .pill.pending { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .pill.ok { background: rgba(22,163,74,0.18); color: #4ade80; }
+    .pill.bad { background: rgba(239,68,68,0.18); color: #f87171; }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #111827; color: #fff; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px; font-weight: 800; display: none; z-index: 999; }
     .muted { color: var(--muted); font-size: 12px; }
-
     .ocr-table-wrap { overflow-x: auto; margin-top: 10px; }
     .ocr-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .ocr-table th, .ocr-table td { border: 1px solid var(--border); padding: 6px; text-align: left; }
     .ocr-table th { background: var(--surface-2); color: var(--muted); }
     .ocr-table input { margin-bottom: 0; padding: 6px 8px; font-size: 12px; }
-
-    .calc-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-weight: 800;
-      color: #4ade80;
-      font-size: 13px;
-    }
-
+    .calc-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; font-weight: 800; color: #4ade80; font-size: 13px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+    .modal-card { width: 100%; max-width: 680px; max-height: 85vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
     .photo-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
-    .photo-thumb { width: 116px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
+    .photo-thumb { width: 112px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
     .photo-thumb img { width: 100%; height: 68px; object-fit: cover; display: block; }
     .photo-thumb small { display: block; padding: 4px 6px; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
+    .name-input { font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0.2px; }
     .standings-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
-    .standings-line {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-
-    .notice-preview {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 11px;
-      padding: 12px 14px;
-      margin: 8px 0 12px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
+    .standings-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; }
+    .notice-preview { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 11px; padding: 11px 13px; margin: 6px 0 12px; font-size: 13px; line-height: 1.5; }
     .switch-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
     .switch-row input[type="checkbox"] { width: auto; margin: 0; transform: scale(1.2); accent-color: var(--accent); }
-
-    .theme-fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-top: 12px; }
-    .theme-tile {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      text-align: left;
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
+    .theme-fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .theme-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; text-align: left; color: var(--text); cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
     .theme-tile:hover { transform: translateY(-1px); border-color: var(--accent-2); }
-    .theme-tile.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(255, 106, 0, 0.18);
-      background: linear-gradient(145deg, rgba(255, 106, 0, 0.16), var(--surface-2));
-    }
-    .theme-swatch { height: 26px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .theme-tile.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(255,106,0,0.18); background: linear-gradient(145deg, rgba(255,106,0,0.16), var(--surface-2)); }
+    .theme-swatch { height: 26px; border-radius: 8px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.16); }
     .theme-tile strong { display: block; font-size: 13px; }
     .theme-tile small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-
-    .gyro-stage {
-      position: relative;
-      overflow: hidden;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18), rgba(12, 15, 22, 0.96));
-      padding: 16px;
-      min-height: 205px;
-      transform-style: preserve-3d;
-      transition: transform 0.08s linear;
-    }
+    .gyro-stage { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--border); background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.18), rgba(12,15,22,0.96)); padding: 16px; min-height: 210px; transform-style: preserve-3d; transition: transform .08s linear; }
     .gyro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     .gyro-content { position: relative; z-index: 2; }
-
     .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9998; overflow: hidden; }
-    .fx-shard {
-      position: fixed;
-      width: 14px;
-      height: 14px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(125, 211, 252, 0.35));
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      clip-path: polygon(50% 0%, 100% 38%, 74% 100%, 8% 72%);
-      transform: translate(-50%, -50%);
-      animation: fxShardFly 720ms cubic-bezier(0.18, 0.9, 0.3, 1) forwards;
-    }
-    .fx-spark {
-      position: fixed;
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: radial-gradient(circle, #fff 0%, #ff922b 45%, #ef4444 100%);
-      box-shadow: 0 0 14px #ff6a00;
-      transform: translate(-50%, -50%);
-      animation: fxSparkFly 650ms ease-out forwards;
-    }
-    .fx-ring {
-      position: fixed;
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      border: 2px solid var(--accent-2);
-      transform: translate(-50%, -50%) scale(0.3);
-      animation: fxRing 540ms ease-out forwards;
-    }
-    @keyframes fxShardFly {
-      0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
-      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 40px)), calc(-50% + var(--dy, -36px))) rotate(var(--rot, 140deg)) scale(0.25); }
-    }
-    @keyframes fxSparkFly {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
-      100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -65px))) scale(0.1); }
-    }
-    @keyframes fxRing {
-      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.3); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(4.8); }
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 740px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
+    .fx-shard { position: fixed; width: 14px; height: 14px; background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(125,211,252,0.35)); border: 1px solid rgba(255,255,255,0.75); clip-path: polygon(50% 0%, 100% 38%, 74% 100%, 8% 72%); transform: translate(-50%,-50%); animation: fxShardFly 720ms cubic-bezier(0.18,0.9,0.3,1) forwards; }
+    .fx-spark { position: fixed; width: 9px; height: 9px; border-radius: 999px; background: radial-gradient(circle, #fff 0%, #ff922b 45%, #ef4444 100%); box-shadow: 0 0 14px #ff6a00; transform: translate(-50%,-50%); animation: fxSparkFly 650ms ease-out forwards; }
+    .fx-ring { position: fixed; width: 22px; height: 22px; border-radius: 999px; border: 2px solid var(--accent-2); transform: translate(-50%,-50%) scale(0.3); animation: fxRing 540ms ease-out forwards; }
+    @keyframes fxShardFly { 0% { opacity: 1; transform: translate(-50%,-50%) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 40px)), calc(-50% + var(--dy, -36px))) rotate(var(--rot, 140deg)) scale(0.25); } }
+    @keyframes fxSparkFly { 0% { opacity: 1; transform: translate(-50%,-50%) scale(1.2); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -65px))) scale(0.1); } }
+    @keyframes fxRing { 0% { opacity: 0.95; transform: translate(-50%,-50%) scale(0.3); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(4.8); } }
     .modal-compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
     .compare-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%);
-      background: #111827;
-      color: #fff;
-      border: 1px solid var(--accent);
-      padding: 11px 18px;
-      border-radius: 12px;
-      font-weight: 800;
-      display: none;
-      z-index: 9999;
-    }
-    .msg-banner {
-      display: none;
-      margin: 10px 16px 0;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--warn);
-      background: rgba(245, 158, 11, 0.14);
-      color: #fde68a;
-      font-size: 13px;
-      font-weight: 700;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
   </style>
 </head>
 <body>
-  <section id="adminLock" class="lock-wrap" aria-label="Admin Lock Screen">
+  <section id="adminLock" class="lock-wrap">
     <div class="lock-card">
-      <div class="lock-badge">🛡️ RBT ADMIN &amp; STAFF CONTROL</div>
-      <h2 class="text-xl font-bold mb-1">Panel Sign In</h2>
-      <p class="muted mb-3">Admin default: <code>rbt2027</code> · Staff default: <code>rbt_staff</code> / <code>staff2027</code></p>
-
-      <div class="auth-role-row" id="loginRoleChips">
-        <button type="button" class="role-chip active" data-role="admin" onclick="selectLoginRole('admin')">Admin Login</button>
-        <button type="button" class="role-chip" data-role="staff" onclick="selectLoginRole('staff')">Staff Login</button>
-      </div>
-
-      <div id="staffIdWrap" style="display:none;">
-        <label for="staffIdInput">Staff ID</label>
-        <input id="staffIdInput" type="text" placeholder="rbt_staff" autocomplete="username" />
-      </div>
-
-      <label for="adminPinInput" id="loginPassLabel">Admin Password</label>
+      <div class="lock-badge">🛡️ RBT ADMIN CONTROL</div>
+      <h2 style="margin:0 0 6px;">Admin Sign In</h2>
+      <p class="muted" style="margin:0 0 16px;">শুধু পাসওয়ার্ড দিয়ে অ্যাডমিন প্যানেলে প্রবেশ করুন</p>
+      <label>Admin Password</label>
       <input id="adminPinInput" type="password" placeholder="Enter Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlockAdmin()" />
-      <div id="lockErrorText" class="text-xs text-red-400 font-bold mb-3 hidden"></div>
-
-      <button type="button" class="btn w-full" onclick="unlockAdmin()">Unlock Panel</button>
-      <button type="button" class="btn ghost w-full mt-2" onclick="bypassLockForPreview()">Back to Unlocked Preview</button>
+      <button type="button" class="btn" style="width:100%;padding:12px;" onclick="unlockAdmin()">Unlock Panel</button>
     </div>
   </section>
 
@@ -495,45 +107,17 @@
       <div class="brand">
         <div class="brand-logo" id="admLogo">RBT</div>
         <div>
-          <div class="font-black text-sm">RBT Admin Panel</div>
-          <div class="muted" id="syncStatusText">Local Preview Mode · No Network Calls</div>
+          <div style="font-weight:900;font-size:15px;">RBT Admin Panel</div>
+          <div class="muted" id="syncStatusText">Supabase Sync Ready</div>
         </div>
       </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" class="btn ghost" onclick="syncLocalPreview(true)">↻ Sync</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn ghost" onclick="refreshFromCloud(true)">↻ Sync</button>
         <button type="button" class="btn bad" onclick="lockAdmin()">Lock</button>
       </div>
     </header>
 
-    <div class="preview-banner">
-      <div>
-        <strong class="text-amber-300">UNLOCKED LIVE PREVIEW:</strong>
-        <span class="text-slate-300">Test all 9 tabs, 15 quick actions, modals, OCR rows, Max Kill (6) payout, user ban/edit &amp; 15 themes before saving.</span>
-      </div>
-      <button type="button" class="btn ghost py-2 px-3 text-xs" onclick="resetPreviewData()">Reset Sample Data</button>
-    </div>
-
-    <div class="review-bar" aria-label="Button-Driven Live Review Controls">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="pill ok">BUTTON LIVE REVIEW</span>
-        <strong id="reviewStepLabel">1/9 · Dashboard</strong>
-        <span class="muted" id="reviewStepHint">KPI &amp; Published Results</span>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" class="btn ghost py-1.5 px-3 text-xs min-h-0" onclick="stepReviewTab(-1)">← Prev Tab</button>
-        <button type="button" class="btn py-1.5 px-3 text-xs min-h-0" onclick="stepReviewTab(1)">Next Tab →</button>
-        <button type="button" class="btn ghost py-1.5 px-3 text-xs min-h-0" id="autoTourBtn" onclick="toggleAutoReviewTour()">▶ Auto Tour</button>
-        <button type="button" class="btn ghost py-1.5 px-3 text-xs min-h-0" onclick="openCompareThemesModal()">🎨 15 Themes</button>
-        <button type="button" class="btn ghost py-1.5 px-3 text-xs min-h-0" onclick="openLatestResultModal()">🏆 Result Modal</button>
-      </div>
-    </div>
-
-    <div id="inlineMsgBanner" class="msg-banner">
-      <span id="inlineMsgText"></span>
-      <div class="flex gap-2" id="inlineMsgActions"></div>
-    </div>
-
-    <nav class="nav-bar" aria-label="Primary Admin Navigation">
+    <div class="nav-bar">
       <button type="button" class="nav-tab active" data-tab="dash" onclick="switchTab('dash')">Dashboard</button>
       <button type="button" class="nav-tab" data-tab="modes" onclick="switchTab('modes')">Modes &amp; Logos</button>
       <button type="button" class="nav-tab" data-tab="matches" onclick="switchTab('matches')">Matches &amp; Room</button>
@@ -543,72 +127,50 @@
       <button type="button" class="nav-tab" data-tab="notices" onclick="switchTab('notices')">Notices &amp; Alerts</button>
       <button type="button" class="nav-tab" data-tab="themes" onclick="switchTab('themes')">Themes &amp; Gyro FX</button>
       <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Logo</button>
-    </nav>
-
-    <div class="quick-dock" id="quickActionDock" aria-label="15 Quick Actions">
-      <button type="button" class="q-btn active" data-q="dash" onclick="runQuickAction('dash')"><span class="q-ico">📊</span><span>Dashboard KPIs</span></button>
-      <button type="button" class="q-btn" data-q="modes" onclick="runQuickAction('modes')"><span class="q-ico">🎮</span><span>Modes &amp; Logos</span></button>
-      <button type="button" class="q-btn" data-q="create_match" onclick="runQuickAction('create_match')"><span class="q-ico">➕</span><span>Create Match</span></button>
-      <button type="button" class="q-btn" data-q="room_modal" onclick="runQuickAction('room_modal')"><span class="q-ico">🔑</span><span>Room ID/Pass</span></button>
-      <button type="button" class="q-btn" data-q="ocr_sample" onclick="runQuickAction('ocr_sample')"><span class="q-ico">📸</span><span>OCR Scoreboard</span></button>
-      <button type="button" class="q-btn" data-q="publish_demo" onclick="runQuickAction('publish_demo')"><span class="q-ico">🏆</span><span>Publish Result</span></button>
-      <button type="button" class="q-btn" data-q="deposits" onclick="runQuickAction('deposits')"><span class="q-ico">💳</span><span>Pending Deposits</span></button>
-      <button type="button" class="q-btn" data-q="withdraws" onclick="runQuickAction('withdraws')"><span class="q-ico">💸</span><span>Pending Withdraws</span></button>
-      <button type="button" class="q-btn" data-q="users" onclick="runQuickAction('users')"><span class="q-ico">👥</span><span>Users &amp; Ban</span></button>
-      <button type="button" class="q-btn" data-q="notices" onclick="runQuickAction('notices')"><span class="q-ico">📢</span><span>Notice Board</span></button>
-      <button type="button" class="q-btn" data-q="themes" onclick="runQuickAction('themes')"><span class="q-ico">✨</span><span>15 Themes &amp; FX</span></button>
-      <button type="button" class="q-btn" data-q="compare_themes" onclick="runQuickAction('compare_themes')"><span class="q-ico">🎨</span><span>Compare Themes</span></button>
-      <button type="button" class="q-btn" data-q="shake_fx" onclick="runQuickAction('shake_fx')"><span class="q-ico">💥</span><span>Test Shake FX</span></button>
-      <button type="button" class="q-btn" data-q="export_json" onclick="runQuickAction('export_json')"><span class="q-ico">💾</span><span>Export JSON</span></button>
-      <button type="button" class="q-btn" data-q="settings" onclick="runQuickAction('settings')"><span class="q-ico">⚙️</span><span>Settings &amp; Logo</span></button>
     </div>
 
-    <!-- 1. Dashboard -->
     <section id="tab-dash" class="panel active">
       <div class="kpi-grid" id="kpiGrid"></div>
       <div class="card">
-        <div class="row-top" style="margin-bottom:8px;">
-          <div>
-            <h3 class="text-base font-bold m-0">Recent Published Results</h3>
-            <div class="muted">Click any result to open the full scoreboard modal</div>
-          </div>
-          <button type="button" class="btn ghost" onclick="switchTab('results')">Open Results Auto</button>
+        <h3 style="margin:0 0 8px;">Quick Actions</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn" onclick="switchTab('modes')">Modes &amp; Logos</button>
+          <button type="button" class="btn" onclick="switchTab('matches')">+ নতুন ম্যাচ তৈরি</button>
+          <button type="button" class="btn ok" onclick="switchTab('payments')">Pending পেমেন্ট চেক</button>
+          <button type="button" class="btn ghost" onclick="switchTab('results')">রেজাল্ট পাবলিশ</button>
         </div>
-        <div id="dashResultsList"></div>
       </div>
     </section>
 
-    <!-- 2. Modes & Logos -->
     <section id="tab-modes" class="panel">
       <div class="card">
-        <h3 class="text-base font-bold mb-2">Add New Mode (6 Core Modes Preserved)</h3>
+        <h3 style="margin:0 0 10px;">নতুন Mode যোগ করুন (আগের ৬টি মোড অক্ষত থাকবে)</h3>
         <div class="grid-3">
-          <div><label>Mode ID</label><input id="newModeId" placeholder="ltw / katana / hp1" /></div>
+          <div><label>Mode ID (unique)</label><input id="newModeId" placeholder="ltw / katana / hp1 / free" /></div>
           <div><label>Mode Name</label><input id="newModeName" placeholder="LOST TO WIN" /></div>
           <div><label>Sub Title</label><input id="newModeSub" placeholder="Bermuda · Special Mode" /></div>
           <div><label>Tag</label><input id="newModeTag" placeholder="SPECIAL" /></div>
           <div><label>Logo / Banner URL</label><input id="newModeImg" placeholder="https://..." /></div>
-          <div><label>Upload Mode Logo</label><input id="newModeFile" type="file" accept="image/*" onchange="previewModeFile(event)" /></div>
+          <div><label>Upload Mode Logo</label><input id="newModeFile" type="file" accept="image/*" onchange="uploadNewModeLogo(event)" /></div>
         </div>
         <button type="button" class="btn ok" onclick="addNewMode()">+ Add New Mode</button>
       </div>
       <div class="card">
-        <h3 class="text-base font-bold mb-2">All Modes — Live Logo &amp; Details Editor</h3>
+        <h3 style="margin:0 0 8px;">সব Modes — আলাদা Logo/Banner পরিবর্তন</h3>
         <div id="adminModesList"></div>
       </div>
     </section>
 
-    <!-- 3. Matches & Room -->
     <section id="tab-matches" class="panel">
       <div class="card">
-        <h3 class="text-base font-bold mb-2">Create New Match</h3>
+        <h3 style="margin:0 0 10px;">নতুন ম্যাচ তৈরি করুন</h3>
         <div class="grid-2">
           <div><label>Mode</label><select id="mMode"></select></div>
-          <div><label>Match No (#)</label><input id="mNo" placeholder="98215" /></div>
-          <div><label>Title</label><input id="mTitle" placeholder="Squad Time | Mobile | Regular" /></div>
-          <div><label>Match Time</label><input id="mTime" placeholder="2027-01-02 09:00 PM" /></div>
-          <div><label>Entry Fee (৳)</label><input id="mFee" type="number" value="30" /></div>
-          <div><label>Win Prize (৳)</label><input id="mWin" type="number" value="1000" /></div>
+          <div><label>Match No (#)</label><input id="mNo" placeholder="98210" /></div>
+          <div><label>Title</label><input id="mTitle" placeholder="Duo Time | Mobile | Regular" /></div>
+          <div><label>Match Time</label><input id="mTime" placeholder="2027-01-02 08:00 PM" /></div>
+          <div><label>Entry Fee (৳)</label><input id="mFee" type="number" value="20" /></div>
+          <div><label>Win Prize (৳)</label><input id="mWin" type="number" value="800" /></div>
           <div><label>Per Kill (৳)</label><input id="mKill" type="number" value="10" /></div>
           <div><label>Banner URL (optional)</label><input id="mBanner" placeholder="https://..." /></div>
         </div>
@@ -617,11 +179,10 @@
       <div id="adminMatchesList"></div>
     </section>
 
-    <!-- 4. Results Auto -->
     <section id="tab-results" class="panel">
       <div class="card">
-        <h3 class="text-base font-bold mb-1">Position Bonus &amp; Highest Kill Rules</h3>
-        <p class="muted mb-3">Total = Position Bonus + (Counted Kills × Per Kill). Kills above Max Kill are capped automatically.</p>
+        <h3 style="margin:0 0 6px;">Position Bonus &amp; Highest Kill Rules</h3>
+        <p class="muted" style="margin:0 0 10px;">মোট টাকা = Position Bonus + (Counted Kills × Per Kill)। Highest Kill-এর বেশি কিল করলে অতিরিক্ত কিল কাউন্ট হবে না।</p>
         <div class="grid-5">
           <div><label>#1 (৳)</label><input id="rb1" type="number" value="90" oninput="recalcAllResultViews()" /></div>
           <div><label>#2 (৳)</label><input id="rb2" type="number" value="70" oninput="recalcAllResultViews()" /></div>
@@ -630,40 +191,41 @@
           <div><label>#5 (৳)</label><input id="rb5" type="number" value="20" oninput="recalcAllResultViews()" /></div>
         </div>
         <div class="grid-3">
-          <div><label>Highest Kill (Max Count)</label><input id="rMaxKills" type="number" min="1" value="6" oninput="recalcAllResultViews()" /></div>
+          <div>
+            <label>Highest Kill (Max Count)</label>
+            <input id="rMaxKills" type="number" min="1" value="6" oninput="recalcAllResultViews()" />
+          </div>
           <div>
             <label>Squad Position Bonus Mode</label>
             <select id="rSquadBonusMode" onchange="recalcAllResultViews()">
-              <option value="per_player">Per Player</option>
-              <option value="split">Split Across Squad</option>
+              <option value="per_player">Per Player (প্রত্যেক প্লেয়ারকে আলাদা)</option>
+              <option value="split">Split Across Squad (ভাগ করে দেওয়া)</option>
             </select>
           </div>
-          <div class="flex items-end"><button type="button" class="btn ghost w-full mb-2.5" onclick="saveRankBonusRules()">Save Bonus &amp; Kill Rules</button></div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" class="btn ghost" style="width:100%;margin-bottom:10px;" onclick="saveRankBonusRules()">Save Bonus &amp; Kill Rules</button>
+          </div>
         </div>
 
         <div class="editor-box">
-          <div class="font-extrabold text-xs mb-2">⚡ Quick Formula Calculator</div>
+          <div style="font-weight:800;font-size:12px;margin-bottom:8px;">⚡ Quick Formula Calculator (Max Kill Cap সহ)</div>
           <div class="grid-3">
-            <div><label>Rank</label><input id="calcRank" type="number" min="1" value="1" oninput="updateQuickCalcPreview()" class="mb-0" /></div>
-            <div><label>Raw Kills</label><input id="calcKills" type="number" min="0" value="8" oninput="updateQuickCalcPreview()" class="mb-0" /></div>
-            <div><label>Per Kill (৳)</label><input id="calcPerKill" type="number" min="0" value="10" oninput="updateQuickCalcPreview()" class="mb-0" /></div>
+            <div><label>Rank</label><input id="calcRank" type="number" min="1" value="1" oninput="updateQuickCalcPreview()" style="margin-bottom:0;" /></div>
+            <div><label>Raw Kills</label><input id="calcKills" type="number" min="0" value="8" oninput="updateQuickCalcPreview()" style="margin-bottom:0;" /></div>
+            <div><label>Per Kill (৳)</label><input id="calcPerKill" type="number" min="0" value="10" oninput="updateQuickCalcPreview()" style="margin-bottom:0;" /></div>
           </div>
-          <div class="calc-box mt-2" id="calcResultText"></div>
+          <div class="calc-box" id="calcResultText" style="margin-top:8px;">Rank #1 Bonus: ৳90 + Counted Kills (6/8 × ৳10 = ৳60) = ৳150</div>
         </div>
       </div>
 
       <div class="card">
-        <div class="row-top mb-2">
-          <div>
-            <h3 class="text-base font-bold m-0">📸 Screenshot Scoreboard Reader (Preview Rows)</h3>
-            <div class="muted">Upload screenshots or load a sample scoreboard to test Max Kill capping</div>
-          </div>
-          <button type="button" class="btn ghost" onclick="loadSampleOcrRows()">Load Sample OCR</button>
-        </div>
-        <input id="rScreenshotFiles" type="file" accept="image/*" multiple onchange="previewOcrFiles(event)" />
+        <h3 style="margin:0 0 6px;">📸 Screenshot Scoreboard Reader (শুধু পরিষ্কার নাম ও পয়েন্ট)</h3>
+        <p class="muted" style="margin:0 0 10px;">স্ক্রিনশট আপলোড করলে UID বাদ দিয়ে শুধু পরিষ্কার নাম (IGN), র‍্যাংক ও কিল সাজাবে। Highest Kill-এর বেশি কিল স্বয়ংক্রিয়ভাবে ক্যাপ হবে।</p>
+        <input id="rScreenshotFiles" type="file" accept="image/*" multiple onchange="runScreenshotOcr(event)" />
         <div class="photo-strip" id="ocrPhotoStrip"></div>
-        <div class="flex gap-2 flex-wrap mb-2">
-          <button type="button" class="btn ghost" onclick="addOcrRow()">+ Add Row</button>
+        <div class="muted" id="ocrStatusText" style="margin-bottom:8px;">Ready for screenshot upload (৩–৫টা ছবি একসাথে দিতে পারেন)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="btn ghost" onclick="addOcrRow()">+ Row যোগ করুন</button>
           <button type="button" class="btn" onclick="applyOcrToTextarea()">Apply to Standings Box ↓</button>
         </div>
         <div class="ocr-table-wrap">
@@ -677,26 +239,23 @@
       </div>
 
       <div class="card">
-        <h3 class="text-base font-bold mb-2">Publish Result (Joined Players Only)</h3>
+        <h3 style="margin:0 0 10px;">রেজাল্ট পাবলিশ (শুধু জয়েন করা প্লেয়ারদের জন্য)</h3>
         <div class="grid-2">
           <div><label>Select Match</label><select id="rMatchSelect" onchange="syncCalcPerKillWithMatch();recalcAllResultViews();"></select></div>
-          <div><label>Played Date/Time</label><input id="rPlayedAt" value="2027-01-02 01:25 AM" /></div>
+          <div><label>Played Date/Time</label><input id="rPlayedAt" placeholder="2027-01-01 03:20 PM" /></div>
         </div>
-        <label>Player Standings (Name, Rank, Kills, ExtraBonus)</label>
-        <textarea id="rRowsInput" oninput="recalcAllResultViews()">RoyalPlayer1, 1, 8, 90
-BengalSniper, 2, 5, 70
-DhakaRusher, 3, 4, 40</textarea>
+        <label>Player Standings (প্রতি লাইনে আলাদা করে: Name, Rank, Kills, ExtraBonus)</label>
+        <textarea id="rRowsInput" oninput="recalcAllResultViews()" placeholder="meiusis, 1, 6, 90&#10;Player2, 2, 5, 70"></textarea>
         <div class="standings-list" id="standingsLinesList"></div>
-        <div class="calc-box mb-3" id="textareaPreviewText"></div>
-        <button type="button" class="btn ok" onclick="publishResultPreview()">Publish &amp; Credit Joined Winners</button>
+        <div class="calc-box" id="textareaPreviewText" style="margin-bottom:10px;">Preview: Ready</div>
+        <button type="button" class="btn ok" onclick="publishResultAuto()">Publish &amp; Auto-Credit Joined Winners</button>
       </div>
       <div id="adminResultsList"></div>
     </section>
 
-    <!-- 5. Deposits & Withdraw -->
     <section id="tab-payments" class="panel">
       <div class="card">
-        <div class="flex gap-2 flex-wrap mb-3">
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
           <button type="button" class="btn" id="payFilterDep" onclick="setPayFilter('add_money')">Add Money Requests</button>
           <button type="button" class="btn ghost" id="payFilterWd" onclick="setPayFilter('withdraw')">Withdraw Requests</button>
         </div>
@@ -704,26 +263,25 @@ DhakaRusher, 3, 4, 40</textarea>
       </div>
     </section>
 
-    <!-- 6. Users & Top 20 -->
     <section id="tab-users" class="panel">
       <div class="card">
-        <h3 class="text-base font-bold mb-2">Users — Balance Edit, Credentials &amp; Ban</h3>
+        <h3 style="margin:0 0 8px;">Users — ID/Password Change, Balance Edit &amp; Ban</h3>
         <input id="userSearchInput" placeholder="Search by Name, UID, Email or Phone..." oninput="renderUsersAdmin()" />
         <div id="adminUsersList"></div>
       </div>
     </section>
 
-    <!-- 7. Notices & Alerts -->
     <section id="tab-notices" class="panel">
       <div class="card">
-        <h3 class="text-base font-bold mb-1">📢 Home Notice Board &amp; Ticker Control</h3>
+        <h3 style="margin:0 0 6px;">📢 Home Notice Board &amp; Ticker Control</h3>
+        <p class="muted" style="margin:0 0 12px;">অ্যাডমিন প্যানেল থেকেই মূল অ্যাপের নোটিশ, ব্যানার অ্যালার্ট ও টেলিগ্রাম নোটিশ কন্ট্রোল করুন।</p>
         <div class="switch-row">
           <input id="nEnabled" type="checkbox" checked onchange="updateNoticePreview()" />
-          <label for="nEnabled" class="m-0 normal-case text-sm text-slate-100">Notice Board Active</label>
+          <label for="nEnabled" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">Notice Board Active (অ্যাপে নোটিশ দেখান)</label>
         </div>
         <div class="grid-3">
           <div>
-            <label>Notice Type</label>
+            <label>Notice Type / Badge</label>
             <select id="nType" onchange="updateNoticePreview()">
               <option value="info">INFO</option>
               <option value="warning">WARNING</option>
@@ -731,24 +289,24 @@ DhakaRusher, 3, 4, 40</textarea>
               <option value="promo">PROMO</option>
             </select>
           </div>
-          <div><label>Notice Title</label><input id="nTitle" value="আজকের টুর্নামেন্ট আপডেট" oninput="updateNoticePreview()" /></div>
-          <div><label>Action Link</label><input id="nLink" value="https://t.me/RoyalBengaltour" oninput="updateNoticePreview()" /></div>
+          <div><label>Notice Title</label><input id="nTitle" placeholder="যেমন: আজকের ম্যাচ আপডেট" oninput="updateNoticePreview()" /></div>
+          <div><label>Action Link (optional)</label><input id="nLink" placeholder="https://t.me/..." oninput="updateNoticePreview()" /></div>
         </div>
-        <label>Notice Message</label>
-        <textarea id="nBody" oninput="updateNoticePreview()">রাত ৯টার BR ম্যাচে জয়েন করার আগে রুলস দেখে নিন।</textarea>
+        <label>Notice Message (যে লেখাটা নোটিশে দেখাবে)</label>
+        <textarea id="nBody" oninput="updateNoticePreview()" placeholder="এখানে নোটিশের মূল লেখা লিখুন..."></textarea>
         <label>Telegram / Ticker Notice Text</label>
-        <input id="nTgText" value="প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।" oninput="updateNoticePreview()" />
-        <div class="notice-preview" id="noticeLivePreview"></div>
-        <div class="flex gap-2 flex-wrap">
+        <input id="nTgText" oninput="updateNoticePreview()" placeholder="প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।" />
+        <div class="notice-preview" id="noticeLivePreview">Live Preview: Ready</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn ok" onclick="saveNoticeBoard()">Save &amp; Publish Notice</button>
           <button type="button" class="btn ghost" onclick="clearNoticeBoard()">Clear Notice</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="text-base font-bold mb-2">📌 Extra Announcements</h3>
+        <h3 style="margin:0 0 10px;">📌 Extra Notice / Announcement Items</h3>
         <div class="grid-3">
-          <div><label>Title</label><input id="annTitle" placeholder="উইথড্র নিয়মাবলী" /></div>
+          <div><label>Title</label><input id="annTitle" placeholder="যেমন: উইথড্র নিয়মাবলী" /></div>
           <div>
             <label>Tag</label>
             <select id="annTag">
@@ -758,24 +316,23 @@ DhakaRusher, 3, 4, 40</textarea>
               <option value="EVENT">EVENT</option>
             </select>
           </div>
-          <div><label>Link</label><input id="annLink" placeholder="https://..." /></div>
+          <div><label>Link (optional)</label><input id="annLink" placeholder="https://..." /></div>
         </div>
-        <label>Text</label>
-        <textarea id="annText" placeholder="অতিরিক্ত নোটিশ লিখুন..."></textarea>
+        <label>Announcement Text</label>
+        <textarea id="annText" placeholder="অতিরিক্ত নোটিশ বা ঘোষণা লিখুন..."></textarea>
         <button type="button" class="btn" onclick="addAnnouncementItem()">+ Add Announcement</button>
-        <div id="adminAnnouncementsList" class="mt-3"></div>
+        <div id="adminAnnouncementsList" style="margin-top:12px;"></div>
       </div>
     </section>
 
-    <!-- 8. Themes & Gyro FX -->
     <section id="tab-themes" class="panel">
       <div class="card">
-        <div class="row-top mb-2">
+        <div class="row-top" style="margin-bottom:8px;">
           <div>
-            <h3 class="text-base font-bold m-0">✨ 15 Glass &amp; Galaxy Themes + Gyro / Tilt FX Studio</h3>
-            <div class="muted">Move pointer or tilt device to preview live parallax &amp; touch shatter FX</div>
+            <h3 style="margin:0 0 4px;">✨ 15 Glass &amp; Galaxy Themes + Gyro / Tilt FX Studio</h3>
+            <div class="muted">অ্যাডমিন প্যানেল থেকেই লাইভ থিম, টাচ ফিজিক্স (Glass Shatter / Fire / Prism / Frost) ও Gyro/Tilt প্যারালাক্স কন্ট্রোল করুন।</div>
           </div>
-          <div class="flex gap-2 flex-wrap">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn ghost" onclick="requestGyroPermission()">Enable Gyro Sensor</button>
             <button type="button" class="btn ghost" onclick="triggerGyroShakeTest()">Test Shake FX</button>
             <button type="button" class="btn" onclick="openCompareThemesModal()">Compare All 15</button>
@@ -794,15 +351,15 @@ DhakaRusher, 3, 4, 40</textarea>
             </select>
           </div>
           <div>
-            <label>Gyro Sensitivity</label>
+            <label>Gyro / Tilt Sensitivity</label>
             <select id="fxGyroSensitivity" onchange="updateFxSettingsFromUI()">
-              <option value="low">Low</option>
+              <option value="low">Low (Subtle)</option>
               <option value="normal" selected>Normal</option>
-              <option value="high">High</option>
+              <option value="high">High (Dynamic)</option>
             </select>
           </div>
           <div>
-            <label>Sound FX</label>
+            <label>Sound FX (Web Audio)</label>
             <select id="fxSoundEnabled" onchange="updateFxSettingsFromUI()">
               <option value="on" selected>Enabled</option>
               <option value="off">Muted</option>
@@ -815,15 +372,15 @@ DhakaRusher, 3, 4, 40</textarea>
           <div class="gyro-content">
             <div class="row-top">
               <div>
-                <strong id="activeThemeTitle">Aurora Glass</strong>
-                <div class="muted" id="activeThemeDesc">Polar glass fracture + cyan/violet aura</div>
+                <strong id="activeThemeTitle">Aurora Glass Shatter</strong>
+                <div class="muted" id="activeThemeDesc">Live tilt/drag parallax + touch physics preview</div>
               </div>
               <span class="pill ok" id="gyroTelemetryPill">Tilt: 0°, 0°</span>
             </div>
-            <div class="flex gap-2 flex-wrap mt-3">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
               <button type="button" class="btn" onclick="spawnTouchFx(event.clientX,event.clientY,'glass_shatter')">Test Glass Crack</button>
               <button type="button" class="btn ghost" onclick="spawnTouchFx(event.clientX,event.clientY,'fire_ember')">Test Fire FX</button>
-              <button type="button" class="btn ok" onclick="saveThemeFxPreview()">Save Theme Preview</button>
+              <button type="button" class="btn ok" onclick="saveThemeFxToCloud()">Save &amp; Sync Theme</button>
             </div>
           </div>
         </div>
@@ -832,10 +389,22 @@ DhakaRusher, 3, 4, 40</textarea>
       </div>
     </section>
 
-    <!-- 9. Settings & Logo -->
     <section id="tab-settings" class="panel">
       <div class="card">
-        <h3 class="text-base font-bold mb-2">Admin &amp; Payment Settings</h3>
+        <h3 style="margin:0 0 10px;">Admin Password Change</h3>
+        <div class="grid-2">
+          <div><label>New Admin Password</label><input id="sAdminPass" type="text" placeholder="নতুন পাসওয়ার্ড দিন" /></div>
+          <div style="display:flex;align-items:flex-end;"><button type="button" class="btn" style="width:100%;margin-bottom:10px;" onclick="saveAdminPassword()">Save Password</button></div>
+        </div>
+
+        <h3 style="margin:12px 0 10px;">Global Logo Change (Admin + App + Supabase)</h3>
+        <div class="grid-2">
+          <div><label>Logo URL (HTTPS)</label><input id="sLogoUrl" placeholder="https://..." /></div>
+          <div><label>Upload Logo File</label><input id="sLogoFile" type="file" accept="image/*" onchange="uploadGlobalLogo(event)" /></div>
+        </div>
+        <button type="button" class="btn ghost" style="margin-bottom:16px;" onclick="applyLogoUrl()">Apply Logo URL</button>
+
+        <h3 style="margin:0 0 10px;">App &amp; Payment Settings</h3>
         <div class="grid-2">
           <div><label>App Name</label><input id="sAppName" /></div>
           <div><label>Min Withdraw (৳)</label><input id="sMinWd" type="number" /></div>
@@ -844,28 +413,27 @@ DhakaRusher, 3, 4, 40</textarea>
           <div><label>Rocket Number</label><input id="sRocket" /></div>
           <div><label>Telegram URL</label><input id="sTgUrl" /></div>
         </div>
-        <label>Logo URL</label>
-        <input id="sLogoUrl" placeholder="https://..." />
+        <label>Telegram Notice Text</label>
+        <input id="sTgText" />
         <label>Rules Text</label>
         <textarea id="sRules"></textarea>
         <div class="switch-row">
           <input id="sMaintenance" type="checkbox" />
-          <label for="sMaintenance" class="m-0 normal-case text-sm text-slate-100">Maintenance Mode</label>
+          <label for="sMaintenance" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">Maintenance Mode (অ্যাপে মেইনটেন্যান্স নোটিশ দেখান)</label>
         </div>
-        <div class="flex gap-2 flex-wrap">
-          <button type="button" class="btn ok" onclick="saveSettingsPreview()">Save Settings</button>
-          <button type="button" class="btn ghost" onclick="exportStateJson()">Export JSON</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn ok" onclick="saveSettings()">Save Settings</button>
+          <button type="button" class="btn ghost" onclick="switchTab('notices')">Open Notice Control →</button>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- Result Modal -->
   <div id="resultModal" class="modal-backdrop" onclick="if(event.target===this)closeResultModal()">
     <div class="modal-card">
-      <div class="row-top mb-3">
+      <div class="row-top" style="margin-bottom:10px;">
         <div>
-          <h3 id="rmTitle" class="text-lg font-bold m-0">Match Result</h3>
+          <h3 id="rmTitle" style="margin:0;">Match Result</h3>
           <div class="muted" id="rmMeta"></div>
         </div>
         <button type="button" class="btn bad" onclick="closeResultModal()">Close</button>
@@ -879,46 +447,54 @@ DhakaRusher, 3, 4, 40</textarea>
     </div>
   </div>
 
-  <!-- Room ID/Pass Modal -->
   <div id="roomModal" class="modal-backdrop" onclick="if(event.target===this)closeRoomModal()">
     <div class="modal-card" style="max-width:440px;">
-      <div class="row-top mb-3">
+      <div class="row-top" style="margin-bottom:10px;">
         <div>
-          <h3 id="roomModalTitle" class="text-lg font-bold m-0">Room ID &amp; Password</h3>
-          <div class="muted" id="roomModalSub">Update room credentials for this match</div>
+          <h3 id="roomModalTitle" style="margin:0;">Room ID &amp; Password</h3>
+          <div class="muted" id="roomModalSub">আলাদা বক্সে Room ID ও Password দিন</div>
         </div>
         <button type="button" class="btn bad" onclick="closeRoomModal()">Close</button>
       </div>
       <label>Room ID</label>
-      <input id="roomIdInput" type="text" placeholder="e.g. 9845123" />
+      <input id="roomIdInput" type="text" placeholder="যেমন: 9845123" autocomplete="off" />
       <label>Room Password</label>
-      <input id="roomPassInput" type="text" placeholder="e.g. 1234" />
-      <div class="flex gap-2 justify-end mt-2">
+      <input id="roomPassInput" type="text" placeholder="যেমন: 1234" autocomplete="off" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
         <button type="button" class="btn ghost" onclick="closeRoomModal()">Cancel</button>
         <button type="button" class="btn ok" onclick="saveRoomModal()">Save Room</button>
       </div>
     </div>
   </div>
 
-  <!-- Compare 15 Themes Modal -->
   <div id="compareThemesModal" class="modal-backdrop" onclick="if(event.target===this)closeCompareThemesModal()">
     <div class="modal-card">
-      <div class="row-top mb-3">
+      <div class="row-top" style="margin-bottom:10px;">
         <div>
-          <h3 class="text-lg font-bold m-0">Compare All 15 Glass &amp; Galaxy Themes</h3>
-          <div class="muted">Click any theme to apply immediately in this preview</div>
+          <h3 style="margin:0;">Compare All 15 Glass &amp; Galaxy Themes</h3>
+          <div class="muted">যেকোনো থিমে ক্লিক করে সাথে সাথে অ্যাপ ও সিঙ্কে প্রয়োগ করুন</div>
         </div>
         <button type="button" class="btn bad" onclick="closeCompareThemesModal()">Close</button>
       </div>
       <div class="modal-compare-grid" id="compareThemesGrid"></div>
     </div>
   </div>
-
   <div id="fxLayer" class="fx-layer"></div>
   <div id="toast" class="toast"></div>
 
   <script>
+    const SYNC_KEY = "rbt_shared_sync_v1";
+    const LOGO_KEY = "rbt_logo_data_v1";
+    const LOCAL_UPDATED_KEY = "rbt_local_updated_at_v1";
+    const ADMIN_AUTH_KEY = "rbt_admin_unlocked_v1";
+    const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
+    const SUPABASE_STORAGE_BUCKET = "rbt-images";
+    const RBT_ROW_ID = "main";
     const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
+    const DEFAULT_RANK_BONUSES = [90, 70, 40, 30, 20];
+    const DEFAULT_MAX_KILLS = 6;
+
     const DEFAULT_MODES = [
       { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: ASSETS_BASE + "/br.jpg" },
       { id: "cs", name: "CLASH SQUAD", sub: "CS 4V4 Bermuda", tag: "4v4", img: ASSETS_BASE + "/cs.jpg" },
@@ -927,6 +503,1044 @@ DhakaRusher, 3, 4, 40</textarea>
       { id: "lwhs", name: "LW HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/lwhs.jpg" },
       { id: "cshs", name: "CS HEADSHOT", sub: "Headshot Only", tag: "HEADSHOT", img: ASSETS_BASE + "/cshs.jpg" }
     ];
+
+    const getAuthHeaders = (extra = {}) => {
+      const h = { apikey: SUPABASE_KEY, ...extra };
+      if (/^eyJ/i.test(String(SUPABASE_KEY || ""))) h.Authorization = `Bearer ${SUPABASE_KEY}`;
+      return h;
+    };
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    let toastT = null;
+    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = "none", 2400); }
+
+    function normalizeState(p) {
+      const b = {
+        appName: "Royal Bengal tour", logoUrl: ASSETS_BASE + "/logo.jpg",
+        telegramUrl: "https://t.me/RoyalBengaltour", telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
+        supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
+        minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
+        modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
+        rankBonuses: DEFAULT_RANK_BONUSES, maxKills: DEFAULT_MAX_KILLS, squadBonusMode: "per_player",
+        adminAuth: { adminId: "rbt_admin", adminPass: "rbt2027" },
+        rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
+        noticeBoard: { enabled: true, type: "info", title: "গুরুত্বপূর্ণ নোটিশ", body: "", link: "" },
+        announcements: [],
+        maintenanceMode: false,
+        themeFx: { themeId: "aurora_glass", touchMode: "auto", gyroSensitivity: "normal", soundEnabled: true },
+        developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
+      };
+      if (!p || typeof p !== "object") return b;
+      const incomingModes = Array.isArray(p.modes) ? p.modes.filter(Boolean) : [];
+      const mergedDefault = DEFAULT_MODES.map(dm => {
+        const f = incomingModes.find(m => m && m.id === dm.id);
+        return f ? { ...dm, ...f, img: f.img || dm.img } : dm;
+      });
+      const extraModes = incomingModes.filter(m => !DEFAULT_MODES.some(dm => dm.id === m.id));
+      const rb = Array.isArray(p.rankBonuses) && p.rankBonuses.length === 5 ? p.rankBonuses.map(n => Number(n || 0)) : DEFAULT_RANK_BONUSES;
+      const mk = Number(p.maxKills);
+      return {
+        ...b, ...p,
+        rankBonuses: rb,
+        maxKills: Number.isFinite(mk) && mk > 0 ? Math.floor(mk) : DEFAULT_MAX_KILLS,
+        squadBonusMode: p.squadBonusMode === "split" ? "split" : "per_player",
+        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
+        adminAuth: { adminId: p.adminAuth?.adminId || b.adminAuth.adminId, adminPass: p.adminAuth?.adminPass || b.adminAuth.adminPass },
+        rules: { ...b.rules, ...(p.rules || {}) },
+        noticeBoard: { ...b.noticeBoard, ...(p.noticeBoard || {}) },
+        notice: { ...(p.notice || {}), ...(p.noticeBoard || {}) },
+        announcements: Array.isArray(p.announcements) ? p.announcements : [],
+        maintenanceMode: Boolean(p.maintenanceMode),
+        themeFx: { themeId: p.themeFx?.themeId || "aurora_glass", touchMode: p.themeFx?.touchMode || "auto", gyroSensitivity: p.themeFx?.gyroSensitivity || "normal", soundEnabled: p.themeFx?.soundEnabled !== false },
+        developer: { ...b.developer, ...(p.developer || {}) },
+        modes: [...mergedDefault, ...extraModes],
+        users: Array.isArray(p.users) ? p.users : [],
+        matches: Array.isArray(p.matches) ? p.matches : [],
+        results: Array.isArray(p.results) ? p.results : [],
+        transactions: Array.isArray(p.transactions) ? p.transactions : []
+      };
+    }
+
+    let state = normalizeState(JSON.parse(localStorage.getItem(SYNC_KEY) || "null"));
+    let currentPayFilter = "add_money";
+    let ocrRows = [];
+    let bonusInputsInitialized = false;
+
+    function mergeArraysById(localArr, remoteArr, key = "id") {
+      const map = new Map();
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
+        if (item && item[key] !== undefined && item[key] !== null) map.set(String(item[key]), item);
+      });
+      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+        if (!item || item[key] === undefined || item[key] === null) return;
+        const k = String(item[key]);
+        const existing = map.get(k);
+        if (!existing || item.status === "pending") map.set(k, { ...existing, ...item });
+      });
+      return Array.from(map.values());
+    }
+
+    function getMaxKills() {
+      const el = document.getElementById("rMaxKills");
+      const val = el && el.value !== "" ? Number(el.value) : Number(state.maxKills || DEFAULT_MAX_KILLS);
+      return Number.isFinite(val) && val > 0 ? Math.floor(val) : DEFAULT_MAX_KILLS;
+    }
+
+    function getRankBonusArray() {
+      const fallback = Array.isArray(state.rankBonuses) && state.rankBonuses.length === 5
+        ? state.rankBonuses.map(n => Number(n || 0))
+        : DEFAULT_RANK_BONUSES;
+      return ["rb1","rb2","rb3","rb4","rb5"].map((id, i) => {
+        const el = document.getElementById(id);
+        if (!el || el.value === "") return fallback[i];
+        const num = Number(el.value);
+        return Number.isFinite(num) ? num : fallback[i];
+      });
+    }
+
+    function syncBonusInputsFromState() {
+      if (bonusInputsInitialized) return;
+      const rb = state.rankBonuses || DEFAULT_RANK_BONUSES;
+      ["rb1","rb2","rb3","rb4","rb5"].forEach((id, i) => { const el = document.getElementById(id); if (el) el.value = rb[i] ?? DEFAULT_RANK_BONUSES[i]; });
+      const mkEl = document.getElementById("rMaxKills");
+      if (mkEl) mkEl.value = state.maxKills || DEFAULT_MAX_KILLS;
+      const sel = document.getElementById("rSquadBonusMode");
+      if (sel) sel.value = state.squadBonusMode || "per_player";
+      bonusInputsInitialized = true;
+    }
+
+    function getSelectedMatchPerKill() {
+      const matchId = document.getElementById("rMatchSelect")?.value;
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      const pk = Number(m?.perKill);
+      return Number.isFinite(pk) && pk > 0 ? pk : 10;
+    }
+
+    function syncCalcPerKillWithMatch() {
+      const calcEl = document.getElementById("calcPerKill");
+      if (calcEl) calcEl.value = getSelectedMatchPerKill();
+    }
+
+    function calculatePlayerPayout({ rank, kills, perKill, squadCount = 1, mode = "per_player", manualBonus = null }) {
+      const rk = Math.max(1, Number(rank || 1));
+      const rawKills = Math.max(0, Number(kills || 0));
+      const maxKills = getMaxKills();
+      const countedKills = Math.min(rawKills, maxKills);
+      const pk = Math.max(0, Number(perKill ?? 10));
+      const bonuses = getRankBonusArray();
+      const baseRankBonus = rk <= 5 ? Number(bonuses[rk - 1] || 0) : 0;
+
+      let posBonus = baseRankBonus;
+      if (manualBonus !== null && manualBonus !== "" && Number.isFinite(Number(manualBonus))) {
+        posBonus = Number(manualBonus);
+      } else if (mode === "split" && squadCount > 1) {
+        posBonus = Math.round(baseRankBonus / squadCount);
+      }
+
+      const killPrize = countedKills * pk;
+      const total = posBonus + killPrize;
+      return { rank: rk, rawKills, countedKills, maxKills, perKill: pk, posBonus, killPrize, total };
+    }
+
+    function updateQuickCalcPreview() {
+      const rank = Number(document.getElementById("calcRank")?.value || 1);
+      const kills = Number(document.getElementById("calcKills")?.value || 0);
+      const perKill = Number(document.getElementById("calcPerKill")?.value ?? getSelectedMatchPerKill());
+      const mode = document.getElementById("rSquadBonusMode")?.value || "per_player";
+      const res = calculatePlayerPayout({ rank, kills, perKill, squadCount: 1, mode });
+      const out = document.getElementById("calcResultText");
+      if (out) {
+        const ignored = Math.max(0, res.rawKills - res.countedKills);
+        const capNote = ignored > 0 ? ` (${ignored} extra kill ignored, max ${res.maxKills})` : ` (max ${res.maxKills})`;
+        out.textContent = `Rank #${res.rank} Bonus: ৳${res.posBonus} + Counted Kills (${res.countedKills} × ৳${res.perKill} = ৳${res.killPrize})${capNote} = ৳${res.total}`;
+      }
+    }
+
+    async function saveRankBonusRules() {
+      state.rankBonuses = getRankBonusArray();
+      state.maxKills = getMaxKills();
+      state.squadBonusMode = document.getElementById("rSquadBonusMode")?.value === "split" ? "split" : "per_player";
+      await pushState(`Rules সেভ হয়েছে (Max Kill: ${state.maxKills})`);
+    }
+
+    function cleanIgnName(raw) {
+      return String(raw || "")
+        .replace(/[^\x20-\x7E\u0980-\u09FF•·\-_!?.~| ]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function findUserByIgn(ign, matchObj) {
+      const clean = String(ign || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!clean) return null;
+      const joinedSet = new Set((matchObj?.joinedUsers || []).map(String));
+      const entries = matchObj?.playerEntries || {};
+      for (const [uid, info] of Object.entries(entries)) {
+        const names = Array.isArray(info?.players) ? info.players : [];
+        if (names.some(n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "") === clean)) {
+          return (state.users || []).find(x => String(x.uid) === String(uid)) || null;
+        }
+      }
+      const candidates = (state.users || []).filter(x => {
+        const un = String(x.username || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        return un && (un === clean || un.includes(clean) || clean.includes(un));
+      });
+      return candidates.find(u => joinedSet.has(String(u.uid))) || candidates[0] || null;
+    }
+
+    function computeOcrRowsWithPayout() {
+      const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
+      const perKill = getSelectedMatchPerKill();
+      const deduped = dedupeOcrRows(ocrRows);
+      const rankCounts = {};
+      deduped.forEach(r => { const rk = Number(r.rank || 0); if (rk >= 1 && rk <= 5) rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
+
+      return ocrRows.map(r => {
+        const rk = Math.max(1, Number(r.rank || 1));
+        const kills = Math.max(0, Number(r.kills || 0));
+        const squadCount = Math.max(1, rankCounts[rk] || 1);
+        const calc = calculatePlayerPayout({ rank: rk, kills, perKill, squadCount, mode });
+        return { ...r, rank: rk, rawKills: calc.rawKills, countedKills: calc.countedKills, bonus: calc.posBonus, total: calc.total };
+      });
+    }
+
+    function renderOcrRows() {
+      const computed = computeOcrRowsWithPayout();
+      const tb = document.getElementById("ocrRowsBody");
+      if (!tb) return;
+      tb.innerHTML = computed.map((r, i) => `
+        <tr>
+          <td style="width:62px;"><input type="number" min="1" value="${esc(r.rank)}" onchange="ocrRows[${i}].rank=Number(this.value||1);recalcAllResultViews();" /></td>
+          <td style="min-width:170px;"><input class="name-input" value="${esc(r.name)}" placeholder="Player Name" onchange="ocrRows[${i}].name=this.value;recalcAllResultViews();" /></td>
+          <td style="width:76px;"><input type="number" min="0" value="${esc(r.rawKills)}" onchange="ocrRows[${i}].kills=Number(this.value||0);recalcAllResultViews();" /></td>
+          <td style="width:110px;"><strong>${r.countedKills}</strong>${r.rawKills > r.countedKills ? ` <span class="pill pending">-${r.rawKills - r.countedKills} ignored</span>` : ""}</td>
+          <td style="width:66px;">৳${r.bonus}</td>
+          <td style="width:74px;"><strong style="color:#4ade80;">৳${r.total}</strong></td>
+          <td style="width:42px;"><button type="button" class="btn bad" style="padding:5px 8px;" onclick="ocrRows.splice(${i},1);recalcAllResultViews();">✕</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="muted" style="text-align:center;">কোনো রো নেই — স্ক্রিনশট আপলোড করুন বা + Row চাপুন।</td></tr>`;
+    }
+
+    function updateTextareaPreview() {
+      const el = document.getElementById("textareaPreviewText");
+      if (!el) return;
+      const perKill = getSelectedMatchPerKill();
+      const rb = getRankBonusArray();
+      const maxKills = getMaxKills();
+      const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
+      const lines = (document.getElementById("rRowsInput")?.value || "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { el.textContent = `Preview: Per Kill ৳${perKill} · Max Kill ${maxKills} · Rank Bonus [${rb.join(", ")}]`; renderStandingsLinesList(); return; }
+      const rankCounts = {};
+      lines.forEach(line => { const rk = Math.max(1, Number(line.split(",")[1] || 1)); rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
+      let sum = 0;
+      lines.forEach(line => {
+        const p = line.split(",").map(s => s.trim());
+        const rk = Math.max(1, Number(p[1] || 1));
+        const rawKl = Math.max(0, Number(p[2] || 0));
+        const manualBonus = (p[3] !== undefined && p[3] !== "" && Number.isFinite(Number(p[3]))) ? Number(p[3]) : null;
+        sum += calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: rankCounts[rk] || 1, mode, manualBonus }).total;
+      });
+      el.textContent = `Preview: ${lines.length} Players · Max Kill ${maxKills} · Per Kill ৳${perKill} · Mode: ${mode} · Total Payout: ৳${sum}`;
+      renderStandingsLinesList();
+    }
+
+    function recalcAllResultViews() {
+      renderOcrRows();
+      updateQuickCalcPreview();
+      updateTextareaPreview();
+    }
+
+    function addOcrRow() {
+      ocrRows.push({ rank: 1, name: "", kills: 0 });
+      recalcAllResultViews();
+    }
+
+    function applyOcrToTextarea() {
+      const computed = computeOcrRowsWithPayout();
+      if (!computed.length) return alert("আগে রো বা স্ক্রিনশট যোগ করুন।");
+      document.getElementById("rRowsInput").value = computed
+        .map(r => `${cleanIgnName(r.name) || "Player"}, ${r.rank || 1}, ${r.rawKills || 0}, ${r.bonus || 0}`)
+        .join("\n");
+      updateTextareaPreview();
+      toast("Standings Box-এ সাজানো হয়েছে");
+    }
+
+    function parseScoreboardText(rawText) {
+      const lines = String(rawText || "").split("\n").map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let curRank = 1;
+      for (const line of lines) {
+        const rankMatch = line.match(/^(?:rank\s*#?|#)?\s*(1[0-5]|[1-9])\b/i);
+        if (rankMatch && !/eliminat/i.test(line) && line.length < 18) {
+          curRank = Number(rankMatch[1]);
+          continue;
+        }
+        const killMatch = line.match(/(\d+)\s*(?:eliminat|elim|kill|k\b)/i);
+        if (killMatch) {
+          const kills = Number(killMatch[1] || 0);
+          const name = cleanIgnName(line.slice(0, killMatch.index).replace(/^[\d#.\-•|:\s]+/, ""));
+          if (name.length >= 2) {
+            parsed.push({ rank: curRank, name, kills });
+          }
+        }
+      }
+      return parsed;
+    }
+
+    function renderPhotoStrip(files) {
+      const strip = document.getElementById("ocrPhotoStrip");
+      if (!strip) return;
+      strip.innerHTML = files.map(f => {
+        const url = URL.createObjectURL(f);
+        return `<div class="photo-thumb"><img src="${url}" onload="setTimeout(()=>URL.revokeObjectURL(this.src),4000)" /><small>${esc(f.name)}</small></div>`;
+      }).join("");
+    }
+
+    function dedupeOcrRows(rows) {
+      const map = new Map();
+      for (const r of rows) {
+        const cleanName = cleanIgnName(r.name) || "Player";
+        const key = cleanName.toLowerCase().replace(/[^a-z0-9ঀ-৿]/g, "");
+        const rk = Math.max(1, Number(r.rank || 1));
+        const kl = Math.max(0, Number(r.kills || 0));
+        if (!key) continue;
+        if (!map.has(key)) {
+          map.set(key, { rank: rk, name: cleanName, kills: kl });
+        } else {
+          const prev = map.get(key);
+          prev.rank = Math.min(prev.rank, rk);
+          prev.kills = Math.max(prev.kills, kl);
+        }
+      }
+      return Array.from(map.values()).sort((a, b) => a.rank - b.rank);
+    }
+
+    function renderStandingsLinesList() {
+      const box = document.getElementById("standingsLinesList");
+      if (!box) return;
+      const perKill = getSelectedMatchPerKill();
+      const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
+      const lines = (document.getElementById("rRowsInput")?.value || "").split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) {
+        box.innerHTML = `<div class="muted">কোনো প্লেয়ার লাইন নেই — Apply to Standings Box চাপুন বা নিচে লিখুন।</div>`;
+        return;
+      }
+      const rankCounts = {};
+      lines.forEach(line => { const rk = Math.max(1, Number(line.split(",")[1] || 1)); rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
+      box.innerHTML = lines.map((line, idx) => {
+        const p = line.split(",").map(s => s.trim());
+        const name = cleanIgnName(p[0]) || `Player ${idx + 1}`;
+        const rk = Math.max(1, Number(p[1] || idx + 1));
+        const rawKl = Math.max(0, Number(p[2] || 0));
+        const manualBonus = (p[3] !== undefined && p[3] !== "" && Number.isFinite(Number(p[3]))) ? Number(p[3]) : null;
+        const calc = calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: rankCounts[rk] || 1, mode, manualBonus });
+        return `<div class="standings-line">
+          <span><strong>#${rk}</strong> · <strong style="color:#fff;">${esc(name)}</strong></span>
+          <span class="muted">Kills: ${calc.countedKills}/${calc.rawKills} · Bonus: ৳${calc.posBonus} · <strong style="color:#4ade80;">৳${calc.total}</strong></span>
+        </div>`;
+      }).join("");
+    }
+
+    async function runScreenshotOcr(ev) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      renderPhotoStrip(files);
+      if (typeof Tesseract === "undefined") return alert("OCR লাইব্রেরি লোড হয়নি; ম্যানুয়ালি রো যোগ করুন।");
+      const statusEl = document.getElementById("ocrStatusText");
+      const collected = [];
+
+      for (let idx = 0; idx < files.length; idx++) {
+        const f = files[idx];
+        statusEl.textContent = `OCR চলছে (${idx + 1}/${files.length}): ${f.name}...`;
+        try {
+          const res = await Tesseract.recognize(f, "eng");
+          const rows = parseScoreboardText(res?.data?.text || "");
+          collected.push(...rows);
+        } catch {}
+      }
+
+      if (collected.length) {
+        const beforeCount = collected.length;
+        ocrRows = dedupeOcrRows(collected);
+        recalcAllResultViews();
+        applyOcrToTextarea();
+        const dupNote = beforeCount > ocrRows.length ? ` (${beforeCount - ocrRows.length}টি ডুপ্লিকেট বাদ দেওয়া হয়েছে)` : "";
+        statusEl.textContent = `${files.length}টি ছবি থেকে ${ocrRows.length}টি আলাদা প্লেয়ার পাওয়া গেছে${dupNote}।`;
+        toast("সব ছবি একসাথে প্রসেস হয়েছে");
+      } else {
+        statusEl.textContent = "ছবি থেকে পরিষ্কার লেখা পড়া যায়নি; + Row চাপুন বা নিচে ম্যানুয়ালি লিখুন।";
+      }
+    }
+
+    function openResultModal(resultId) {
+      const r = state.results.find(x => String(x.id) === String(resultId));
+      if (!r) return;
+      document.getElementById("rmTitle").textContent = `#${r.matchNo || r.matchId} · ${r.title}`;
+      document.getElementById("rmMeta").textContent = `Played: ${r.playedAt || "-"} · Max Kill Cap: ${r.maxKills || DEFAULT_MAX_KILLS} · Joined Only: ${(r.allowedUids || []).length || "All matched"}`;
+      document.getElementById("rmBody").innerHTML = (r.players || []).map(p => `
+        <tr>
+          <td>#${esc(p.rank)}</td>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td><strong>${esc(p.countedKills ?? p.kills ?? 0)}</strong>${p.rawKills && p.rawKills > (p.countedKills ?? p.kills ?? 0) ? ` <span class="muted">(raw ${p.rawKills}, -${p.rawKills - (p.countedKills ?? p.kills ?? 0)} ignored)</span>` : ""}</td>
+          <td><strong style="color:#4ade80;">৳${esc(p.won ?? 0)}</strong></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="muted">কোনো প্লেয়ার নেই।</td></tr>`;
+      document.getElementById("resultModal").style.display = "flex";
+    }
+
+    function closeResultModal() {
+      document.getElementById("resultModal").style.display = "none";
+    }
+
+    function unlockAdmin() {
+      const pass = document.getElementById("adminPinInput").value.trim();
+      const expectedPass = String(state.adminAuth?.adminPass || "rbt2027").trim();
+      if (!pass || pass !== expectedPass) return alert("ভুল পাসওয়ার্ড!");
+      sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+      showAdminShell();
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(ADMIN_AUTH_KEY);
+      location.reload();
+    }
+
+    function showAdminShell() {
+      document.getElementById("adminLock").style.display = "none";
+      document.getElementById("adminShell").style.display = "block";
+      refreshFromCloud(true);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tab)?.classList.add("active");
+      renderAllAdmin();
+    }
+
+    async function refreshFromCloud(showMsg = false) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?id=eq.${encodeURIComponent(RBT_ROW_ID)}&select=data,logo_url,updated_at`, { headers: getAuthHeaders() });
+        if (res.ok) {
+          const row = (await res.json())?.[0];
+          if (row?.data) {
+            const localTime = Date.parse(localStorage.getItem(LOCAL_UPDATED_KEY) || 0) || 0;
+            const remoteTime = Date.parse(row.updated_at || 0) || 0;
+            const remoteState = normalizeState(row.data);
+            if (localTime > remoteTime) {
+              remoteState.adminAuth = state.adminAuth;
+              remoteState.modes = state.modes;
+              remoteState.users = mergeArraysById(state.users, remoteState.users, "uid");
+              remoteState.matches = mergeArraysById(state.matches, remoteState.matches, "id");
+              remoteState.transactions = mergeArraysById(state.transactions, remoteState.transactions, "id");
+              remoteState.noticeBoard = state.noticeBoard;
+              remoteState.notice = state.notice || state.noticeBoard;
+              remoteState.announcements = state.announcements;
+              remoteState.maintenanceMode = state.maintenanceMode;
+              remoteState.themeFx = state.themeFx;
+              state = remoteState;
+            } else {
+              state = remoteState;
+              if (row.logo_url) state.logoUrl = row.logo_url;
+              localStorage.setItem(SYNC_KEY, JSON.stringify(state));
+              if (row.logo_url) localStorage.setItem(LOGO_KEY, row.logo_url);
+              if (row.updated_at) localStorage.setItem(LOCAL_UPDATED_KEY, row.updated_at);
+            }
+          }
+        }
+        document.getElementById("syncStatusText").textContent = "Synced · " + new Date().toLocaleTimeString();
+        if (showMsg) toast("Cloud সিঙ্ক সম্পন্ন");
+      } catch {
+        document.getElementById("syncStatusText").textContent = "Offline / Local Cache";
+      }
+      renderAllAdmin();
+    }
+
+    async function pushState(msg = "সেভ হয়েছে") {
+      const updatedAt = new Date().toISOString();
+      const logoUrl = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      state = normalizeState(state);
+      state.transactions = (state.transactions || []).filter(t => t && t.id);
+      state.users = (state.users || []).filter(u => u && u.uid !== undefined && u.uid !== null);
+      localStorage.setItem(SYNC_KEY, JSON.stringify(state));
+      localStorage.setItem(LOGO_KEY, logoUrl);
+      localStorage.setItem(LOCAL_UPDATED_KEY, updatedAt);
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
+          method: "POST",
+          headers: getAuthHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=representation" }),
+          body: JSON.stringify([{ id: RBT_ROW_ID, data: state, logo_url: logoUrl, updated_at: updatedAt }])
+        });
+        toast(res.ok ? msg : msg + " (লোকাল)");
+      } catch { toast(msg + " (লোকাল)"); }
+      renderAllAdmin();
+    }
+
+    async function uploadToStorage(file, prefix) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${prefix}_${Date.now()}.${ext}`;
+      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
+        method: "POST",
+        headers: getAuthHeaders({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
+        body: file
+      });
+      if (!upRes.ok) throw new Error("Storage upload failed");
+      return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+    }
+
+    function renderAllAdmin() {
+      const logo = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      document.getElementById("admLogo").innerHTML = `<img src="${esc(logo)}" onerror="this.remove();" />`;
+      const pendingDep = state.transactions.filter(t => t.type === "add_money" && t.status === "pending").length;
+      const pendingWd = state.transactions.filter(t => t.type === "withdraw" && t.status === "pending").length;
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><small>Users</small><strong>${state.users.length}</strong></div>
+        <div class="kpi"><small>Modes</small><strong>${state.modes.length}</strong></div>
+        <div class="kpi"><small>Active Matches</small><strong>${state.matches.filter(m => m.status !== "past").length}</strong></div>
+        <div class="kpi"><small>Pending Deposits</small><strong>${pendingDep}</strong></div>
+        <div class="kpi"><small>Pending Withdraws</small><strong>${pendingWd}</strong></div>
+      `;
+      document.getElementById("mMode").innerHTML = state.modes.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+      syncBonusInputsFromState();
+      renderModesAdmin();
+      renderMatchesAdmin();
+      renderResultsAdmin();
+      renderPaymentsAdmin();
+      renderUsersAdmin();
+      renderNoticesAdmin();
+      fillSettingsForm();
+      renderThemeFxStudio();
+    }
+
+    async function uploadNewModeLogo(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      toast("Mode Logo আপলোড হচ্ছে...");
+      try {
+        const url = await uploadToStorage(file, "mode");
+        document.getElementById("newModeImg").value = url;
+        toast("Mode Logo আপলোড হয়েছে");
+      } catch { alert("Storage-এ আপলোড করা যায়নি; Direct URL বসিয়ে দিন।"); }
+    }
+
+    async function addNewMode() {
+      const id = document.getElementById("newModeId").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const name = document.getElementById("newModeName").value.trim();
+      if (!id || !name) return alert("Mode ID এবং Mode Name দিন।");
+      if (state.modes.some(m => m.id === id)) return alert("এই Mode ID ইতিমধ্যে আছে।");
+      const sub = document.getElementById("newModeSub").value.trim() || "Custom Match Mode";
+      const tag = document.getElementById("newModeTag").value.trim() || "NEW";
+      const img = document.getElementById("newModeImg").value.trim() || (ASSETS_BASE + "/logo.jpg");
+      state.modes.push({ id, name, sub, tag, img });
+      ["newModeId","newModeName","newModeSub","newModeTag","newModeImg"].forEach(k => document.getElementById(k).value = "");
+      await pushState("নতুন Mode যুক্ত হয়েছে");
+    }
+
+    function renderModesAdmin() {
+      document.getElementById("adminModesList").innerHTML = state.modes.map((m, idx) => {
+        const isDefault = DEFAULT_MODES.some(d => d.id === m.id);
+        return `
+          <div class="row-card">
+            <div class="row-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img class="mode-thumb-preview" src="${esc(m.img || ASSETS_BASE + "/logo.jpg")}" onerror="this.src=ASSETS_BASE+'/logo.jpg';" />
+                <div><strong>${esc(m.name)}</strong> <span class="muted">(${esc(m.id)})</span><div class="muted">${esc(m.sub)} · ${esc(m.tag)}</div></div>
+              </div>
+              ${!isDefault ? `<button type="button" class="btn bad" onclick="removeCustomMode(${idx})">Remove</button>` : `<span class="pill ok">CORE MODE</span>`}
+            </div>
+            <div class="editor-box">
+              <div class="grid-3">
+                <div><label>Name</label><input id="modeName_${idx}" value="${esc(m.name)}" style="margin-bottom:0;" /></div>
+                <div><label>Sub</label><input id="modeSub_${idx}" value="${esc(m.sub)}" style="margin-bottom:0;" /></div>
+                <div><label>Tag</label><input id="modeTag_${idx}" value="${esc(m.tag)}" style="margin-bottom:0;" /></div>
+                <div style="grid-column:span 2;"><label>Logo / Banner URL</label><input id="modeImg_${idx}" value="${esc(m.img||"")}" style="margin-bottom:0;" /></div>
+                <div><label>Upload Logo</label><input type="file" accept="image/*" onchange="uploadModeRowLogo(${idx}, event)" style="margin-bottom:0;" /></div>
+              </div>
+              <button type="button" class="btn ok" style="margin-top:10px;" onclick="saveModeRow(${idx})">Save Mode &amp; Logo</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function uploadModeRowLogo(idx, ev) {
+      const file = ev.target.files?.[0];
+      if (!file || !state.modes[idx]) return;
+      toast("Logo আপলোড হচ্ছে...");
+      try {
+        const url = await uploadToStorage(file, `mode_${state.modes[idx].id}`);
+        state.modes[idx].img = url;
+        await pushState("Mode Logo আপডেট হয়েছে");
+      } catch { alert("Upload ব্যর্থ।"); }
+    }
+
+    async function saveModeRow(idx) {
+      const m = state.modes[idx];
+      if (!m) return;
+      m.name = document.getElementById(`modeName_${idx}`)?.value.trim() || m.name;
+      m.sub = document.getElementById(`modeSub_${idx}`)?.value.trim() || m.sub;
+      m.tag = document.getElementById(`modeTag_${idx}`)?.value.trim() || m.tag;
+      m.img = document.getElementById(`modeImg_${idx}`)?.value.trim() || m.img;
+      await pushState(`${m.name} সেভ হয়েছে`);
+    }
+
+    async function removeCustomMode(idx) {
+      const m = state.modes[idx];
+      if (!m || DEFAULT_MODES.some(d => d.id === m.id)) return;
+      state.modes.splice(idx, 1);
+      await pushState("Custom Mode রিমুভ হয়েছে");
+    }
+
+    async function createMatch() {
+      const m = {
+        id: "M" + Date.now(),
+        matchNo: document.getElementById("mNo").value.trim() || String(Math.floor(90000 + Math.random() * 9999)),
+        modeId: document.getElementById("mMode").value,
+        title: document.getElementById("mTitle").value.trim() || "Solo Time | Mobile | Regular",
+        matchTime: document.getElementById("mTime").value.trim() || new Date().toISOString().slice(0,16),
+        entryFee: Number(document.getElementById("mFee").value || 0),
+        winPrize: Number(document.getElementById("mWin").value || 0),
+        perKill: Number(document.getElementById("mKill").value || 0),
+        bannerImg: document.getElementById("mBanner").value.trim(),
+        roomId: "", roomPass: "", status: "upcoming", joinedUsers: []
+      };
+      state.matches.unshift(m);
+      await pushState("নতুন ম্যাচ যুক্ত হয়েছে");
+    }
+
+    let activeRoomMatchId = null;
+
+    function setRoom(id) {
+      const m = state.matches.find(x => String(x.id) === String(id));
+      if (!m) return;
+      activeRoomMatchId = String(m.id);
+      document.getElementById("roomModalTitle").textContent = `#${m.matchNo || m.id} · Room Setup`;
+      document.getElementById("roomModalSub").textContent = m.title || "Room ID & Password";
+      document.getElementById("roomIdInput").value = m.roomId || "";
+      document.getElementById("roomPassInput").value = m.roomPass || "";
+      document.getElementById("roomModal").style.display = "flex";
+      setTimeout(() => document.getElementById("roomIdInput")?.focus(), 40);
+    }
+
+    function closeRoomModal() {
+      activeRoomMatchId = null;
+      document.getElementById("roomModal").style.display = "none";
+    }
+
+    async function saveRoomModal() {
+      if (!activeRoomMatchId) return;
+      const m = state.matches.find(x => String(x.id) === String(activeRoomMatchId));
+      if (!m) return;
+      m.roomId = document.getElementById("roomIdInput").value.trim();
+      m.roomPass = document.getElementById("roomPassInput").value.trim();
+      closeRoomModal();
+      await pushState("Room ID & Password সেভ হয়েছে");
+    }
+
+    async function toggleMatchStatus(id) {
+      const m = state.matches.find(x => String(x.id) === String(id));
+      if (!m) return;
+      m.status = m.status === "past" ? "upcoming" : "past";
+      await pushState("ম্যাচ স্ট্যাটাস আপডেট হয়েছে");
+    }
+
+    async function deleteMatch(id) {
+      const idx = (state.matches || []).findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      const m = state.matches[idx];
+      const joinedCount = Array.isArray(m.joinedUsers) ? m.joinedUsers.length : 0;
+      const msg = joinedCount > 0
+        ? `"#${m.matchNo || m.id} · ${m.title}" ম্যাচে ${joinedCount} জন প্লেয়ার জয়েন করেছে। তবুও কি ম্যাচটি ডিলিট করতে চান?`
+        : `"#${m.matchNo || m.id} · ${m.title}" ম্যাচটি কি ডিলিট করতে চান?`;
+      if (!confirm(msg)) return;
+      state.matches.splice(idx, 1);
+      await pushState("ম্যাচ ডিলিট হয়েছে");
+    }
+
+    function renderMatchesAdmin() {
+      document.getElementById("adminMatchesList").innerHTML = state.matches.map(m => `
+        <div class="row-card">
+          <div class="row-top">
+            <div>
+              <strong>#${esc(m.matchNo || m.id)} · ${esc(m.title)}</strong>
+              <div class="muted" style="user-select:none;-webkit-user-select:none;">Mode: ${esc(m.modeId)} · Joined: ${(m.joinedUsers||[]).length} · Room ID: ${esc(m.roomId || "Not set")} · Pass: ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status||"upcoming")}</span></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn" onclick="setRoom('${esc(m.id)}')">Room ID/Pass</button>
+              <button type="button" class="btn ghost" onclick="toggleMatchStatus('${esc(m.id)}')">${m.status==="past"?"Set Upcoming":"Set Past"}</button>
+              <button type="button" class="btn bad" onclick="deleteMatch('${esc(m.id)}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">কোনো ম্যাচ নেই।</div>`;
+    }
+
+    function renderResultsAdmin() {
+      const sel = document.getElementById("rMatchSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = state.matches.map(m => `<option value="${esc(m.id)}">#${esc(m.matchNo||m.id)} - ${esc(m.title)}</option>`).join("");
+      if (prevVal && state.matches.some(m => String(m.id) === String(prevVal))) sel.value = prevVal;
+      syncCalcPerKillWithMatch();
+      recalcAllResultViews();
+      document.getElementById("adminResultsList").innerHTML = state.results.map(r => `
+        <div class="row-card">
+          <div class="row-top">
+            <div>
+              <strong>#${esc(r.matchNo||r.matchId)} · ${esc(r.title)}</strong>
+              <div class="muted">Players: ${(r.players||[]).length} · Max Kill: ${esc(r.maxKills || DEFAULT_MAX_KILLS)} · ${esc(r.playedAt||"")}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="pill ok">Published</span>
+              <button type="button" class="btn ghost" onclick="openResultModal('${esc(r.id)}')">View Result</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">কোনো রেজাল্ট নেই।</div>`;
+    }
+
+    let isPublishingResult = false;
+    async function publishResultAuto() {
+      if (isPublishingResult) return toast('রেজাল্ট পাবলিশ হচ্ছে...');
+      isPublishingResult = true;
+      try {
+        const matchId = document.getElementById("rMatchSelect").value;
+        const m = state.matches.find(x => String(x.id) === String(matchId));
+        if (!m) return alert("ম্যাচ নির্বাচন করুন।");
+        const rb = getRankBonusArray();
+        const maxKills = getMaxKills();
+        const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
+        const perKill = Number(m.perKill ?? 10);
+        const joinedSet = new Set((m.joinedUsers || []).map(String));
+        const hasJoinedList = joinedSet.size > 0;
+        const lines = document.getElementById("rRowsInput").value.split("\n").map(l => l.trim()).filter(Boolean);
+        if (!lines.length) return alert("কমপক্ষে ১ জন প্লেয়ারের নাম ও র‍্যাংক দিন।");
+
+        const existingResult = (state.results || []).find(r => String(r.matchId) === String(m.id));
+        const alreadyCredited = new Set((existingResult?.creditedUids || []).map(String));
+
+        const rankCounts = {};
+        lines.forEach(line => {
+          const rk = Math.max(1, Number(line.split(",")[1] || 1));
+          rankCounts[rk] = (rankCounts[rk] || 0) + 1;
+        });
+
+        const allowedUids = [...joinedSet];
+        const creditedUids = [...alreadyCredited];
+        const players = lines.map((line, i) => {
+          const parts = line.split(",").map(s => s.trim());
+          const name = cleanIgnName(parts[0]) || `Player ${i+1}`;
+          const u = findUserByIgn(name, m);
+          const rank = Math.max(1, Number(parts[1] || (i+1)));
+          const rawKills = Math.max(0, Number(parts[2] || 0));
+          const manualBonus = (parts[3] !== undefined && parts[3] !== "" && Number.isFinite(Number(parts[3]))) ? Number(parts[3]) : null;
+          const calc = calculatePlayerPayout({ rank, kills: rawKills, perKill, squadCount: rankCounts[rank] || 1, mode, manualBonus });
+          const won = calc.total;
+
+          const isAllowedToCredit = u && (!hasJoinedList || joinedSet.has(String(u.uid))) && !alreadyCredited.has(String(u.uid));
+          if (isAllowedToCredit) {
+            const uidStr = String(u.uid);
+            alreadyCredited.add(uidStr);
+            creditedUids.push(uidStr);
+            if (!allowedUids.includes(uidStr)) allowedUids.push(uidStr);
+            u.winning = Number(u.winning || 0) + won;
+            u.lifetimeWinning = Number(u.lifetimeWinning || 0) + won;
+            u.totalKills = Number(u.totalKills || 0) + calc.countedKills;
+            u.totalWon = Number(u.totalWon || 0) + won;
+            u.playedCount = Number(u.playedCount || 0) + 1;
+            u.notifications = u.notifications || [];
+            u.notifications.unshift({
+              text: `Match #${m.matchNo||m.id} রেজাল্টে আপনি ৳${won} জিতেছেন! (Kills counted: ${calc.countedKills}/${calc.rawKills})`,
+              time: new Date().toLocaleString(),
+              read: false
+            });
+          }
+          return { name, rank, kills: calc.countedKills, rawKills: calc.rawKills, countedKills: calc.countedKills, won };
+        }).sort((a,b) => a.rank - b.rank);
+
+        m.status = "past";
+        state.rankBonuses = rb;
+        state.maxKills = maxKills;
+        state.squadBonusMode = mode;
+        const payload = {
+          id: existingResult?.id || ("R" + Date.now()),
+          matchId: m.id,
+          matchNo: m.matchNo || m.id,
+          modeId: m.modeId,
+          title: m.title,
+          bannerImg: m.bannerImg || "",
+          playedAt: document.getElementById("rPlayedAt").value.trim() || new Date().toISOString().slice(0,16),
+          winPrize: m.winPrize,
+          perKill: m.perKill,
+          entryFee: m.entryFee,
+          maxKills,
+          squadBonusMode: mode,
+          allowedUids,
+          creditedUids,
+          joinedOnly: true,
+          players
+        };
+        if (existingResult) {
+          const idx = state.results.findIndex(r => String(r.id) === String(existingResult.id));
+          state.results[idx] = payload;
+        } else {
+          state.results.unshift(payload);
+        }
+        await pushState("রেজাল্ট পাবলিশ হয়েছে (শুধু জয়েন করা প্লেয়ারদের জন্য)");
+      } finally { isPublishingResult = false; }
+    }
+
+    function setPayFilter(t) {
+      currentPayFilter = t;
+      document.getElementById("payFilterDep").className = t === "add_money" ? "btn" : "btn ghost";
+      document.getElementById("payFilterWd").className = t === "withdraw" ? "btn" : "btn ghost";
+      renderPaymentsAdmin();
+    }
+
+    function renderPaymentsAdmin() {
+      const list = state.transactions.filter(t => t.type === currentPayFilter);
+      document.getElementById("adminPaymentsList").innerHTML = list.map(t => `
+        <div class="row-card">
+          <div class="row-top">
+            <div>
+              <strong>${esc(t.username || t.uid)} (#${esc(t.uid)}) · ৳${Number(t.amount||0)}</strong>
+              <div class="muted">${esc(t.method)} · ${esc(t.trxId)} · ${esc(t.createdAt||"")} · <span class="pill ${t.status==="pending"?"pending":t.status==="rejected"?"bad":"ok"}">${esc(t.status)}</span></div>
+            </div>
+            ${t.status === "pending" ? `<div style="display:flex;gap:6px;"><button type="button" class="btn ok" onclick="approveTx('${esc(t.id)}')">Approve</button><button type="button" class="btn bad" onclick="rejectTx('${esc(t.id)}')">Reject</button></div>` : ""}
+          </div>
+        </div>
+      `).join("") || `<div class="muted">কোনো রিকোয়েস্ট নেই।</div>`;
+    }
+
+    async function approveTx(txId) {
+      const t = state.transactions.find(x => x.id === txId);
+      if (!t || t.status !== "pending") return;
+      const u = state.users.find(x => String(x.uid) === String(t.uid));
+      t.status = t.type === "add_money" ? "credited" : "completed";
+      if (u && t.type === "add_money") {
+        u.deposit = Number(u.deposit || 0) + Number(t.amount || 0);
+        u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + Number(t.amount || 0);
+        u.notifications = u.notifications || [];
+        u.notifications.unshift({ text: `${String(t.method || '')} ডিপোজিট ৳${t.amount} অ্যাপ্রুভ হয়েছে।`, time: new Date().toLocaleString(), read: false });
+      } else if (u && t.type === "withdraw") {
+        u.lifetimeWithdraw = Number(u.lifetimeWithdraw || 0) + Number(t.amount || 0);
+        u.notifications = u.notifications || [];
+        u.notifications.unshift({ text: `${String(t.method || '')} উইথড্র ৳${t.amount} কমপ্লিট হয়েছে।`, time: new Date().toLocaleString(), read: false });
+      }
+      await pushState("ট্রানজেকশন অ্যাপ্রুভ হয়েছে");
+    }
+
+    async function rejectTx(txId) {
+      const t = state.transactions.find(x => x.id === txId);
+      if (!t || t.status !== "pending") return;
+      const u = state.users.find(x => String(x.uid) === String(t.uid));
+      t.status = "rejected";
+      if (u && t.type === "withdraw") u.winning = Number(u.winning || 0) + Number(t.amount || 0);
+      await pushState("রিকোয়েস্ট রিজেক্ট হয়েছে");
+    }
+
+    function renderUsersAdmin() {
+      const q = String(document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+      const sorted = [...state.users]
+        .sort((a,b) => Number(b.lifetimeWithdraw || b.winning || 0) - Number(a.lifetimeWithdraw || a.winning || 0))
+        .filter(u => !q || String(u.username||"").toLowerCase().includes(q) || String(u.uid||"").toLowerCase().includes(q) || String(u.email||"").toLowerCase().includes(q) || String(u.phone||"").toLowerCase().includes(q));
+
+      document.getElementById("adminUsersList").innerHTML = sorted.map((u, i) => `
+        <div class="row-card">
+          <div class="row-top">
+            <div>
+              <strong>#${i+1} ${esc(u.username)}</strong> <span class="muted">ID #${esc(u.uid)}</span>
+              <span class="pill ${u.banned ? "bad" : "ok"}" style="margin-left:6px;">${u.banned ? "BANNED" : "ACTIVE"}</span>
+              <div class="muted">${esc(u.email||"-")} · ${esc(u.phone||"-")} · Deposit: ৳${Number(u.deposit||0)} · Winning: ৳${Number(u.winning||0)}</div>
+            </div>
+            <button type="button" class="btn ${u.banned ? "ok" : "bad"}" onclick="toggleBanUser('${esc(u.uid)}')">${u.banned ? "Unban User" : "Ban User"}</button>
+          </div>
+          <div class="editor-box">
+            <div class="grid-3">
+              <div><label>Username / ID</label><input id="uName_${esc(u.uid)}" value="${esc(u.username||"")}" style="margin-bottom:0;" /></div>
+              <div><label>Password</label><input id="uPass_${esc(u.uid)}" value="${esc(u.password||"")}" style="margin-bottom:0;" /></div>
+              <div><label>Ban Reason</label><input id="uBanReason_${esc(u.uid)}" value="${esc(u.banReason||"")}" placeholder="Optional reason" style="margin-bottom:0;" /></div>
+              <div><label>Deposit Balance (৳)</label><input id="uDep_${esc(u.uid)}" type="number" value="${Number(u.deposit||0)}" style="margin-bottom:0;" /></div>
+              <div><label>Winning Balance (৳)</label><input id="uWin_${esc(u.uid)}" type="number" value="${Number(u.winning||0)}" style="margin-bottom:0;" /></div>
+              <div style="display:flex;align-items:flex-end;"><button type="button" class="btn ok" style="width:100%;" onclick="saveUserEdits('${esc(u.uid)}')">Save User</button></div>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">কোনো ইউজার নেই।</div>`;
+    }
+
+    async function saveUserEdits(uid) {
+      const u = state.users.find(x => String(x.uid) === String(uid));
+      if (!u) return;
+      const nextName = document.getElementById(`uName_${uid}`)?.value.trim();
+      const nextPass = document.getElementById(`uPass_${uid}`)?.value.trim();
+      const nextReason = document.getElementById(`uBanReason_${uid}`)?.value.trim() || "";
+      const nextDep = Number(document.getElementById(`uDep_${uid}`)?.value ?? u.deposit ?? 0);
+      const nextWin = Number(document.getElementById(`uWin_${uid}`)?.value ?? u.winning ?? 0);
+      if (nextName) u.username = nextName;
+      if (nextPass) u.password = nextPass;
+      u.banReason = nextReason;
+      u.deposit = isNaN(nextDep) ? Number(u.deposit || 0) : nextDep;
+      u.winning = isNaN(nextWin) ? Number(u.winning || 0) : nextWin;
+      await pushState(`${u.username} আপডেট হয়েছে`);
+    }
+
+    async function toggleBanUser(uid) {
+      const u = state.users.find(x => String(x.uid) === String(uid));
+      if (!u) return;
+      u.banned = !u.banned;
+      if (u.banned && !u.banReason) u.banReason = "Banned by Admin";
+      await pushState(u.banned ? `${u.username} ব্যান করা হয়েছে` : `${u.username} আনব্যান করা হয়েছে`);
+    }
+
+    function fillSettingsForm() {
+      document.getElementById("sAdminPass").value = state.adminAuth?.adminPass || "rbt2027";
+      document.getElementById("sLogoUrl").value = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      document.getElementById("sAppName").value = state.appName || "Royal Bengal tour";
+      document.getElementById("sMinWd").value = state.minWithdraw || 100;
+      document.getElementById("sBkash").value = state.paymentNumbers?.bkash || "";
+      document.getElementById("sNagad").value = state.paymentNumbers?.nagad || "";
+      document.getElementById("sRocket").value = state.paymentNumbers?.rocket || "";
+      document.getElementById("sTgUrl").value = state.telegramUrl || "";
+      document.getElementById("sTgText").value = state.telegramText || "";
+      document.getElementById("sRules").value = state.rules?.br || "";
+      document.getElementById("sMaintenance").checked = Boolean(state.maintenanceMode);
+    }
+
+    async function saveAdminPassword() {
+      const nextPass = document.getElementById("sAdminPass").value.trim();
+      if (!nextPass || nextPass.length < 4) return alert("কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");
+      state.adminAuth = { ...(state.adminAuth || {}), adminPass: nextPass };
+      await pushState("অ্যাডমিন পাসওয়ার্ড আপডেট হয়েছে");
+    }
+
+    async function applyLogoUrl() {
+      const url = document.getElementById("sLogoUrl").value.trim();
+      if (!/^https?:\/\//i.test(url)) return alert("সঠিক HTTPS লোগো URL দিন।");
+      state.logoUrl = url;
+      if (Array.isArray(state.sliders) && state.sliders[0]) state.sliders[0].img = url;
+      await pushState("Global Logo আপডেট হয়েছে");
+    }
+
+    async function uploadGlobalLogo(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      toast("Logo আপলোড হচ্ছে...");
+      try {
+        const publicUrl = await uploadToStorage(file, "logo");
+        state.logoUrl = publicUrl;
+        document.getElementById("sLogoUrl").value = publicUrl;
+        await pushState("নতুন Logo আপলোড ও সিঙ্ক হয়েছে");
+      } catch {
+        alert("Storage-এ আপলোড করা যায়নি; Direct URL বসিয়ে Apply Logo URL চাপুন।");
+      }
+    }
+
+    function updateNoticePreview() {
+      const enabled = Boolean(document.getElementById("nEnabled")?.checked);
+      const type = String(document.getElementById("nType")?.value || "info").toUpperCase();
+      const title = document.getElementById("nTitle")?.value.trim() || "নোটিশ";
+      const body = document.getElementById("nBody")?.value.trim() || "(কোনো নোটিশ লেখা নেই)";
+      const tg = document.getElementById("nTgText")?.value.trim() || "";
+      const el = document.getElementById("noticeLivePreview");
+      if (!el) return;
+      el.innerHTML = `<span class="pill ${enabled ? "ok" : "bad"}" style="margin-right:6px;">${enabled ? type : "OFF"}</span><strong>${esc(title)}</strong><div style="margin-top:4px;">${esc(body)}</div>${tg ? `<div class="muted" style="margin-top:4px;">Ticker/TG: ${esc(tg)}</div>` : ""}`;
+    }
+
+    function renderNoticesAdmin() {
+      const nb = state.noticeBoard || {};
+      const enEl = document.getElementById("nEnabled");
+      if (enEl && document.activeElement !== enEl) enEl.checked = nb.enabled !== false;
+      const tEl = document.getElementById("nType");
+      if (tEl && document.activeElement !== tEl) tEl.value = nb.type || "info";
+      const tiEl = document.getElementById("nTitle");
+      if (tiEl && document.activeElement !== tiEl) tiEl.value = nb.title || "গুরুত্বপূর্ণ নোটিশ";
+      const lEl = document.getElementById("nLink");
+      if (lEl && document.activeElement !== lEl) lEl.value = nb.link || "";
+      const bEl = document.getElementById("nBody");
+      if (bEl && document.activeElement !== bEl) bEl.value = nb.body || "";
+      const tgEl = document.getElementById("nTgText");
+      if (tgEl && document.activeElement !== tgEl) tgEl.value = state.telegramText || "";
+      updateNoticePreview();
+
+      const list = Array.isArray(state.announcements) ? state.announcements : [];
+      const wrap = document.getElementById("adminAnnouncementsList");
+      if (!wrap) return;
+      wrap.innerHTML = list.map((a, idx) => `
+        <div class="row-card">
+          <div class="row-top">
+            <div>
+              <span class="pill ok" style="margin-right:6px;">${esc(a.tag || "NOTICE")}</span>
+              <strong>${esc(a.title || "Announcement")}</strong>
+              <div class="muted">${esc(a.createdAt || "")}${a.link ? ` · ${esc(a.link)}` : ""}</div>
+            </div>
+            <button type="button" class="btn bad" onclick="removeAnnouncementItem(${idx})">Delete</button>
+          </div>
+          <div style="font-size:13px;white-space:pre-wrap;">${esc(a.text || "")}</div>
+        </div>
+      `).join("") || `<div class="muted">কোনো অতিরিক্ত ঘোষণা নেই।</div>`;
+    }
+
+    async function saveNoticeBoard() {
+      const enabled = Boolean(document.getElementById("nEnabled")?.checked);
+      const type = document.getElementById("nType")?.value || "info";
+      const title = document.getElementById("nTitle")?.value.trim() || "গুরুত্বপূর্ণ নোটিশ";
+      const link = document.getElementById("nLink")?.value.trim() || "";
+      const body = document.getElementById("nBody")?.value.trim() || "";
+      const tgText = document.getElementById("nTgText")?.value.trim() || "";
+      const updatedAt = new Date().toISOString();
+      state.noticeBoard = { enabled, type, title, body, link, updatedAt };
+      state.notice = { enabled, type, title, body, link, updatedAt };
+      if (tgText) state.telegramText = tgText;
+      await pushState("নোটিশ বোর্ড সেভ ও সিঙ্ক হয়েছে");
+    }
+
+    async function clearNoticeBoard() {
+      const updatedAt = new Date().toISOString();
+      state.noticeBoard = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt };
+      state.notice = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt };
+      await pushState("নোটিশ ক্লিয়ার করা হয়েছে");
+    }
+
+    async function addAnnouncementItem() {
+      const title = document.getElementById("annTitle")?.value.trim() || "";
+      const text = document.getElementById("annText")?.value.trim() || "";
+      if (!title && !text) return alert("ঘোষণার শিরোনাম বা লেখা দিন।");
+      const tag = document.getElementById("annTag")?.value || "NOTICE";
+      const link = document.getElementById("annLink")?.value.trim() || "";
+      state.announcements = Array.isArray(state.announcements) ? state.announcements : [];
+      state.announcements.unshift({
+        id: "N" + Date.now(),
+        title: title || "Notice",
+        tag,
+        link,
+        text,
+        createdAt: new Date().toLocaleString()
+      });
+      document.getElementById("annTitle").value = "";
+      document.getElementById("annLink").value = "";
+      document.getElementById("annText").value = "";
+      await pushState("নতুন ঘোষণা যুক্ত হয়েছে");
+    }
+
+    async function removeAnnouncementItem(idx) {
+      if (!Array.isArray(state.announcements) || !state.announcements[idx]) return;
+      state.announcements.splice(idx, 1);
+      await pushState("ঘোষণা মুছে ফেলা হয়েছে");
+    }
+
+    async function saveSettings() {
+      state.appName = document.getElementById("sAppName").value.trim() || "Royal Bengal tour";
+      state.minWithdraw = Number(document.getElementById("sMinWd").value || 100);
+      state.paymentNumbers = {
+        bkash: document.getElementById("sBkash").value.trim(),
+        nagad: document.getElementById("sNagad").value.trim(),
+        rocket: document.getElementById("sRocket").value.trim()
+      };
+      state.telegramUrl = document.getElementById("sTgUrl").value.trim();
+      state.telegramText = document.getElementById("sTgText").value.trim();
+      state.rules = { ...(state.rules || {}), br: document.getElementById("sRules").value };
+      state.maintenanceMode = Boolean(document.getElementById("sMaintenance")?.checked);
+      await pushState("সেটিংস সেভ হয়েছে");
+    }
 
     const RBT_THEMES_15 = [
       { id: "aurora_glass", name: "Aurora Glass", fx: "glass_shatter", desc: "Polar glass fracture + cyan/violet aura", grad: "linear-gradient(135deg,#0ea5e9,#7c3aed)", accent: "#38bdf8", accent2: "#c084fc" },
@@ -946,808 +1560,216 @@ DhakaRusher, 3, 4, 40</textarea>
       { id: "supernova_x", name: "Supernova X", fx: "fire_ember", desc: "Starburst shock + hybrid flare", grad: "linear-gradient(135deg,#be185d,#f59e0b)", accent: "#f43f5e", accent2: "#facc15" }
     ];
 
-    const TAB_META = [
-      { id: "dash", title: "Dashboard", hint: "KPI & Published Results" },
-      { id: "modes", title: "Modes & Logos", hint: "6 Core Modes + Custom Modes" },
-      { id: "matches", title: "Matches & Room", hint: "Create Match & Room ID/Pass" },
-      { id: "results", title: "Results Auto", hint: "OCR Rows + Max Kill (6) Cap" },
-      { id: "payments", title: "Deposits & Withdraw", hint: "Approve / Reject Queue" },
-      { id: "users", title: "Users & Top 20", hint: "Balance Edit & Ban Control" },
-      { id: "notices", title: "Notices & Alerts", hint: "Live Notice Board Preview" },
-      { id: "themes", title: "Themes & Gyro FX", hint: "15 Themes + Tilt Parallax" },
-      { id: "settings", title: "Settings & Logo", hint: "App Config & JSON Export" }
-    ];
+    let gyroTiltX = 0, gyroTiltY = 0, pointerTiltX = 0, pointerTiltY = 0, audioCtx = null;
 
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-
-    function createSampleState() {
-      return {
-        appName: "Royal Bengal tour",
-        logoUrl: ASSETS_BASE + "/logo.jpg",
-        telegramUrl: "https://t.me/RoyalBengaltour",
-        telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
-        paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
-        minWithdraw: 100,
-        rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
-        maintenanceMode: false,
-        rankBonuses: [90, 70, 40, 30, 20],
-        maxKills: 6,
-        squadBonusMode: "per_player",
-        adminAuth: { adminPass: "rbt2027", staffId: "rbt_staff", staffPass: "staff2027" },
-        modes: DEFAULT_MODES.map(m => ({ ...m })),
-        matches: [
-          { id: "M101", matchNo: "98210", modeId: "br", title: "Solo Time | Mobile | Regular", matchTime: "2027-01-02 08:00 PM", entryFee: 20, winPrize: 800, perKill: 10, roomId: "445566", roomPass: "9988", status: "upcoming", joinedUsers: ["1001", "1002"] },
-          { id: "M102", matchNo: "98211", modeId: "cs", title: "CS 4v4 | Bermuda Clash", matchTime: "2027-01-02 10:00 PM", entryFee: 40, winPrize: 1200, perKill: 15, roomId: "", roomPass: "", status: "upcoming", joinedUsers: ["1003"] }
-        ],
-        results: [
-          {
-            id: "R1", matchId: "M100", matchNo: "98201", title: "BR Match | Evening", playedAt: "2027-01-01 08:30 PM", maxKills: 6, allowedUids: ["1001", "1002"],
-            players: [
-              { name: "RoyalPlayer1", rank: 1, rawKills: 8, countedKills: 6, won: 150 },
-              { name: "BengalSniper", rank: 2, rawKills: 5, countedKills: 5, won: 120 }
-            ]
-          }
-        ],
-        transactions: [
-          { id: "T1", type: "add_money", uid: "1001", username: "RoyalPlayer1", amount: 200, method: "bKash", trxId: "TX881122", status: "pending", createdAt: "2027-01-02 01:05 AM" },
-          { id: "T2", type: "withdraw", uid: "1002", username: "BengalSniper", amount: 150, method: "Nagad", trxId: "WD445566", status: "pending", createdAt: "2027-01-02 01:12 AM" }
-        ],
-        users: [
-          { uid: "1001", username: "RoyalPlayer1", email: "p1@rbt.gg", phone: "01711111111", password: "123", deposit: 120, winning: 350, lifetimeWithdraw: 100, banned: false, banReason: "" },
-          { uid: "1002", username: "BengalSniper", email: "p2@rbt.gg", phone: "01722222222", password: "123", deposit: 80, winning: 240, lifetimeWithdraw: 50, banned: false, banReason: "" },
-          { uid: "1003", username: "DhakaRusher", email: "p3@rbt.gg", phone: "01733333333", password: "123", deposit: 40, winning: 90, lifetimeWithdraw: 0, banned: true, banReason: "Emulator detected" }
-        ],
-        noticeBoard: { enabled: true, type: "info", title: "আজকের টুর্নামেন্ট আপডেট", body: "রাত ৯টার BR ম্যাচে জয়েন করার আগে রুলস দেখে নিন।", link: "https://t.me/RoyalBengaltour" },
-        announcements: [
-          { id: "A1", tag: "ROOM", title: "Room ID Timing", text: "ম্যাচ শুরুর ১০ মিনিট আগে Room ID ও Password দেওয়া হবে।", createdAt: "2027-01-02 01:00 AM" }
-        ],
-        themeFx: { themeId: "aurora_glass", touchMode: "auto", gyroSensitivity: "normal", soundEnabled: true }
-      };
+    function getActiveThemeObj() {
+      const id = state.themeFx?.themeId || "aurora_glass";
+      return RBT_THEMES_15.find(t => t.id === id) || RBT_THEMES_15[0];
     }
 
-    let state = createSampleState();
-    let currentTab = "dash";
-    let currentPayFilter = "add_money";
-    let activeRoomMatchId = null;
-    let loginRole = "admin";
-    let autoTourTimer = null;
-    let ocrRows = [
-      { rank: 1, name: "RoyalPlayer1", kills: 8 },
-      { rank: 2, name: "BengalSniper", kills: 5 },
-      { rank: 3, name: "DhakaRusher", kills: 4 }
-    ];
-
-    let toastTimer = null;
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2200);
+    function applyThemeFxVisuals() {
+      const t = getActiveThemeObj();
+      const root = document.documentElement;
+      root.style.setProperty("--accent", t.accent);
+      root.style.setProperty("--accent-2", t.accent2);
+      const titleEl = document.getElementById("activeThemeTitle");
+      const descEl = document.getElementById("activeThemeDesc");
+      if (titleEl) titleEl.textContent = `${t.name} (${t.fx.replace("_", " ").toUpperCase()})`;
+      if (descEl) descEl.textContent = t.desc;
     }
-
-    function showBanner(msg, actions = []) {
-      const bar = document.getElementById("inlineMsgBanner");
-      const txt = document.getElementById("inlineMsgText");
-      const act = document.getElementById("inlineMsgActions");
-      txt.textContent = msg;
-      act.innerHTML = actions.map((a, i) => `<button type="button" class="btn ghost py-1 px-2.5 text-xs min-h-0" data-act="${i}">${esc(a.label)}</button>`).join("") +
-        `<button type="button" class="btn ghost py-1 px-2.5 text-xs min-h-0" onclick="hideBanner()">Dismiss</button>`;
-      act.querySelectorAll("[data-act]").forEach(btn => {
-        btn.onclick = () => { actions[Number(btn.dataset.act)].onClick(); hideBanner(); };
-      });
-      bar.style.display = "flex";
-    }
-    function hideBanner() { document.getElementById("inlineMsgBanner").style.display = "none"; }
-
-    function selectLoginRole(role) {
-      loginRole = role;
-      document.querySelectorAll("#loginRoleChips .role-chip").forEach(b => b.classList.toggle("active", b.dataset.role === role));
-      document.getElementById("staffIdWrap").style.display = role === "staff" ? "block" : "none";
-      document.getElementById("loginPassLabel").textContent = role === "staff" ? "Staff Password" : "Admin Password";
-      document.getElementById("lockErrorText").classList.add("hidden");
-    }
-
-    function lockAdmin() {
-      stopAutoTour();
-      document.getElementById("adminShell").style.display = "none";
-      document.getElementById("adminLock").classList.add("active");
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("lockErrorText").classList.add("hidden");
-    }
-
-    function bypassLockForPreview() {
-      document.getElementById("adminLock").classList.remove("active");
-      document.getElementById("adminShell").style.display = "block";
-      toast("Unlocked Live Preview");
-    }
-
-    function unlockAdmin() {
-      const pass = document.getElementById("adminPinInput").value.trim();
-      const err = document.getElementById("lockErrorText");
-      if (loginRole === "staff") {
-        const sid = document.getElementById("staffIdInput").value.trim();
-        if (sid !== state.adminAuth.staffId || pass !== state.adminAuth.staffPass) {
-          err.textContent = "Invalid Staff ID or Password.";
-          err.classList.remove("hidden");
-          return;
-        }
-      } else if (pass !== state.adminAuth.adminPass) {
-        err.textContent = "Invalid Admin Password.";
-        err.classList.remove("hidden");
-        return;
-      }
-      err.classList.add("hidden");
-      bypassLockForPreview();
-    }
-
-    function resetPreviewData() {
-      state = createSampleState();
-      currentPayFilter = "add_money";
-      renderAll();
-      toast("Sample preview data restored");
-    }
-
-    function syncLocalPreview(showMsg = false) {
-      document.getElementById("syncStatusText").textContent = "Local Preview Synced · " + new Date().toLocaleTimeString();
-      renderAll();
-      if (showMsg) toast("Preview state refreshed");
-    }
-
-    function switchTab(tabId) {
-      currentTab = tabId;
-      document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabId));
-      const idx = TAB_META.findIndex(t => t.id === tabId);
-      if (idx >= 0) {
-        document.getElementById("reviewStepLabel").textContent = `${idx + 1}/9 · ${TAB_META[idx].title}`;
-        document.getElementById("reviewStepHint").textContent = TAB_META[idx].hint;
-      }
-      renderAll();
-    }
-
-    function stepReviewTab(delta) {
-      const idx = TAB_META.findIndex(t => t.id === currentTab);
-      const next = (idx + delta + TAB_META.length) % TAB_META.length;
-      switchTab(TAB_META[next].id);
-    }
-
-    function stopAutoTour() {
-      clearInterval(autoTourTimer);
-      autoTourTimer = null;
-      const btn = document.getElementById("autoTourBtn");
-      if (btn) btn.textContent = "▶ Auto Tour";
-    }
-
-    function toggleAutoReviewTour() {
-      if (autoTourTimer) { stopAutoTour(); toast("Auto Tour paused"); return; }
-      const btn = document.getElementById("autoTourBtn");
-      if (btn) btn.textContent = "⏸ Stop Tour";
-      toast("Auto Tour started");
-      autoTourTimer = setInterval(() => stepReviewTab(1), 2200);
-    }
-
-    function runQuickAction(key) {
-      document.querySelectorAll("#quickActionDock .q-btn").forEach(b => b.classList.toggle("active", b.dataset.q === key));
-      switch (key) {
-        case "dash": switchTab("dash"); break;
-        case "modes": switchTab("modes"); break;
-        case "create_match": switchTab("matches"); document.getElementById("mNo")?.focus(); break;
-        case "room_modal": switchTab("matches"); if (state.matches[0]) setRoom(state.matches[0].id); break;
-        case "ocr_sample": switchTab("results"); loadSampleOcrRows(); break;
-        case "publish_demo": switchTab("results"); publishResultPreview(); break;
-        case "deposits": switchTab("payments"); setPayFilter("add_money"); break;
-        case "withdraws": switchTab("payments"); setPayFilter("withdraw"); break;
-        case "users": switchTab("users"); break;
-        case "notices": switchTab("notices"); break;
-        case "themes": switchTab("themes"); break;
-        case "compare_themes": openCompareThemesModal(); break;
-        case "shake_fx": switchTab("themes"); triggerGyroShakeTest(); break;
-        case "export_json": exportStateJson(); break;
-        case "settings": switchTab("settings"); break;
-      }
-    }
-
-    function renderAll() {
-      const logo = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
-      document.getElementById("admLogo").innerHTML = `<img src="${esc(logo)}" onerror="this.remove();" />`;
-      const pendingDep = state.transactions.filter(t => t.type === "add_money" && t.status === "pending").length;
-      const pendingWd = state.transactions.filter(t => t.type === "withdraw" && t.status === "pending").length;
-
-      document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi"><small>Users</small><strong>${state.users.length}</strong></div>
-        <div class="kpi"><small>Modes</small><strong>${state.modes.length}</strong></div>
-        <div class="kpi"><small>Active Matches</small><strong>${state.matches.filter(m => m.status !== "past").length}</strong></div>
-        <div class="kpi"><small>Pending Deposits</small><strong>${pendingDep}</strong></div>
-        <div class="kpi"><small>Pending Withdraws</small><strong>${pendingWd}</strong></div>
-      `;
-
-      document.getElementById("dashResultsList").innerHTML = state.results.map(r => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <strong>#${esc(r.matchNo)} · ${esc(r.title)}</strong>
-              <div class="muted">Players: ${r.players.length} · Max Kill: ${r.maxKills} · ${esc(r.playedAt)}</div>
-            </div>
-            <button type="button" class="btn ghost" onclick="openResultModal('${esc(r.id)}')">View Scoreboard</button>
-          </div>
-        </div>
-      `).join("") || `<div class="muted">No results published yet.</div>`;
-
-      document.getElementById("mMode").innerHTML = state.modes.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
-      renderModes();
-      renderMatches();
-      renderResults();
-      renderPayments();
-      renderUsers();
-      renderNotices();
-      renderThemeFxStudio();
-      fillSettingsForm();
-    }
-
-    function previewModeFile(ev) {
-      const f = ev.target.files?.[0];
-      if (!f) return;
-      const url = URL.createObjectURL(f);
-      document.getElementById("newModeImg").value = url;
-      toast("Local image preview attached");
-    }
-
-    function addNewMode() {
-      const id = document.getElementById("newModeId").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-      const name = document.getElementById("newModeName").value.trim();
-      if (!id || !name) return showBanner("Enter both Mode ID and Mode Name.");
-      if (state.modes.some(m => m.id === id)) return showBanner("Mode ID already exists.");
-      state.modes.push({
-        id,
-        name,
-        sub: document.getElementById("newModeSub").value.trim() || "Custom Mode",
-        tag: document.getElementById("newModeTag").value.trim() || "NEW",
-        img: document.getElementById("newModeImg").value.trim() || (ASSETS_BASE + "/logo.jpg")
-      });
-      ["newModeId","newModeName","newModeSub","newModeTag","newModeImg"].forEach(k => { document.getElementById(k).value = ""; });
-      renderAll();
-      toast("New mode added in preview");
-    }
-
-    function renderModes() {
-      document.getElementById("adminModesList").innerHTML = state.modes.map((m, idx) => {
-        const isCore = DEFAULT_MODES.some(d => d.id === m.id);
-        return `
-          <div class="row-card">
-            <div class="row-top">
-              <div class="flex items-center gap-3">
-                <img class="mode-thumb-preview" src="${esc(m.img)}" onerror="this.src='${ASSETS_BASE}/logo.jpg';" />
-                <div><strong>${esc(m.name)}</strong> <span class="muted">(${esc(m.id)})</span><div class="muted">${esc(m.sub)} · ${esc(m.tag)}</div></div>
-              </div>
-              ${isCore ? `<span class="pill ok">CORE MODE</span>` : `<button type="button" class="btn bad" onclick="removeMode(${idx})">Remove</button>`}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function removeMode(idx) {
-      state.modes.splice(idx, 1);
-      renderAll();
-      toast("Custom mode removed");
-    }
-
-    function createMatch() {
-      const m = {
-        id: "M" + Date.now(),
-        matchNo: document.getElementById("mNo").value.trim() || String(Math.floor(90000 + Math.random() * 9999)),
-        modeId: document.getElementById("mMode").value,
-        title: document.getElementById("mTitle").value.trim() || "Custom Match",
-        matchTime: document.getElementById("mTime").value.trim() || "2027-01-02 09:00 PM",
-        entryFee: Number(document.getElementById("mFee").value || 0),
-        winPrize: Number(document.getElementById("mWin").value || 0),
-        perKill: Number(document.getElementById("mKill").value || 10),
-        roomId: "", roomPass: "", status: "upcoming", joinedUsers: []
-      };
-      state.matches.unshift(m);
-      renderAll();
-      toast("Match created in preview");
-    }
-
-    function setRoom(id) {
-      const m = state.matches.find(x => String(x.id) === String(id));
-      if (!m) return;
-      activeRoomMatchId = String(m.id);
-      document.getElementById("roomModalTitle").textContent = `#${m.matchNo} · Room Setup`;
-      document.getElementById("roomModalSub").textContent = m.title;
-      document.getElementById("roomIdInput").value = m.roomId || "";
-      document.getElementById("roomPassInput").value = m.roomPass || "";
-      document.getElementById("roomModal").style.display = "flex";
-    }
-
-    function closeRoomModal() {
-      activeRoomMatchId = null;
-      document.getElementById("roomModal").style.display = "none";
-    }
-
-    function saveRoomModal() {
-      const m = state.matches.find(x => String(x.id) === String(activeRoomMatchId));
-      if (!m) return;
-      m.roomId = document.getElementById("roomIdInput").value.trim();
-      m.roomPass = document.getElementById("roomPassInput").value.trim();
-      closeRoomModal();
-      renderAll();
-      toast("Room ID & Password saved");
-    }
-
-    function toggleMatchStatus(id) {
-      const m = state.matches.find(x => String(x.id) === String(id));
-      if (!m) return;
-      m.status = m.status === "past" ? "upcoming" : "past";
-      renderAll();
-    }
-
-    function deleteMatch(id) {
-      const idx = state.matches.findIndex(x => String(x.id) === String(id));
-      if (idx === -1) return;
-      const removed = state.matches.splice(idx, 1)[0];
-      renderAll();
-      showBanner(`Deleted #${removed.matchNo}.`, [{ label: "Undo", onClick: () => { state.matches.splice(idx, 0, removed); renderAll(); } }]);
-    }
-
-    function renderMatches() {
-      document.getElementById("adminMatchesList").innerHTML = state.matches.map(m => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <strong>#${esc(m.matchNo)} · ${esc(m.title)}</strong>
-              <div class="muted">Mode: ${esc(m.modeId)} · Room ID: ${esc(m.roomId || "Not set")} · Pass: ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status)}</span></div>
-            </div>
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" class="btn" onclick="setRoom('${esc(m.id)}')">Room ID/Pass</button>
-              <button type="button" class="btn ghost" onclick="toggleMatchStatus('${esc(m.id)}')">${m.status==="past"?"Set Upcoming":"Set Past"}</button>
-              <button type="button" class="btn bad" onclick="deleteMatch('${esc(m.id)}')">Delete</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function getMaxKills() { return Math.max(1, Number(document.getElementById("rMaxKills")?.value || 6)); }
-    function getRankBonuses() { return ["rb1","rb2","rb3","rb4","rb5"].map(id => Number(document.getElementById(id)?.value || 0)); }
-    function getSelectedPerKill() {
-      const id = document.getElementById("rMatchSelect")?.value;
-      const m = state.matches.find(x => String(x.id) === String(id));
-      return Number(m?.perKill ?? 10);
-    }
-    function syncCalcPerKillWithMatch() {
-      const el = document.getElementById("calcPerKill");
-      if (el) el.value = getSelectedPerKill();
-    }
-
-    function calcPayout(rank, rawKills, perKill, manualBonus = null) {
-      const rk = Math.max(1, Number(rank || 1));
-      const kills = Math.max(0, Number(rawKills || 0));
-      const cap = getMaxKills();
-      const counted = Math.min(kills, cap);
-      const bonuses = getRankBonuses();
-      const bonus = manualBonus !== null && manualBonus !== "" && Number.isFinite(Number(manualBonus))
-        ? Number(manualBonus)
-        : (rk <= 5 ? Number(bonuses[rk - 1] || 0) : 0);
-      return { rank: rk, rawKills: kills, counted, cap, bonus, total: bonus + counted * Number(perKill || 0) };
-    }
-
-    function updateQuickCalcPreview() {
-      const rk = Number(document.getElementById("calcRank")?.value || 1);
-      const kl = Number(document.getElementById("calcKills")?.value || 0);
-      const pk = Number(document.getElementById("calcPerKill")?.value || 10);
-      const res = calcPayout(rk, kl, pk);
-      const ignored = Math.max(0, res.rawKills - res.counted);
-      document.getElementById("calcResultText").textContent =
-        `Rank #${res.rank} Bonus: ৳${res.bonus} + Counted Kills (${res.counted}/${res.rawKills} × ৳${pk}) = ৳${res.total}` +
-        (ignored ? ` (${ignored} extra kill capped at ${res.cap})` : "");
-    }
-
-    function previewOcrFiles(ev) {
-      const files = Array.from(ev.target.files || []);
-      document.getElementById("ocrPhotoStrip").innerHTML = files.map(f => {
-        const u = URL.createObjectURL(f);
-        return `<div class="photo-thumb"><img src="${u}" onload="setTimeout(()=>URL.revokeObjectURL(this.src),4000)" /><small>${esc(f.name)}</small></div>`;
-      }).join("");
-      loadSampleOcrRows();
-    }
-
-    function loadSampleOcrRows() {
-      ocrRows = [
-        { rank: 1, name: "RoyalPlayer1", kills: 9 },
-        { rank: 2, name: "BengalSniper", kills: 6 },
-        { rank: 3, name: "DhakaRusher", kills: 4 },
-        { rank: 4, name: "PadmaFrag", kills: 7 }
-      ];
-      recalcAllResultViews();
-      toast("Sample OCR rows loaded");
-    }
-
-    function addOcrRow() { ocrRows.push({ rank: ocrRows.length + 1, name: "", kills: 0 }); recalcAllResultViews(); }
-
-    function renderOcrRows() {
-      const pk = getSelectedPerKill();
-      document.getElementById("ocrRowsBody").innerHTML = ocrRows.map((r, i) => {
-        const c = calcPayout(r.rank, r.kills, pk);
-        return `
-          <tr>
-            <td style="width:64px;"><input type="number" min="1" value="${c.rank}" onchange="ocrRows[${i}].rank=Number(this.value||1);recalcAllResultViews();" /></td>
-            <td><input value="${esc(r.name)}" onchange="ocrRows[${i}].name=this.value;recalcAllResultViews();" /></td>
-            <td style="width:76px;"><input type="number" min="0" value="${c.rawKills}" onchange="ocrRows[${i}].kills=Number(this.value||0);recalcAllResultViews();" /></td>
-            <td><strong>${c.counted}</strong>${c.rawKills > c.counted ? ` <span class="pill pending">-${c.rawKills - c.counted}</span>` : ""}</td>
-            <td>৳${c.bonus}</td>
-            <td><strong class="text-emerald-400">৳${c.total}</strong></td>
-            <td style="width:44px;"><button type="button" class="btn bad py-1 px-2 min-h-0" onclick="ocrRows.splice(${i},1);recalcAllResultViews();">✕</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function applyOcrToTextarea() {
-      const pk = getSelectedPerKill();
-      document.getElementById("rRowsInput").value = ocrRows.map(r => {
-        const c = calcPayout(r.rank, r.kills, pk);
-        return `${r.name || "Player"}, ${c.rank}, ${c.rawKills}, ${c.bonus}`;
-      }).join("
-");
-      recalcAllResultViews();
-      toast("Applied to Standings Box");
-    }
-
-    function recalcAllResultViews() {
-      renderOcrRows();
-      updateQuickCalcPreview();
-      const pk = getSelectedPerKill();
-      const lines = (document.getElementById("rRowsInput")?.value || "").split("
-").map(l => l.trim()).filter(Boolean);
-      let sum = 0;
-      document.getElementById("standingsLinesList").innerHTML = lines.map((line, idx) => {
-        const p = line.split(",").map(s => s.trim());
-        const c = calcPayout(p[1] || idx + 1, p[2] || 0, pk, p[3]);
-        sum += c.total;
-        return `<div class="standings-line"><span><strong>#${c.rank}</strong> · <strong>${esc(p[0] || "Player")}</strong></span><span class="muted">Kills: ${c.counted}/${c.rawKills} · Bonus: ৳${c.bonus} · <strong class="text-emerald-400">৳${c.total}</strong></span></div>`;
-      }).join("");
-      document.getElementById("textareaPreviewText").textContent = `Preview: ${lines.length} Players · Max Kill ${getMaxKills()} · Total Payout: ৳${sum}`;
-    }
-
-    function saveRankBonusRules() {
-      state.rankBonuses = getRankBonuses();
-      state.maxKills = getMaxKills();
-      toast(`Saved rules (Max Kill: ${state.maxKills})`);
-    }
-
-    function publishResultPreview() {
-      const matchId = document.getElementById("rMatchSelect").value;
-      const m = state.matches.find(x => String(x.id) === String(matchId)) || state.matches[0];
-      if (!m) return;
-      const pk = Number(m.perKill || 10);
-      const lines = document.getElementById("rRowsInput").value.split("
-").map(l => l.trim()).filter(Boolean);
-      const players = lines.map((line, i) => {
-        const p = line.split(",").map(s => s.trim());
-        const c = calcPayout(p[1] || i + 1, p[2] || 0, pk, p[3]);
-        return { name: p[0] || `Player ${i+1}`, rank: c.rank, rawKills: c.rawKills, countedKills: c.counted, won: c.total };
-      }).sort((a, b) => a.rank - b.rank);
-      m.status = "past";
-      const rec = {
-        id: "R" + Date.now(), matchId: m.id, matchNo: m.matchNo, title: m.title,
-        playedAt: document.getElementById("rPlayedAt").value.trim() || "Just now",
-        maxKills: getMaxKills(), allowedUids: m.joinedUsers || [], players
-      };
-      state.results.unshift(rec);
-      renderAll();
-      openResultModal(rec.id);
-      toast("Result published in preview");
-    }
-
-    function renderResults() {
-      const sel = document.getElementById("rMatchSelect");
-      const prev = sel.value;
-      sel.innerHTML = state.matches.map(m => `<option value="${esc(m.id)}">#${esc(m.matchNo)} - ${esc(m.title)}</option>`).join("");
-      if (prev && state.matches.some(m => String(m.id) === prev)) sel.value = prev;
-      syncCalcPerKillWithMatch();
-      recalcAllResultViews();
-      document.getElementById("adminResultsList").innerHTML = state.results.map(r => `
-        <div class="row-card">
-          <div class="row-top">
-            <div><strong>#${esc(r.matchNo)} · ${esc(r.title)}</strong><div class="muted">${r.players.length} players · Max Kill ${r.maxKills}</div></div>
-            <button type="button" class="btn ghost" onclick="openResultModal('${esc(r.id)}')">View Result</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function openResultModal(id) {
-      const r = state.results.find(x => String(x.id) === String(id));
-      if (!r) return;
-      document.getElementById("rmTitle").textContent = `#${r.matchNo} · ${r.title}`;
-      document.getElementById("rmMeta").textContent = `Played: ${r.playedAt} · Max Kill Cap: ${r.maxKills}`;
-      document.getElementById("rmBody").innerHTML = r.players.map(p => `
-        <tr><td>#${p.rank}</td><td><strong>${esc(p.name)}</strong></td><td>${p.countedKills}/${p.rawKills}</td><td><strong class="text-emerald-400">৳${p.won}</strong></td></tr>
-      `).join("");
-      document.getElementById("resultModal").style.display = "flex";
-    }
-    function closeResultModal() { document.getElementById("resultModal").style.display = "none"; }
-    function openLatestResultModal() { if (state.results[0]) openResultModal(state.results[0].id); }
-
-    function setPayFilter(type) {
-      currentPayFilter = type;
-      document.getElementById("payFilterDep").className = type === "add_money" ? "btn" : "btn ghost";
-      document.getElementById("payFilterWd").className = type === "withdraw" ? "btn" : "btn ghost";
-      renderPayments();
-    }
-
-    function renderPayments() {
-      const list = state.transactions.filter(t => t.type === currentPayFilter);
-      document.getElementById("adminPaymentsList").innerHTML = list.map(t => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <strong>${esc(t.username)} (#${esc(t.uid)}) · ৳${t.amount}</strong>
-              <div class="muted">${esc(t.method)} · ${esc(t.trxId)} · <span class="pill ${t.status==="pending"?"pending":t.status==="rejected"?"bad":"ok"}">${esc(t.status)}</span></div>
-            </div>
-            ${t.status === "pending" ? `<div class="flex gap-2"><button type="button" class="btn ok" onclick="decideTx('${esc(t.id)}','approve')">Approve</button><button type="button" class="btn bad" onclick="decideTx('${esc(t.id)}','reject')">Reject</button></div>` : ""}
-          </div>
-        </div>
-      `).join("") || `<div class="muted">No requests in this queue.</div>`;
-    }
-
-    function decideTx(id, action) {
-      const t = state.transactions.find(x => x.id === id);
-      if (!t) return;
-      const u = state.users.find(x => String(x.uid) === String(t.uid));
-      if (action === "approve") {
-        t.status = t.type === "add_money" ? "credited" : "completed";
-        if (u && t.type === "add_money") u.deposit += Number(t.amount || 0);
-      } else {
-        t.status = "rejected";
-        if (u && t.type === "withdraw") u.winning += Number(t.amount || 0);
-      }
-      renderAll();
-      toast(`Transaction ${action}d`);
-    }
-
-    function renderUsers() {
-      const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
-      const list = state.users.filter(u => !q || `${u.username} ${u.uid} ${u.email} ${u.phone}`.toLowerCase().includes(q));
-      document.getElementById("adminUsersList").innerHTML = list.map(u => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <strong>${esc(u.username)}</strong> <span class="muted">ID #${esc(u.uid)}</span>
-              <span class="pill ${u.banned ? "bad" : "ok"} ml-2">${u.banned ? "BANNED" : "ACTIVE"}</span>
-              <div class="muted">${esc(u.email)} · ${esc(u.phone)} · Deposit: ৳${u.deposit} · Winning: ৳${u.winning}</div>
-            </div>
-            <button type="button" class="btn ${u.banned ? "ok" : "bad"}" onclick="toggleBan('${esc(u.uid)}')">${u.banned ? "Unban" : "Ban User"}</button>
-          </div>
-          <div class="editor-box">
-            <div class="grid-3">
-              <div><label>Deposit (৳)</label><input id="ud_${u.uid}" type="number" value="${u.deposit}" class="mb-0" /></div>
-              <div><label>Winning (৳)</label><input id="uw_${u.uid}" type="number" value="${u.winning}" class="mb-0" /></div>
-              <div class="flex items-end"><button type="button" class="btn ok w-full" onclick="saveUserBal('${esc(u.uid)}')">Save Balance</button></div>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function toggleBan(uid) { const u = state.users.find(x => x.uid === uid); if (u) { u.banned = !u.banned; renderAll(); toast(u.banned ? "User banned" : "User unbanned"); } }
-    function saveUserBal(uid) {
-      const u = state.users.find(x => x.uid === uid);
-      if (!u) return;
-      u.deposit = Number(document.getElementById("ud_" + uid).value || 0);
-      u.winning = Number(document.getElementById("uw_" + uid).value || 0);
-      renderAll();
-      toast("Balance updated");
-    }
-
-    function updateNoticePreview() {
-      const en = document.getElementById("nEnabled")?.checked;
-      const type = (document.getElementById("nType")?.value || "info").toUpperCase();
-      const title = document.getElementById("nTitle")?.value || "Notice";
-      const body = document.getElementById("nBody")?.value || "";
-      const tg = document.getElementById("nTgText")?.value || "";
-      document.getElementById("noticeLivePreview").innerHTML =
-        `<span class="pill ${en ? "ok" : "bad"} mr-2">${en ? type : "OFF"}</span><strong>${esc(title)}</strong><div class="mt-1">${esc(body)}</div><div class="muted mt-1">Ticker: ${esc(tg)}</div>`;
-    }
-
-    function renderNotices() {
-      const nb = state.noticeBoard;
-      const en = document.getElementById("nEnabled");
-      if (en && document.activeElement !== en) en.checked = nb.enabled;
-      updateNoticePreview();
-      document.getElementById("adminAnnouncementsList").innerHTML = state.announcements.map((a, i) => `
-        <div class="row-card">
-          <div class="row-top">
-            <div><span class="pill ok mr-2">${esc(a.tag)}</span><strong>${esc(a.title)}</strong><div class="muted">${esc(a.createdAt)}</div></div>
-            <button type="button" class="btn bad" onclick="state.announcements.splice(${i},1);renderNotices();">Delete</button>
-          </div>
-          <div class="text-sm">${esc(a.text)}</div>
-        </div>
-      `).join("");
-    }
-
-    function saveNoticeBoard() {
-      state.noticeBoard = {
-        enabled: document.getElementById("nEnabled").checked,
-        type: document.getElementById("nType").value,
-        title: document.getElementById("nTitle").value,
-        link: document.getElementById("nLink").value,
-        body: document.getElementById("nBody").value
-      };
-      state.telegramText = document.getElementById("nTgText").value;
-      updateNoticePreview();
-      toast("Notice board updated");
-    }
-
-    function clearNoticeBoard() {
-      state.noticeBoard.enabled = false;
-      document.getElementById("nEnabled").checked = false;
-      updateNoticePreview();
-      toast("Notice hidden");
-    }
-
-    function addAnnouncementItem() {
-      const title = document.getElementById("annTitle").value.trim();
-      const text = document.getElementById("annText").value.trim();
-      if (!title && !text) return;
-      state.announcements.unshift({ id: "A" + Date.now(), tag: document.getElementById("annTag").value, title: title || "Notice", text, createdAt: "Just now" });
-      document.getElementById("annTitle").value = "";
-      document.getElementById("annText").value = "";
-      renderNotices();
-      toast("Announcement added");
-    }
-
-    function getActiveTheme() { return RBT_THEMES_15.find(t => t.id === state.themeFx.themeId) || RBT_THEMES_15[0]; }
 
     function renderThemeFxStudio() {
-      const t = getActiveTheme();
-      document.documentElement.style.setProperty("--accent", t.accent);
-      document.documentElement.style.setProperty("--accent-2", t.accent2);
-      document.getElementById("activeThemeTitle").textContent = `${t.name} (${t.fx.replace("_"," ").toUpperCase()})`;
-      document.getElementById("activeThemeDesc").textContent = t.desc;
-      document.getElementById("themeCardsGrid").innerHTML = RBT_THEMES_15.map(th => `
-        <button type="button" class="theme-tile ${th.id === t.id ? "active" : ""}" onclick="selectThemeFx('${th.id}')">
-          <div class="theme-swatch" style="background:${th.grad};"></div>
-          <strong>${esc(th.name)}</strong>
-          <small>${esc(th.desc)}</small>
-        </button>
-      `).join("");
+      const fx = state.themeFx || {};
+      const tm = document.getElementById("fxTouchMode");
+      const gs = document.getElementById("fxGyroSensitivity");
+      const se = document.getElementById("fxSoundEnabled");
+      if (tm && document.activeElement !== tm) tm.value = fx.touchMode || "auto";
+      if (gs && document.activeElement !== gs) gs.value = fx.gyroSensitivity || "normal";
+      if (se && document.activeElement !== se) se.value = fx.soundEnabled === false ? "off" : "on";
+
+      const grid = document.getElementById("themeCardsGrid");
+      if (grid) {
+        grid.innerHTML = RBT_THEMES_15.map(t => `
+          <button type="button" class="theme-tile ${t.id === (fx.themeId || "aurora_glass") ? "active" : ""}" onclick="selectThemeFx('${t.id}')">
+            <div class="theme-swatch" style="background:${t.grad};"></div>
+            <strong>${esc(t.name)}</strong>
+            <small>${esc(t.desc)}</small>
+          </button>
+        `).join("");
+      }
+      applyThemeFxVisuals();
     }
 
-    function selectThemeFx(id) { state.themeFx.themeId = id; renderThemeFxStudio(); toast("Theme: " + getActiveTheme().name); }
-    function updateFxSettingsFromUI() {
-      state.themeFx.touchMode = document.getElementById("fxTouchMode").value;
-      state.themeFx.gyroSensitivity = document.getElementById("fxGyroSensitivity").value;
-      state.themeFx.soundEnabled = document.getElementById("fxSoundEnabled").value === "on";
+    function selectThemeFx(themeId) {
+      state.themeFx = { ...(state.themeFx || {}), themeId };
+      renderThemeFxStudio();
+      playFxTone(520);
+      toast(`Theme: ${getActiveThemeObj().name}`);
     }
-    function saveThemeFxPreview() { updateFxSettingsFromUI(); toast("Theme FX saved in preview"); }
+
+    function updateFxSettingsFromUI() {
+      state.themeFx = {
+        themeId: state.themeFx?.themeId || "aurora_glass",
+        touchMode: document.getElementById("fxTouchMode")?.value || "auto",
+        gyroSensitivity: document.getElementById("fxGyroSensitivity")?.value || "normal",
+        soundEnabled: (document.getElementById("fxSoundEnabled")?.value || "on") === "on"
+      };
+      applyThemeFxVisuals();
+    }
+
+    async function saveThemeFxToCloud() {
+      updateFxSettingsFromUI();
+      await pushState("Theme & Gyro FX সেভ ও সিঙ্ক হয়েছে");
+    }
 
     function openCompareThemesModal() {
+      const activeId = state.themeFx?.themeId || "aurora_glass";
       document.getElementById("compareThemesGrid").innerHTML = RBT_THEMES_15.map(t => `
         <div class="compare-item">
           <div class="theme-swatch" style="background:${t.grad};"></div>
           <strong>${esc(t.name)}</strong>
-          <div class="muted my-1">${esc(t.desc)}</div>
-          <button type="button" class="btn ${t.id===state.themeFx.themeId?"ok":""} w-full py-1.5 text-xs min-h-0" onclick="selectThemeFx('${t.id}');closeCompareThemesModal();">${t.id===state.themeFx.themeId?"Active":"Apply"}</button>
+          <div class="muted" style="margin:4px 0 8px;">${esc(t.desc)}</div>
+          <button type="button" class="btn ${t.id === activeId ? "ok" : ""}" style="width:100%;" onclick="selectThemeFx('${t.id}');saveThemeFxToCloud();closeCompareThemesModal();">${t.id === activeId ? "Active" : "Apply Theme"}</button>
         </div>
       `).join("");
       document.getElementById("compareThemesModal").style.display = "flex";
     }
-    function closeCompareThemesModal() { document.getElementById("compareThemesModal").style.display = "none"; }
 
-    function spawnTouchFx(x, y, forced = null) {
-      const mode = forced || (state.themeFx.touchMode === "auto" ? getActiveTheme().fx : state.themeFx.touchMode);
+    function closeCompareThemesModal() {
+      document.getElementById("compareThemesModal").style.display = "none";
+    }
+
+    function playFxTone(freq = 440) {
+      if (state.themeFx?.soundEnabled === false) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = audioCtx || new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.09);
+      } catch {}
+    }
+
+    function spawnTouchFx(x, y, forcedMode = null) {
+      const fx = state.themeFx || {};
+      const mode = forcedMode || (fx.touchMode === "auto" ? getActiveThemeObj().fx : fx.touchMode);
       if (mode === "off") return;
       const layer = document.getElementById("fxLayer");
-      const cx = Number.isFinite(x) && x > 0 ? x : window.innerWidth / 2;
-      const cy = Number.isFinite(y) && y > 0 ? y : window.innerHeight / 2;
+      if (!layer) return;
+      const cx = Number.isFinite(x) && x > 0 ? x : window.innerWidth * 0.5;
+      const cy = Number.isFinite(y) && y > 0 ? y : window.innerHeight * 0.5;
+
       const ring = document.createElement("span");
       ring.className = "fx-ring";
-      ring.style.left = cx + "px"; ring.style.top = cy + "px";
-      layer.appendChild(ring); setTimeout(() => ring.remove(), 560);
-      for (let i = 0; i < 8; i++) {
+      ring.style.left = cx + "px";
+      ring.style.top = cy + "px";
+      layer.appendChild(ring);
+      setTimeout(() => ring.remove(), 580);
+
+      const count = 8;
+      for (let i = 0; i < count; i++) {
         const el = document.createElement("span");
-        const ang = (Math.PI * 2 * i) / 8;
-        const dist = 28 + Math.random() * 44;
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 28 + Math.random() * 48;
         el.className = mode === "fire_ember" ? "fx-spark" : "fx-shard";
-        el.style.left = cx + "px"; el.style.top = cy + "px";
+        el.style.left = cx + "px";
+        el.style.top = cy + "px";
         el.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
-        el.style.setProperty("--dy", (Math.sin(ang) * dist - (mode === "fire_ember" ? 20 : 0)).toFixed(1) + "px");
-        el.style.setProperty("--rot", ((Math.random() > 0.5 ? 1 : -1) * 150).toFixed(0) + "deg");
-        layer.appendChild(el); setTimeout(() => el.remove(), 740);
+        el.style.setProperty("--dy", (Math.sin(ang) * dist - (mode === "fire_ember" ? 24 : 0)).toFixed(1) + "px");
+        el.style.setProperty("--rot", ((Math.random() > 0.5 ? 1 : -1) * 160).toFixed(0) + "deg");
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 760);
       }
+      playFxTone(mode === "fire_ember" ? 240 : 680);
     }
 
     function triggerGyroShakeTest() {
       const stage = document.getElementById("gyroPreviewStage");
       if (stage) {
         stage.dataset.shaking = "1";
-        stage.style.transform = "perspective(900px) rotateX(8deg) rotateY(-8deg) scale(1.02)";
+        stage.style.transform = "perspective(900px) rotateX(9deg) rotateY(-9deg) scale(1.02)";
         setTimeout(() => { delete stage.dataset.shaking; stage.style.transform = ""; }, 260);
       }
-      spawnTouchFx(window.innerWidth * 0.5, window.innerHeight * 0.45, "glass_shatter");
+      spawnTouchFx(window.innerWidth * 0.5, window.innerHeight * 0.42, "glass_shatter");
+      setTimeout(() => spawnTouchFx(window.innerWidth * 0.58, window.innerHeight * 0.48, "fire_ember"), 120);
     }
 
-    function requestGyroPermission() { toast("Gyro listener active (drag pointer to test tilt)"); }
+    async function requestGyroPermission() {
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        try {
+          const res = await DeviceOrientationEvent.requestPermission();
+          toast(res === "granted" ? "Gyro Sensor চালু হয়েছে" : "Gyro অনুমতি দেওয়া হয়নি");
+        } catch { toast("Gyro অনুমতি ব্যর্থ"); }
+      } else {
+        toast("Gyro Listener সক্রিয় আছে");
+      }
+    }
 
-    let pointerX = 0, pointerY = 0;
-    document.addEventListener("pointermove", e => {
-      pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 9;
-      pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 9;
-    }, { passive: true });
-    document.addEventListener("pointerdown", e => {
-      if (e.target.closest("button, .theme-tile, .row-card")) spawnTouchFx(e.clientX, e.clientY);
+    window.addEventListener("deviceorientation", (e) => {
+      const sens = state.themeFx?.gyroSensitivity === "high" ? 0.55 : state.themeFx?.gyroSensitivity === "low" ? 0.16 : 0.32;
+      gyroTiltX = Math.max(-14, Math.min(14, (e.gamma || 0) * sens));
+      gyroTiltY = Math.max(-14, Math.min(14, ((e.beta || 45) - 45) * sens));
     }, { passive: true });
 
-    (function loopGyro() {
+    document.addEventListener("pointermove", (e) => {
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+      pointerTiltX = nx * 8;
+      pointerTiltY = ny * 8;
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, .btn, .nav-tab, .theme-tile, .card")) {
+        spawnTouchFx(e.clientX, e.clientY);
+      }
+    }, { passive: true });
+
+    (function startGyroCanvasLoop() {
       const canvas = document.getElementById("gyroCanvas");
-      const stage = document.getElementById("gyroPreviewStage");
       const pill = document.getElementById("gyroTelemetryPill");
-      const stars = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2, z: 0.5 + Math.random() * 1.2 }));
+      const stage = document.getElementById("gyroPreviewStage");
+      const stars = Array.from({ length: 34 }, () => ({
+        x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 2.1, z: 0.4 + Math.random() * 1.4
+      }));
       function frame() {
-        if (stage && !stage.dataset.shaking) stage.style.transform = `perspective(900px) rotateY(${pointerX.toFixed(2)}deg) rotateX(${(-pointerY).toFixed(2)}deg)`;
-        if (pill) pill.textContent = `Tilt: ${pointerX.toFixed(1)}°, ${pointerY.toFixed(1)}°`;
+        if (document.hidden) { requestAnimationFrame(frame); return; }
+        const tx = gyroTiltX * 0.7 + pointerTiltX * 0.45;
+        const ty = gyroTiltY * 0.7 + pointerTiltY * 0.45;
+        if (stage && !stage.dataset.shaking) stage.style.transform = `perspective(900px) rotateY(${tx.toFixed(2)}deg) rotateX(${(-ty).toFixed(2)}deg)`;
+        if (pill) pill.textContent = `Tilt: ${tx.toFixed(1)}°, ${ty.toFixed(1)}°`;
         if (canvas && canvas.clientWidth && canvas.clientHeight) {
           if (canvas.width !== canvas.clientWidth) canvas.width = canvas.clientWidth;
           if (canvas.height !== canvas.clientHeight) canvas.height = canvas.clientHeight;
           const ctx = canvas.getContext("2d");
+          const t = getActiveThemeObj();
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = getActiveTheme().accent;
+          ctx.fillStyle = t.accent;
           stars.forEach(s => {
-            const px = ((s.x * canvas.width + pointerX * 3 * s.z) % canvas.width + canvas.width) % canvas.width;
-            const py = ((s.y * canvas.height + pointerY * 2 * s.z) % canvas.height + canvas.height) % canvas.height;
-            ctx.globalAlpha = 0.35;
-            ctx.beginPath(); ctx.arc(px, py, s.r, 0, Math.PI * 2); ctx.fill();
+            const px = ((s.x * canvas.width + tx * 3.2 * s.z) % canvas.width + canvas.width) % canvas.width;
+            const py = ((s.y * canvas.height + ty * 2.4 * s.z) % canvas.height + canvas.height) % canvas.height;
+            ctx.globalAlpha = 0.25 + 0.45 * (s.z / 1.8);
+            ctx.beginPath();
+            ctx.arc(px, py, s.r, 0, Math.PI * 2);
+            ctx.fill();
           });
+          ctx.globalAlpha = 1;
         }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
     })();
 
-    function fillSettingsForm() {
-      const setIfIdle = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val; };
-      setIfIdle("sAppName", state.appName);
-      setIfIdle("sMinWd", state.minWithdraw);
-      setIfIdle("sBkash", state.paymentNumbers.bkash);
-      setIfIdle("sNagad", state.paymentNumbers.nagad);
-      setIfIdle("sRocket", state.paymentNumbers.rocket);
-      setIfIdle("sTgUrl", state.telegramUrl);
-      setIfIdle("sLogoUrl", state.logoUrl);
-      setIfIdle("sRules", state.rules.br);
-      const m = document.getElementById("sMaintenance");
-      if (m && document.activeElement !== m) m.checked = state.maintenanceMode;
-    }
-
-    function saveSettingsPreview() {
-      state.appName = document.getElementById("sAppName").value.trim() || state.appName;
-      state.minWithdraw = Number(document.getElementById("sMinWd").value || 100);
-      state.paymentNumbers = {
-        bkash: document.getElementById("sBkash").value.trim(),
-        nagad: document.getElementById("sNagad").value.trim(),
-        rocket: document.getElementById("sRocket").value.trim()
-      };
-      state.telegramUrl = document.getElementById("sTgUrl").value.trim();
-      state.logoUrl = document.getElementById("sLogoUrl").value.trim() || state.logoUrl;
-      state.rules.br = document.getElementById("sRules").value;
-      state.maintenanceMode = document.getElementById("sMaintenance").checked;
-      renderAll();
-      toast("Settings saved in preview");
-    }
-
-    function exportStateJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "rbt-admin-preview.json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      toast("Exported JSON");
-    }
-
-    renderAll();
+    if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") showAdminShell();
+    else refreshFromCloud(false);
   </script>
 </body>
 </html>
