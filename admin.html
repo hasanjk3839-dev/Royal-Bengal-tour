@@ -15,7 +15,7 @@
     .lock-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top, #361906 0%, #0c0f16 65%); }
     .lock-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
     .lock-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); color: var(--accent-2); font-weight: 800; font-size: 12px; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
-    .shell { display: none; max-width: 980px; margin: 0 auto; padding-bottom: 84px; }
+    .shell { display: none; max-width: 1020px; margin: 0 auto; padding-bottom: 84px; }
     .topbar { position: sticky; top: 0; z-index: 20; background: rgba(20,25,35,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--accent-2); }
@@ -31,14 +31,18 @@
     .kpi strong { display: block; font-size: 22px; margin-top: 4px; color: var(--accent-2); }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
     label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0 0 5px; text-transform: uppercase; }
     input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none; }
     textarea { min-height: 82px; resize: vertical; }
     .btn { border: none; border-radius: 11px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; background: var(--accent); }
     .btn.ok { background: var(--success); }
     .btn.bad { background: var(--danger); }
+    .btn.warn { background: var(--warn); color: #111827; }
     .btn.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .row-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .row-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .row-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .editor-box { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .pill.pending { background: rgba(245,158,11,0.18); color: var(--warn); }
     .pill.ok { background: rgba(22,163,74,0.18); color: #4ade80; }
@@ -89,7 +93,7 @@
       <button type="button" class="nav-tab" data-tab="payments" onclick="switchTab('payments')">Deposits &amp; Withdraw</button>
       <button type="button" class="nav-tab admin-only" data-tab="users" onclick="switchTab('users')">Users &amp; Top 20</button>
       <button type="button" class="nav-tab admin-only" data-tab="staff" onclick="switchTab('staff')">Staff Admins</button>
-      <button type="button" class="nav-tab admin-only" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+      <button type="button" class="nav-tab admin-only" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Logo</button>
     </div>
 
     <section id="tab-dash" class="panel active">
@@ -148,7 +152,7 @@
 
     <section id="tab-users" class="panel">
       <div class="card">
-        <h3 style="margin:0 0 8px;">Users &amp; Password Change</h3>
+        <h3 style="margin:0 0 8px;">Users — ID/Password Change, Balance Edit &amp; Ban</h3>
         <input id="userSearchInput" placeholder="Search by Name, UID, Email or Phone..." oninput="renderUsersAdmin()" />
         <div id="adminUsersList"></div>
       </div>
@@ -156,16 +160,16 @@
 
     <section id="tab-staff" class="panel">
       <div class="card">
-        <h3 style="margin:0 0 10px;">Staff Admin ID &amp; Password</h3>
-        <div class="grid-2">
+        <h3 style="margin:0 0 10px;">নতুন Staff Admin যোগ করুন</h3>
+        <div class="grid-3">
           <div><label>Staff Name</label><input id="stName" placeholder="Moderator 1" /></div>
           <div><label>Staff ID</label><input id="stId" placeholder="staff1" /></div>
           <div><label>Staff Password</label><input id="stPass" type="password" placeholder="Set password" /></div>
         </div>
-        <button type="button" class="btn ok" onclick="addOrUpdateStaff()">Save Staff Admin</button>
+        <button type="button" class="btn ok" onclick="addStaff()">Add Staff Admin</button>
       </div>
       <div class="card">
-        <h3 style="margin:0 0 8px;">Staff List</h3>
+        <h3 style="margin:0 0 8px;">Staff Admin ID &amp; Password Edit</h3>
         <div id="adminStaffList"></div>
       </div>
     </section>
@@ -175,9 +179,16 @@
         <h3 style="margin:0 0 10px;">Super Admin ID &amp; Password Change</h3>
         <div class="grid-2">
           <div><label>Super Admin ID</label><input id="sAdminId" /></div>
-          <div><label>New Super Admin Password</label><input id="sAdminPass" type="password" placeholder="Leave blank to keep current" /></div>
+          <div><label>Super Admin Password</label><input id="sAdminPass" type="text" placeholder="Enter new or current password" /></div>
         </div>
-        <button type="button" class="btn" style="margin-bottom:16px;" onclick="saveAdminCredentials()">Update Admin ID &amp; Password</button>
+        <button type="button" class="btn" style="margin-bottom:16px;" onclick="saveAdminCredentials()">Save Super Admin ID &amp; Password</button>
+
+        <h3 style="margin:0 0 10px;">Global Logo Change (Admin + App + Supabase)</h3>
+        <div class="grid-2">
+          <div><label>Logo URL (HTTPS)</label><input id="sLogoUrl" placeholder="https://..." /></div>
+          <div><label>Upload Logo File</label><input id="sLogoFile" type="file" accept="image/*" onchange="uploadGlobalLogo(event)" /></div>
+        </div>
+        <button type="button" class="btn ghost" style="margin-bottom:16px;" onclick="applyLogoUrl()">Apply Logo URL</button>
 
         <h3 style="margin:0 0 10px;">App &amp; Payment Settings</h3>
         <div class="grid-2">
@@ -208,6 +219,7 @@
     const ADMIN_USER_KEY = "rbt_admin_user_v1";
     const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co";
     const SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
+    const SUPABASE_STORAGE_BUCKET = "rbt-images";
     const RBT_ROW_ID = "main";
     const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
 
@@ -270,9 +282,7 @@
       const superPass = String(state.adminAuth?.adminPass || "rbt2027").trim();
 
       if (role === "admin") {
-        if (id.toLowerCase() !== superId.toLowerCase() || pass !== superPass) {
-          return alert("ভুল Super Admin ID বা Password!");
-        }
+        if (id.toLowerCase() !== superId.toLowerCase() || pass !== superPass) return alert("ভুল Super Admin ID বা Password!");
         sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
         sessionStorage.setItem(ADMIN_ROLE_KEY, "admin");
         sessionStorage.setItem(ADMIN_USER_KEY, superId);
@@ -301,9 +311,7 @@
       const badge = document.getElementById("roleBadge");
       badge.textContent = role === "staff" ? `STAFF (${user})` : `ADMIN (${user})`;
       badge.className = role === "staff" ? "pill pending" : "pill ok";
-      document.querySelectorAll(".admin-only").forEach(el => {
-        el.style.display = role === "staff" ? "none" : "";
-      });
+      document.querySelectorAll(".admin-only").forEach(el => { el.style.display = role === "staff" ? "none" : ""; });
       if (role === "staff") {
         const activeTab = document.querySelector(".nav-tab.active")?.dataset.tab;
         if (["users", "staff", "settings"].includes(activeTab)) switchTab("dash");
@@ -335,6 +343,7 @@
             state = normalizeState(row.data);
             if (row.logo_url) state.logoUrl = row.logo_url;
             localStorage.setItem(SYNC_KEY, JSON.stringify(state));
+            if (row.logo_url) localStorage.setItem(LOGO_KEY, row.logo_url);
             if (row.updated_at) localStorage.setItem(LOCAL_UPDATED_KEY, row.updated_at);
           }
         }
@@ -348,9 +357,10 @@
 
     async function pushState(msg = "সেভ হয়েছে") {
       const updatedAt = new Date().toISOString();
-      localStorage.setItem(SYNC_KEY, JSON.stringify(state));
-      localStorage.setItem(LOCAL_UPDATED_KEY, updatedAt);
       const logoUrl = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
+      localStorage.setItem(SYNC_KEY, JSON.stringify(state));
+      localStorage.setItem(LOGO_KEY, logoUrl);
+      localStorage.setItem(LOCAL_UPDATED_KEY, updatedAt);
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
           method: "POST",
@@ -421,13 +431,15 @@
     function renderMatchesAdmin() {
       document.getElementById("adminMatchesList").innerHTML = state.matches.map(m => `
         <div class="row-card">
-          <div>
-            <strong>#${esc(m.matchNo || m.id)} · ${esc(m.title)}</strong>
-            <div class="muted">Joined: ${(m.joinedUsers||[]).length} · Room: ${esc(m.roomId || "Not set")} / ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status||"upcoming")}</span></div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn" onclick="setRoom('${esc(m.id)}')">Room ID/Pass</button>
-            <button type="button" class="btn ghost" onclick="toggleMatchStatus('${esc(m.id)}')">${m.status==="past"?"Set Upcoming":"Set Past"}</button>
+          <div class="row-top">
+            <div>
+              <strong>#${esc(m.matchNo || m.id)} · ${esc(m.title)}</strong>
+              <div class="muted">Joined: ${(m.joinedUsers||[]).length} · Room: ${esc(m.roomId || "Not set")} / ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status||"upcoming")}</span></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn" onclick="setRoom('${esc(m.id)}')">Room ID/Pass</button>
+              <button type="button" class="btn ghost" onclick="toggleMatchStatus('${esc(m.id)}')">${m.status==="past"?"Set Upcoming":"Set Past"}</button>
+            </div>
           </div>
         </div>
       `).join("") || `<div class="muted">কোনো ম্যাচ নেই।</div>`;
@@ -436,7 +448,7 @@
     function renderResultsAdmin() {
       document.getElementById("rMatchSelect").innerHTML = state.matches.map(m => `<option value="${esc(m.id)}">#${esc(m.matchNo||m.id)} - ${esc(m.title)}</option>`).join("");
       document.getElementById("adminResultsList").innerHTML = state.results.map(r => `
-        <div class="row-card"><div><strong>#${esc(r.matchNo||r.matchId)} · ${esc(r.title)}</strong><div class="muted">Players: ${(r.players||[]).length} · ${esc(r.playedAt||"")}</div></div><span class="pill ok">Published</span></div>
+        <div class="row-card"><div class="row-top"><div><strong>#${esc(r.matchNo||r.matchId)} · ${esc(r.title)}</strong><div class="muted">Players: ${(r.players||[]).length} · ${esc(r.playedAt||"")}</div></div><span class="pill ok">Published</span></div></div>
       `).join("") || `<div class="muted">কোনো রেজাল্ট নেই।</div>`;
     }
 
@@ -486,11 +498,13 @@
       const list = state.transactions.filter(t => t.type === currentPayFilter);
       document.getElementById("adminPaymentsList").innerHTML = list.map(t => `
         <div class="row-card">
-          <div>
-            <strong>${esc(t.username || t.uid)} (#${esc(t.uid)}) · ৳${Number(t.amount||0)}</strong>
-            <div class="muted">${esc(t.method)} · ${esc(t.trxId)} · ${esc(t.createdAt||"")} · <span class="pill ${t.status==="pending"?"pending":t.status==="rejected"?"bad":"ok"}">${esc(t.status)}</span></div>
+          <div class="row-top">
+            <div>
+              <strong>${esc(t.username || t.uid)} (#${esc(t.uid)}) · ৳${Number(t.amount||0)}</strong>
+              <div class="muted">${esc(t.method)} · ${esc(t.trxId)} · ${esc(t.createdAt||"")} · <span class="pill ${t.status==="pending"?"pending":t.status==="rejected"?"bad":"ok"}">${esc(t.status)}</span></div>
+            </div>
+            ${t.status === "pending" ? `<div style="display:flex;gap:6px;"><button type="button" class="btn ok" onclick="approveTx('${esc(t.id)}')">Approve</button><button type="button" class="btn bad" onclick="rejectTx('${esc(t.id)}')">Reject</button></div>` : ""}
           </div>
-          ${t.status === "pending" ? `<div style="display:flex;gap:6px;"><button type="button" class="btn ok" onclick="approveTx('${esc(t.id)}')">Approve</button><button type="button" class="btn bad" onclick="rejectTx('${esc(t.id)}')">Reject</button></div>` : ""}
         </div>
       `).join("") || `<div class="muted">কোনো রিকোয়েস্ট নেই।</div>`;
     }
@@ -506,6 +520,7 @@
         u.notifications = u.notifications || [];
         u.notifications.unshift({ text: `${esc(t.method)} ডিপোজিট ৳${t.amount} অ্যাপ্রুভ হয়েছে।`, time: new Date().toLocaleString(), read: false });
       } else if (u && t.type === "withdraw") {
+        u.lifetimeWithdraw = Number(u.lifetimeWithdraw || 0) + Number(t.amount || 0);
         u.notifications = u.notifications || [];
         u.notifications.unshift({ text: `${esc(t.method)} উইথড্র ৳${t.amount} কমপ্লিট হয়েছে।`, time: new Date().toLocaleString(), read: false });
       }
@@ -526,92 +541,109 @@
       const sorted = [...state.users]
         .sort((a,b) => Number(b.lifetimeWithdraw || b.winning || 0) - Number(a.lifetimeWithdraw || a.winning || 0))
         .filter(u => !q || String(u.username||"").toLowerCase().includes(q) || String(u.uid||"").toLowerCase().includes(q) || String(u.email||"").toLowerCase().includes(q) || String(u.phone||"").toLowerCase().includes(q));
+
       document.getElementById("adminUsersList").innerHTML = sorted.map((u, i) => `
         <div class="row-card">
-          <div>
-            <strong>#${i+1} ${esc(u.username)}</strong> <span class="muted">ID #${esc(u.uid)}</span>
-            <div class="muted">${esc(u.email||"-")} · ${esc(u.phone||"-")} · Deposit: ৳${Number(u.deposit||0)} · Winning: ৳${Number(u.winning||0)} · Lifetime WD: ৳${Number(u.lifetimeWithdraw||0)}</div>
+          <div class="row-top">
+            <div>
+              <strong>#${i+1} ${esc(u.username)}</strong> <span class="muted">ID #${esc(u.uid)}</span>
+              <span class="pill ${u.banned ? "bad" : "ok"}" style="margin-left:6px;">${u.banned ? "BANNED" : "ACTIVE"}</span>
+              <div class="muted">${esc(u.email||"-")} · ${esc(u.phone||"-")} · Deposit: ৳${Number(u.deposit||0)} · Winning: ৳${Number(u.winning||0)}</div>
+            </div>
+            <button type="button" class="btn ${u.banned ? "ok" : "bad"}" onclick="toggleBanUser('${esc(u.uid)}')">${u.banned ? "Unban User" : "Ban User"}</button>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn ghost" onclick="adjustBalance('${esc(u.uid)}')">+ Balance</button>
-            <button type="button" class="btn" onclick="changeUserPasswordAdmin('${esc(u.uid)}')">Change Pass</button>
+          <div class="editor-box">
+            <div class="grid-3">
+              <div><label>Username / ID</label><input id="uName_${esc(u.uid)}" value="${esc(u.username||"")}" style="margin-bottom:0;" /></div>
+              <div><label>Password</label><input id="uPass_${esc(u.uid)}" value="${esc(u.password||"")}" style="margin-bottom:0;" /></div>
+              <div><label>Ban Reason</label><input id="uBanReason_${esc(u.uid)}" value="${esc(u.banReason||"")}" placeholder="Optional reason" style="margin-bottom:0;" /></div>
+              <div><label>Deposit Balance (৳)</label><input id="uDep_${esc(u.uid)}" type="number" value="${Number(u.deposit||0)}" style="margin-bottom:0;" /></div>
+              <div><label>Winning Balance (৳)</label><input id="uWin_${esc(u.uid)}" type="number" value="${Number(u.winning||0)}" style="margin-bottom:0;" /></div>
+              <div style="display:flex;align-items:flex-end;"><button type="button" class="btn ok" style="width:100%;" onclick="saveUserEdits('${esc(u.uid)}')">Save User</button></div>
+            </div>
           </div>
         </div>
       `).join("") || `<div class="muted">কোনো ইউজার নেই।</div>`;
     }
 
-    async function changeUserPasswordAdmin(uid) {
+    async function saveUserEdits(uid) {
       const u = state.users.find(x => String(x.uid) === String(uid));
       if (!u) return;
-      const nextPass = prompt(`${u.username} (ID #${u.uid})-এর নতুন পাসওয়ার্ড দিন:`, u.password || "");
-      if (nextPass === null) return;
-      const clean = nextPass.trim();
-      if (clean.length < 4) return alert("কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");
-      u.password = clean;
-      u.notifications = u.notifications || [];
-      u.notifications.unshift({ text: "অ্যাডমিন আপনার অ্যাকাউন্টের পাসওয়ার্ড আপডেট করেছে।", time: new Date().toLocaleString(), read: false });
-      await pushState(`${u.username}-এর পাসওয়ার্ড পরিবর্তন হয়েছে`);
+      const nextName = document.getElementById(`uName_${uid}`)?.value.trim();
+      const nextPass = document.getElementById(`uPass_${uid}`)?.value.trim();
+      const nextReason = document.getElementById(`uBanReason_${uid}`)?.value.trim() || "";
+      const nextDep = Number(document.getElementById(`uDep_${uid}`)?.value ?? u.deposit ?? 0);
+      const nextWin = Number(document.getElementById(`uWin_${uid}`)?.value ?? u.winning ?? 0);
+      if (nextName) u.username = nextName;
+      if (nextPass) u.password = nextPass;
+      u.banReason = nextReason;
+      u.deposit = isNaN(nextDep) ? Number(u.deposit || 0) : nextDep;
+      u.winning = isNaN(nextWin) ? Number(u.winning || 0) : nextWin;
+      await pushState(`${u.username} আপডেট হয়েছে`);
     }
 
-    async function adjustBalance(uid) {
+    async function toggleBanUser(uid) {
       const u = state.users.find(x => String(x.uid) === String(uid));
       if (!u) return;
-      const amt = Number(prompt(`${u.username}-এর Deposit ব্যালেন্সে কত যোগ করবেন?`, "50") || 0);
-      if (!amt) return;
-      u.deposit = Number(u.deposit || 0) + amt;
-      u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + Math.max(0, amt);
-      await pushState("ব্যালেন্স আপডেট হয়েছে");
+      u.banned = !u.banned;
+      if (u.banned && !u.banReason) u.banReason = "Banned by Admin";
+      await pushState(u.banned ? `${u.username} ব্যান করা হয়েছে` : `${u.username} আনব্যান করা হয়েছে`);
     }
 
     function renderStaffAdmin() {
       const list = state.staffAdmins || [];
-      document.getElementById("adminStaffList").innerHTML = list.map(s => `
+      document.getElementById("adminStaffList").innerHTML = list.map((s, idx) => `
         <div class="row-card">
-          <div><strong>${esc(s.name || s.id)}</strong> <span class="muted">ID: ${esc(s.id)}</span></div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn ghost" onclick="resetStaffPass('${esc(s.id)}')">Change Pass</button>
-            <button type="button" class="btn bad" onclick="removeStaff('${esc(s.id)}')">Remove</button>
+          <div class="editor-box">
+            <div class="grid-3">
+              <div><label>Name</label><input id="stEditName_${idx}" value="${esc(s.name||"")}" style="margin-bottom:0;" /></div>
+              <div><label>Staff ID</label><input id="stEditId_${idx}" value="${esc(s.id||"")}" style="margin-bottom:0;" /></div>
+              <div><label>Staff Password</label><input id="stEditPass_${idx}" value="${esc(s.password||"")}" style="margin-bottom:0;" /></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn ok" onclick="saveStaffRow(${idx})">Save Staff</button>
+              <button type="button" class="btn bad" onclick="removeStaff(${idx})">Remove</button>
+            </div>
           </div>
         </div>
       `).join("") || `<div class="muted">কোনো Staff Admin নেই।</div>`;
     }
 
-    async function addOrUpdateStaff() {
+    async function addStaff() {
       const name = document.getElementById("stName").value.trim();
       const id = document.getElementById("stId").value.trim();
       const password = document.getElementById("stPass").value.trim();
       if (!id || !password) return alert("Staff ID এবং Password দিন।");
       state.staffAdmins = state.staffAdmins || [];
-      const existing = state.staffAdmins.find(s => String(s.id).toLowerCase() === id.toLowerCase());
-      if (existing) {
-        existing.name = name || existing.name;
-        existing.password = password;
-      } else {
-        state.staffAdmins.push({ name: name || id, id, password });
-      }
+      state.staffAdmins.push({ name: name || id, id, password });
       document.getElementById("stName").value = "";
       document.getElementById("stId").value = "";
       document.getElementById("stPass").value = "";
-      await pushState("Staff Admin সেভ হয়েছে");
+      await pushState("Staff Admin যুক্ত হয়েছে");
     }
 
-    async function resetStaffPass(id) {
-      const s = (state.staffAdmins || []).find(x => String(x.id) === String(id));
+    async function saveStaffRow(idx) {
+      const s = state.staffAdmins?.[idx];
       if (!s) return;
-      const np = prompt(`${s.id}-এর নতুন পাসওয়ার্ড দিন:`, s.password || "");
-      if (np === null || np.trim().length < 4) return;
-      s.password = np.trim();
-      await pushState("Staff পাসওয়ার্ড আপডেট হয়েছে");
+      const nextName = document.getElementById(`stEditName_${idx}`)?.value.trim();
+      const nextId = document.getElementById(`stEditId_${idx}`)?.value.trim();
+      const nextPass = document.getElementById(`stEditPass_${idx}`)?.value.trim();
+      if (!nextId || !nextPass) return alert("Staff ID ও Password খালি রাখা যাবে না।");
+      s.name = nextName || nextId;
+      s.id = nextId;
+      s.password = nextPass;
+      await pushState("Staff ID & Password সেভ হয়েছে");
     }
 
-    async function removeStaff(id) {
-      state.staffAdmins = (state.staffAdmins || []).filter(x => String(x.id) !== String(id));
+    async function removeStaff(idx) {
+      state.staffAdmins = (state.staffAdmins || []).filter((_, i) => i !== idx);
       await pushState("Staff Admin রিমুভ হয়েছে");
     }
 
     function fillSettingsForm() {
       document.getElementById("sAdminId").value = state.adminAuth?.adminId || "rbt_admin";
-      document.getElementById("sAdminPass").value = "";
+      document.getElementById("sAdminPass").value = state.adminAuth?.adminPass || "rbt2027";
+      document.getElementById("sLogoUrl").value = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
       document.getElementById("sAppName").value = state.appName || "Royal Bengal tour";
       document.getElementById("sMinWd").value = state.minWithdraw || 100;
       document.getElementById("sBkash").value = state.paymentNumbers?.bkash || "";
@@ -625,15 +657,40 @@
     async function saveAdminCredentials() {
       const nextId = document.getElementById("sAdminId").value.trim();
       const nextPass = document.getElementById("sAdminPass").value.trim();
-      if (!nextId) return alert("Admin ID খালি রাখা যাবে না।");
-      state.adminAuth = state.adminAuth || { adminId: "rbt_admin", adminPass: "rbt2027" };
-      state.adminAuth.adminId = nextId;
-      if (nextPass) {
-        if (nextPass.length < 4) return alert("কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");
-        state.adminAuth.adminPass = nextPass;
-      }
+      if (!nextId || nextPass.length < 4) return alert("সঠিক Admin ID ও কমপক্ষে ৪ অক্ষরের Password দিন।");
+      state.adminAuth = { adminId: nextId, adminPass: nextPass };
       sessionStorage.setItem(ADMIN_USER_KEY, nextId);
       await pushState("Super Admin ID & Password আপডেট হয়েছে");
+    }
+
+    async function applyLogoUrl() {
+      const url = document.getElementById("sLogoUrl").value.trim();
+      if (!/^https?:\/\//i.test(url)) return alert("সঠিক HTTPS লোগো URL দিন।");
+      state.logoUrl = url;
+      if (Array.isArray(state.sliders) && state.sliders[0]) state.sliders[0].img = url;
+      await pushState("Global Logo আপডেট হয়েছে");
+    }
+
+    async function uploadGlobalLogo(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      toast("Logo আপলোড হচ্ছে...");
+      try {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = `logo_${Date.now()}.${ext}`;
+        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${path}`, {
+          method: "POST",
+          headers: getAuthHeaders({ "Content-Type": file.type || "image/jpeg", "x-upsert": "true" }),
+          body: file
+        });
+        if (!upRes.ok) throw new Error("Storage upload failed");
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/${path}`;
+        state.logoUrl = publicUrl;
+        document.getElementById("sLogoUrl").value = publicUrl;
+        await pushState("নতুন Logo আপলোড ও সিঙ্ক হয়েছে");
+      } catch {
+        alert("Storage-এ আপলোড করা যায়নি; Direct URL বসিয়ে Apply Logo URL চাপুন।");
+      }
     }
 
     async function saveSettings() {
