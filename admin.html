@@ -300,6 +300,27 @@
     </div>
   </div>
 
+  
+  <div id="roomModal" class="modal-backdrop" onclick="if(event.target===this)closeRoomModal()">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="row-top" style="margin-bottom:10px;">
+        <div>
+          <h3 id="roomModalTitle" style="margin:0;">Room ID &amp; Password</h3>
+          <div class="muted" id="roomModalSub">আলাদা বক্সে Room ID ও Password দিন</div>
+        </div>
+        <button type="button" class="btn bad" onclick="closeRoomModal()">Close</button>
+      </div>
+      <label>Room ID</label>
+      <input id="roomIdInput" type="text" placeholder="যেমন: 9845123" autocomplete="off" />
+      <label>Room Password</label>
+      <input id="roomPassInput" type="text" placeholder="যেমন: 1234" autocomplete="off" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button type="button" class="btn ghost" onclick="closeRoomModal()">Cancel</button>
+        <button type="button" class="btn ok" onclick="saveRoomModal()">Save Room</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -888,14 +909,32 @@
       await pushState("নতুন ম্যাচ যুক্ত হয়েছে");
     }
 
-    async function setRoom(id) {
+    let activeRoomMatchId = null;
+
+    function setRoom(id) {
       const m = state.matches.find(x => String(x.id) === String(id));
       if (!m) return;
-      const rid = prompt("Room ID দিন:", m.roomId || "");
-      if (rid === null) return;
-      const rpass = prompt("Room Password দিন:", m.roomPass || "");
-      if (rpass === null) return;
-      m.roomId = rid.trim(); m.roomPass = rpass.trim();
+      activeRoomMatchId = String(m.id);
+      document.getElementById("roomModalTitle").textContent = `#${m.matchNo || m.id} · Room Setup`;
+      document.getElementById("roomModalSub").textContent = m.title || "Room ID & Password";
+      document.getElementById("roomIdInput").value = m.roomId || "";
+      document.getElementById("roomPassInput").value = m.roomPass || "";
+      document.getElementById("roomModal").style.display = "flex";
+      setTimeout(() => document.getElementById("roomIdInput")?.focus(), 40);
+    }
+
+    function closeRoomModal() {
+      activeRoomMatchId = null;
+      document.getElementById("roomModal").style.display = "none";
+    }
+
+    async function saveRoomModal() {
+      if (!activeRoomMatchId) return;
+      const m = state.matches.find(x => String(x.id) === String(activeRoomMatchId));
+      if (!m) return;
+      m.roomId = document.getElementById("roomIdInput").value.trim();
+      m.roomPass = document.getElementById("roomPassInput").value.trim();
+      closeRoomModal();
       await pushState("Room ID & Password সেভ হয়েছে");
     }
 
@@ -912,7 +951,7 @@
           <div class="row-top">
             <div>
               <strong>#${esc(m.matchNo || m.id)} · ${esc(m.title)}</strong>
-              <div class="muted">Mode: ${esc(m.modeId)} · Joined: ${(m.joinedUsers||[]).length} · Room: ${esc(m.roomId || "Not set")} / ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status||"upcoming")}</span></div>
+              <div class="muted" style="user-select:none;-webkit-user-select:none;">Mode: ${esc(m.modeId)} · Joined: ${(m.joinedUsers||[]).length} · Room ID: ${esc(m.roomId || "Not set")} · Pass: ${esc(m.roomPass || "-")} · <span class="pill ${m.status==="past"?"ok":"pending"}">${esc(m.status||"upcoming")}</span></div>
             </div>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn" onclick="setRoom('${esc(m.id)}')">Room ID/Pass</button>
