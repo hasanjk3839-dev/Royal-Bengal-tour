@@ -1,4 +1,4 @@
-const CACHE_NAME = "rbt-static-v3";
+const CACHE_NAME = "rbt-static-v4";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -35,6 +35,29 @@ self.addEventListener("fetch", (e) => {
   ) {
     return;
   }
+
+  const isImage =
+    e.request.destination === "image" ||
+    /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(url.pathname);
+
+  if (isImage) {
+    e.respondWith(
+      caches.match(e.request).then((cached) => {
+        const networkFetch = fetch(e.request)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
+
   e.respondWith(
     fetch(e.request)
       .then((res) => {
