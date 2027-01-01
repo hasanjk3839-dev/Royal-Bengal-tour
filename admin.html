@@ -429,6 +429,17 @@
           <button type="button" class="btn ok" onclick="saveSettings()">Save Settings</button>
           <button type="button" class="btn ghost" onclick="switchTab('notices')">Open Notice Control →</button>
         </div>
+
+        <div class="editor-box" style="margin-top:12px;">
+          <div style="font-weight:800;font-size:12px;margin-bottom:8px;">💾 Local Backup &amp; Recovery</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn ghost" onclick="exportStateBackup()">Export JSON Backup</button>
+            <button type="button" class="btn ghost" onclick="document.getElementById('importBackupFile').click()">Import JSON</button>
+            <input id="importBackupFile" type="file" accept="application/json" style="display:none;" onchange="importStateBackup(event)" />
+            <button type="button" class="btn bad" onclick="resetLocalCache()">Reset Local Cache</button>
+          </div>
+        </div>
+
       </div>
     </section>
   </div>
@@ -1720,6 +1731,59 @@
       requestAnimationFrame(frame);
     })();
 
+
+    function seedFallbackIfEmpty() {
+      const hasAnyData = (state.matches && state.matches.length) || (state.users && state.users.length) || (state.transactions && state.transactions.length);
+      if (hasAnyData) return;
+      state.users = [
+        { uid: "1001", username: "RoyalPlayer1", email: "p1@example.com", phone: "01700000001", password: "123", deposit: 120, winning: 250, lifetimeDeposit: 120, lifetimeWinning: 250, lifetimeWithdraw: 0, banned: false, notifications: [] },
+        { uid: "1002", username: "BengalSniper", email: "p2@example.com", phone: "01700000002", password: "123", deposit: 60, winning: 140, lifetimeDeposit: 60, lifetimeWinning: 140, lifetimeWithdraw: 0, banned: false, notifications: [] }
+      ];
+      state.matches = [
+        { id: "M1001", matchNo: "98210", modeId: "br", title: "Solo Time | Mobile | Regular", matchTime: "2027-01-02 08:00 PM", entryFee: 20, winPrize: 800, perKill: 10, roomId: "445566", roomPass: "9988", status: "upcoming", joinedUsers: ["1001"] }
+      ];
+      state.transactions = [
+        { id: "T1001", type: "add_money", uid: "1001", username: "RoyalPlayer1", amount: 100, method: "bKash", trxId: "TRX998877", status: "pending", createdAt: "2027-01-02 01:00 AM" },
+        { id: "T1002", type: "withdraw", uid: "1002", username: "BengalSniper", amount: 150, method: "Nagad", trxId: "WD112233", status: "pending", createdAt: "2027-01-02 01:05 AM" }
+      ];
+      localStorage.setItem(SYNC_KEY, JSON.stringify(state));
+    }
+
+    function exportStateBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rbt-admin-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast("JSON Backup ডাউনলোড হয়েছে");
+    }
+
+    async function importStateBackup(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        state = normalizeState(parsed);
+        await pushState("JSON Backup Restore হয়েছে");
+      } catch {
+        alert("সঠিক JSON ব্যাকআপ ফাইল দিন।");
+      }
+      ev.target.value = "";
+    }
+
+    function resetLocalCache() {
+      if (!confirm("লোকাল ক্যাশ রিসেট করতে চান?")) return;
+      localStorage.removeItem(SYNC_KEY);
+      localStorage.removeItem(LOCAL_UPDATED_KEY);
+      state = normalizeState(null);
+      seedFallbackIfEmpty();
+      renderAllAdmin();
+      toast("লোকাল ক্যাশ রিসেট হয়েছে");
+    }
+
+    seedFallbackIfEmpty();
     if (sessionStorage.getItem(ADMIN_AUTH_KEY) === "1") showAdminShell();
     else refreshFromCloud(false);
   </script>
