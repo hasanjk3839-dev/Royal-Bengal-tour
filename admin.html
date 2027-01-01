@@ -26,15 +26,6 @@
     .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .panel { display: none; padding: 14px 16px; }
     .panel.active { display: block; }
-    .live-preview-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 16px 0; }
-    .preview-card { background: linear-gradient(145deg, rgba(255,106,0,0.12), var(--surface)); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
-    .preview-thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: var(--surface-2); flex: 0 0 auto; }
-    .option-btn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .opt-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 12px; text-align: left; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color .15s ease, transform .15s ease, background .15s ease; }
-    .opt-btn:hover { border-color: var(--accent-2); transform: translateY(-1px); }
-    .opt-btn.active { border-color: var(--accent); background: linear-gradient(145deg, rgba(255,106,0,0.2), var(--surface-2)); box-shadow: 0 0 0 1px var(--accent); }
-    .opt-btn strong { font-size: 13px; }
-    .opt-btn small { color: var(--muted); font-size: 11px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
     .kpi small { color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
@@ -97,6 +88,8 @@
     @keyframes fxRing { 0% { opacity: 0.95; transform: translate(-50%,-50%) scale(0.3); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(4.8); } }
     .modal-compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
     .compare-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .audit-log-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+    .badge-dup { background: rgba(239,68,68,0.2); color: #fca5a5; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; margin-left: 6px; }
   </style>
 </head>
 <body>
@@ -126,32 +119,6 @@
       </div>
     </header>
 
-    <div class="live-preview-strip" id="globalLivePreview">
-      <div class="preview-card">
-        <img id="lpLogoImg" class="preview-thumb" src="" alt="Logo" />
-        <div>
-          <div class="muted">LIVE APP &amp; LOGO</div>
-          <strong id="lpAppName">Royal Bengal tour</strong>
-          <div class="muted" id="lpMaintStatus">Status: Active</div>
-        </div>
-      </div>
-      <div class="preview-card">
-        <div id="lpThemeSwatch" class="preview-thumb"></div>
-        <div>
-          <div class="muted">LIVE THEME &amp; FX</div>
-          <strong id="lpThemeName">Aurora Glass</strong>
-          <div class="muted" id="lpFxMode">glass_shatter</div>
-        </div>
-      </div>
-      <div class="preview-card">
-        <div>
-          <div class="muted">LIVE NOTICE BOARD</div>
-          <strong id="lpNoticeTitle">গুরুত্বপূর্ণ নোটিশ</strong>
-          <div class="muted" id="lpNoticeBody">কোনো নোটিশ সেট করা নেই</div>
-        </div>
-      </div>
-    </div>
-
     <div class="nav-bar">
       <button type="button" class="nav-tab active" data-tab="dash" onclick="switchTab('dash')">Dashboard</button>
       <button type="button" class="nav-tab" data-tab="modes" onclick="switchTab('modes')">Modes &amp; Logos</button>
@@ -161,39 +128,26 @@
       <button type="button" class="nav-tab" data-tab="users" onclick="switchTab('users')">Users &amp; Top 20</button>
       <button type="button" class="nav-tab" data-tab="notices" onclick="switchTab('notices')">Notices &amp; Alerts</button>
       <button type="button" class="nav-tab" data-tab="themes" onclick="switchTab('themes')">Themes &amp; Gyro FX</button>
+      <button type="button" class="nav-tab" data-tab="audit" onclick="switchTab('audit')">Audit Logs</button>
       <button type="button" class="nav-tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Logo</button>
     </div>
 
     <section id="tab-dash" class="panel active">
       <div class="kpi-grid" id="kpiGrid"></div>
       <div class="card">
-        <h3 style="margin:0 0 8px;">সব অপশন — আলাদা বাটন গ্রিড</h3>
-        <div class="option-btn-grid">
-          <button type="button" class="opt-btn" onclick="switchTab('modes')"><strong>🎨 Modes &amp; Logos</strong><small>নতুন মোড + কোর ৬ মোড এডিট</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('matches')"><strong>🎮 Create Match</strong><small>নতুন ম্যাচ তৈরি ও লিস্ট</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('matches')"><strong>🔑 Room ID / Pass</strong><small>ম্যাচের রুম সেটআপ</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('results')"><strong>🏆 Bonus &amp; Kill Rules</strong><small>#1–#5 বোনাস ও Max Kill</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('results')"><strong>📸 OCR Scoreboard</strong><small>স্ক্রিনশট থেকে নাম ও কিল</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('results')"><strong>⚡ Publish Result</strong><small>জয়েন উইনার ক্রেডিট</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('payments');setPayFilter('add_money')"><strong>💳 Add Money Req</strong><small>ডিপোজিট Approve / Reject</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('payments');setPayFilter('withdraw')"><strong>💸 Withdraw Req</strong><small>উইথড্র Approve / Reject</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('users')"><strong>👥 Users &amp; Top 20</strong><small>ব্যালেন্স, পাসওয়ার্ড ও Ban</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('notices')"><strong>📢 Notice Board</strong><small>হোম নোটিশ ও টিকার</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('notices')"><strong>📌 Announcements</strong><small>অতিরিক্ত ঘোষণা</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('themes')"><strong>✨ 15 Themes &amp; Gyro</strong><small>লাইভ থিম ও টাচ FX</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('settings')"><strong>🔐 Admin Password</strong><small>পাসওয়ার্ড পরিবর্তন</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('settings')"><strong>🖼️ Global Logo</strong><small>অ্যাপ ও প্যানেল লোগো</small></button>
-          <button type="button" class="opt-btn" onclick="switchTab('settings')"><strong>⚙️ Payment &amp; Rules</strong><small>বিকাশ/নগদ/রকেট ও রুলস</small></button>
+        <h3 style="margin:0 0 8px;">Quick Actions</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn" onclick="switchTab('modes')">Modes &amp; Logos</button>
+          <button type="button" class="btn" onclick="switchTab('matches')">+ নতুন ম্যাচ তৈরি</button>
+          <button type="button" class="btn ok" onclick="switchTab('payments')">Pending পেমেন্ট চেক</button>
+          <button type="button" class="btn ghost" onclick="switchTab('results')">রেজাল্ট পাবলিশ</button>
+          <button type="button" class="btn ghost" onclick="switchTab('audit')">Audit Logs</button>
         </div>
       </div>
     </section>
 
     <section id="tab-modes" class="panel">
-      <div class="option-btn-grid">
-        <button type="button" class="opt-btn active" id="optModeAdd" onclick="focusModeSection('add')"><strong>+ Add New Mode</strong><small>নতুন মোড যুক্ত করুন</small></button>
-        <button type="button" class="opt-btn" id="optModeList" onclick="focusModeSection('list')"><strong>🖼️ Edit Logos &amp; Modes</strong><small>সব মোডের লোগো/নাম বদলান</small></button>
-      </div>
-      <div class="card" id="modeAddCard">
+      <div class="card">
         <h3 style="margin:0 0 10px;">নতুন Mode যোগ করুন (আগের ৬টি মোড অক্ষত থাকবে)</h3>
         <div class="grid-3">
           <div><label>Mode ID (unique)</label><input id="newModeId" placeholder="ltw / katana / hp1 / free" /></div>
@@ -205,18 +159,14 @@
         </div>
         <button type="button" class="btn ok" onclick="addNewMode()">+ Add New Mode</button>
       </div>
-      <div class="card" id="modeListCard">
+      <div class="card">
         <h3 style="margin:0 0 8px;">সব Modes — আলাদা Logo/Banner পরিবর্তন</h3>
         <div id="adminModesList"></div>
       </div>
     </section>
 
     <section id="tab-matches" class="panel">
-      <div class="option-btn-grid">
-        <button type="button" class="opt-btn active" id="optMatchCreate" onclick="focusMatchSection('create')"><strong>+ Create Match</strong><small>নতুন ম্যাচ তৈরি</small></button>
-        <button type="button" class="opt-btn" id="optMatchList" onclick="focusMatchSection('list')"><strong>📋 Match List &amp; Room</strong><small>Room ID/Pass ও স্ট্যাটাস</small></button>
-      </div>
-      <div class="card" id="matchCreateCard">
+      <div class="card">
         <h3 style="margin:0 0 10px;">নতুন ম্যাচ তৈরি করুন</h3>
         <div class="grid-2">
           <div><label>Mode</label><select id="mMode"></select></div>
@@ -234,12 +184,7 @@
     </section>
 
     <section id="tab-results" class="panel">
-      <div class="option-btn-grid">
-        <button type="button" class="opt-btn active" id="optResRules" onclick="focusResultSection('rules')"><strong>🏅 Bonus &amp; Kill Rules</strong><small>#1–#5 ও Max Kill ক্যাপ</small></button>
-        <button type="button" class="opt-btn" id="optResOcr" onclick="focusResultSection('ocr')"><strong>📸 OCR Scoreboard</strong><small>স্ক্রিনশট রিডার</small></button>
-        <button type="button" class="opt-btn" id="optResPub" onclick="focusResultSection('pub')"><strong>🚀 Publish Result</strong><small>অটো ক্রেডিট ও লিস্ট</small></button>
-      </div>
-      <div class="card" id="resRulesCard">
+      <div class="card">
         <h3 style="margin:0 0 6px;">Position Bonus &amp; Highest Kill Rules</h3>
         <p class="muted" style="margin:0 0 10px;">মোট টাকা = Position Bonus + (Counted Kills × Per Kill)। Highest Kill-এর বেশি কিল করলে অতিরিক্ত কিল কাউন্ট হবে না।</p>
         <div class="grid-5">
@@ -277,7 +222,7 @@
         </div>
       </div>
 
-      <div class="card" id="resOcrCard">
+      <div class="card">
         <h3 style="margin:0 0 6px;">📸 Screenshot Scoreboard Reader (শুধু পরিষ্কার নাম ও পয়েন্ট)</h3>
         <p class="muted" style="margin:0 0 10px;">স্ক্রিনশট আপলোড করলে UID বাদ দিয়ে শুধু পরিষ্কার নাম (IGN), র‍্যাংক ও কিল সাজাবে। Highest Kill-এর বেশি কিল স্বয়ংক্রিয়ভাবে ক্যাপ হবে।</p>
         <input id="rScreenshotFiles" type="file" accept="image/*" multiple onchange="runScreenshotOcr(event)" />
@@ -297,7 +242,7 @@
         </div>
       </div>
 
-      <div class="card" id="resPubCard">
+      <div class="card">
         <h3 style="margin:0 0 10px;">রেজাল্ট পাবলিশ (শুধু জয়েন করা প্লেয়ারদের জন্য)</h3>
         <div class="grid-2">
           <div><label>Select Match</label><select id="rMatchSelect" onchange="syncCalcPerKillWithMatch();recalcAllResultViews();"></select></div>
@@ -314,9 +259,12 @@
 
     <section id="tab-payments" class="panel">
       <div class="card">
-        <div class="option-btn-grid">
-          <button type="button" class="opt-btn active" id="payFilterDep" onclick="setPayFilter('add_money')"><strong>💳 Add Money Requests</strong><small>ডিপোজিট Approve / Reject</small></button>
-          <button type="button" class="opt-btn" id="payFilterWd" onclick="setPayFilter('withdraw')"><strong>💸 Withdraw Requests</strong><small>উইথড্র Approve / Reject</small></button>
+        <div class="row-top" style="margin-bottom:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="payFilterDep" onclick="setPayFilter('add_money')">Add Money Requests</button>
+            <button type="button" class="btn ghost" id="payFilterWd" onclick="setPayFilter('withdraw')">Withdraw Requests</button>
+          </div>
+          <span class="pill ok">🛡️ TrxID Duplicate Guard Active</span>
         </div>
         <div id="adminPaymentsList"></div>
       </div>
@@ -331,11 +279,7 @@
     </section>
 
     <section id="tab-notices" class="panel">
-      <div class="option-btn-grid">
-        <button type="button" class="opt-btn active" id="optNoticeBoard" onclick="focusNoticeSection('board')"><strong>📢 Notice Board</strong><small>হোম নোটিশ ও টিকার</small></button>
-        <button type="button" class="opt-btn" id="optNoticeAnn" onclick="focusNoticeSection('ann')"><strong>📌 Announcements</strong><small>অতিরিক্ত ঘোষণা</small></button>
-      </div>
-      <div class="card" id="noticeBoardCard">
+      <div class="card">
         <h3 style="margin:0 0 6px;">📢 Home Notice Board &amp; Ticker Control</h3>
         <p class="muted" style="margin:0 0 12px;">অ্যাডমিন প্যানেল থেকেই মূল অ্যাপের নোটিশ, ব্যানার অ্যালার্ট ও টেলিগ্রাম নোটিশ কন্ট্রোল করুন।</p>
         <div class="switch-row">
@@ -366,7 +310,7 @@
         </div>
       </div>
 
-      <div class="card" id="noticeAnnCard">
+      <div class="card">
         <h3 style="margin:0 0 10px;">📌 Extra Notice / Announcement Items</h3>
         <div class="grid-3">
           <div><label>Title</label><input id="annTitle" placeholder="যেমন: উইথড্র নিয়মাবলী" /></div>
@@ -395,10 +339,10 @@
             <h3 style="margin:0 0 4px;">✨ 15 Glass &amp; Galaxy Themes + Gyro / Tilt FX Studio</h3>
             <div class="muted">অ্যাডমিন প্যানেল থেকেই লাইভ থিম, টাচ ফিজিক্স (Glass Shatter / Fire / Prism / Frost) ও Gyro/Tilt প্যারালাক্স কন্ট্রোল করুন।</div>
           </div>
-          <div class="option-btn-grid" style="margin:0;min-width:340px;">
-            <button type="button" class="opt-btn" onclick="requestGyroPermission()"><strong>🧭 Gyro Sensor</strong><small>অনুমতি চালু করুন</small></button>
-            <button type="button" class="opt-btn" onclick="triggerGyroShakeTest()"><strong>💥 Shake FX</strong><small>টেস্ট করুন</small></button>
-            <button type="button" class="opt-btn" onclick="openCompareThemesModal()"><strong>📊 Compare 15</strong><small>সব থিম তুলনা</small></button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn ghost" onclick="requestGyroPermission()">Enable Gyro Sensor</button>
+            <button type="button" class="btn ghost" onclick="triggerGyroShakeTest()">Test Shake FX</button>
+            <button type="button" class="btn" onclick="openCompareThemesModal()">Compare All 15</button>
           </div>
         </div>
 
@@ -452,52 +396,57 @@
       </div>
     </section>
 
-    <section id="tab-settings" class="panel">
-      <div class="option-btn-grid">
-        <button type="button" class="opt-btn active" id="optSetPass" onclick="focusSettingSection('pass')"><strong>🔐 Admin Password</strong><small>পাসওয়ার্ড পরিবর্তন</small></button>
-        <button type="button" class="opt-btn" id="optSetLogo" onclick="focusSettingSection('logo')"><strong>🖼️ Global Logo</strong><small>অ্যাপ ও প্যানেল লোগো</small></button>
-        <button type="button" class="opt-btn" id="optSetApp" onclick="focusSettingSection('app')"><strong>⚙️ App &amp; Payment</strong><small>বিকাশ/নগদ/রকেট ও রুলস</small></button>
-      </div>
+    <section id="tab-audit" class="panel">
       <div class="card">
-        <div id="setPassBox">
-          <h3 style="margin:0 0 10px;">Admin Password Change</h3>
-          <div class="grid-2">
-            <div><label>New Admin Password</label><input id="sAdminPass" type="text" placeholder="নতুন পাসওয়ার্ড দিন" /></div>
-            <div style="display:flex;align-items:flex-end;"><button type="button" class="btn" style="width:100%;margin-bottom:10px;" onclick="saveAdminPassword()">Save Password</button></div>
-          </div>
-        </div>
-
-        <div id="setLogoBox">
-          <h3 style="margin:12px 0 10px;">Global Logo Change (Admin + App + Supabase)</h3>
-          <div class="grid-2">
-            <div><label>Logo URL (HTTPS)</label><input id="sLogoUrl" placeholder="https://..." /></div>
-            <div><label>Upload Logo File</label><input id="sLogoFile" type="file" accept="image/*" onchange="uploadGlobalLogo(event)" /></div>
-          </div>
-          <button type="button" class="btn ghost" style="margin-bottom:16px;" onclick="applyLogoUrl()">Apply Logo URL</button>
-        </div>
-
-        <div id="setAppBox">
-          <h3 style="margin:0 0 10px;">App &amp; Payment Settings</h3>
-          <div class="grid-2">
-            <div><label>App Name</label><input id="sAppName" /></div>
-            <div><label>Min Withdraw (৳)</label><input id="sMinWd" type="number" /></div>
-            <div><label>bKash Number</label><input id="sBkash" /></div>
-            <div><label>Nagad Number</label><input id="sNagad" /></div>
-            <div><label>Rocket Number</label><input id="sRocket" /></div>
-            <div><label>Telegram URL</label><input id="sTgUrl" /></div>
-          </div>
-          <label>Telegram Notice Text</label>
-          <input id="sTgText" />
-          <label>Rules Text</label>
-          <textarea id="sRules"></textarea>
-          <div class="switch-row">
-            <input id="sMaintenance" type="checkbox" />
-            <label for="sMaintenance" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">Maintenance Mode (অ্যাপে মেইনটেন্যান্স নোটিশ দেখান)</label>
+        <div class="row-top" style="margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0 0 4px;">📜 Admin Audit Logs &amp; Security History</h3>
+            <div class="muted">পেমেন্ট Approve/Reject, ডুপ্লিকেট TrxID ব্লক, ইউজার ব্যালেন্স এডিট, ব্যান ও ম্যাচ ডিলিটের লগ</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn ok" onclick="saveSettings()">Save Settings</button>
-            <button type="button" class="btn ghost" onclick="switchTab('notices')">Open Notice Control →</button>
+            <input id="auditSearchInput" placeholder="Filter logs..." oninput="renderAuditLogsAdmin()" style="width:200px;margin-bottom:0;" />
+            <button type="button" class="btn ghost" onclick="exportAuditLogsJson()">Export JSON</button>
           </div>
+        </div>
+        <div id="adminAuditLogsList"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">Admin Password Change</h3>
+        <div class="grid-2">
+          <div><label>New Admin Password</label><input id="sAdminPass" type="text" placeholder="নতুন পাসওয়ার্ড দিন" /></div>
+          <div style="display:flex;align-items:flex-end;"><button type="button" class="btn" style="width:100%;margin-bottom:10px;" onclick="saveAdminPassword()">Save Password</button></div>
+        </div>
+
+        <h3 style="margin:12px 0 10px;">Global Logo Change (Admin + App + Supabase)</h3>
+        <div class="grid-2">
+          <div><label>Logo URL (HTTPS)</label><input id="sLogoUrl" placeholder="https://..." /></div>
+          <div><label>Upload Logo File</label><input id="sLogoFile" type="file" accept="image/*" onchange="uploadGlobalLogo(event)" /></div>
+        </div>
+        <button type="button" class="btn ghost" style="margin-bottom:16px;" onclick="applyLogoUrl()">Apply Logo URL</button>
+
+        <h3 style="margin:0 0 10px;">App &amp; Payment Settings</h3>
+        <div class="grid-2">
+          <div><label>App Name</label><input id="sAppName" /></div>
+          <div><label>Min Withdraw (৳)</label><input id="sMinWd" type="number" /></div>
+          <div><label>bKash Number</label><input id="sBkash" /></div>
+          <div><label>Nagad Number</label><input id="sNagad" /></div>
+          <div><label>Rocket Number</label><input id="sRocket" /></div>
+          <div><label>Telegram URL</label><input id="sTgUrl" /></div>
+        </div>
+        <label>Telegram Notice Text</label>
+        <input id="sTgText" />
+        <label>Rules Text</label>
+        <textarea id="sRules"></textarea>
+        <div class="switch-row">
+          <input id="sMaintenance" type="checkbox" />
+          <label for="sMaintenance" style="margin:0;text-transform:none;font-size:13px;color:var(--text);">Maintenance Mode (অ্যাপে মেইনটেন্যান্স নোটিশ দেখান)</label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn ok" onclick="saveSettings()">Save Settings</button>
+          <button type="button" class="btn ghost" onclick="switchTab('notices')">Open Notice Control →</button>
         </div>
       </div>
     </section>
@@ -587,13 +536,29 @@
     let toastT = null;
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = "none", 2400); }
 
+    function normalizeTrxId(trxId) {
+      return String(trxId || "").trim().toUpperCase().replace(/\s+/g, "");
+    }
+
+    function recordAuditLog(action, details = {}) {
+      state.auditLogs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
+      state.auditLogs.unshift({
+        id: "AUD_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        actor: state.adminAuth?.adminId || "rbt_admin",
+        action: String(action || "ACTION"),
+        details,
+        createdAt: new Date().toISOString()
+      });
+      if (state.auditLogs.length > 500) state.auditLogs = state.auditLogs.slice(0, 500);
+    }
+
     function normalizeState(p) {
       const b = {
         appName: "Royal Bengal tour", logoUrl: ASSETS_BASE + "/logo.jpg",
         telegramUrl: "https://t.me/RoyalBengaltour", telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
         supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
         minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
-        modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
+        modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [], auditLogs: [],
         rankBonuses: DEFAULT_RANK_BONUSES, maxKills: DEFAULT_MAX_KILLS, squadBonusMode: "per_player",
         adminAuth: { adminId: "rbt_admin", adminPass: "rbt2027" },
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
@@ -623,6 +588,7 @@
         noticeBoard: { ...b.noticeBoard, ...(p.noticeBoard || {}) },
         notice: { ...(p.notice || {}), ...(p.noticeBoard || {}) },
         announcements: Array.isArray(p.announcements) ? p.announcements : [],
+        auditLogs: Array.isArray(p.auditLogs) ? p.auditLogs : [],
         maintenanceMode: Boolean(p.maintenanceMode),
         themeFx: { themeId: p.themeFx?.themeId || "aurora_glass", touchMode: p.themeFx?.touchMode || "auto", gyroSensitivity: p.themeFx?.gyroSensitivity || "normal", soundEnabled: p.themeFx?.soundEnabled !== false },
         developer: { ...b.developer, ...(p.developer || {}) },
@@ -639,70 +605,11 @@
     let ocrRows = [];
     let bonusInputsInitialized = false;
 
-    function mergeArraysById(localArr, remoteArr, key = "id") {
+    function mergeLogsById(localLogs, remoteLogs) {
       const map = new Map();
-      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
-        if (item && item[key] !== undefined && item[key] !== null) map.set(String(item[key]), item);
-      });
-      (Array.isArray(localArr) ? localArr : []).forEach(item => {
-        if (!item || item[key] === undefined || item[key] === null) return;
-        const k = String(item[key]);
-        const existing = map.get(k);
-        if (!existing || item.status === "pending") map.set(k, { ...existing, ...item });
-      });
-      return Array.from(map.values());
-    }
-
-    function focusModeSection(which) {
-      document.getElementById("optModeAdd")?.classList.toggle("active", which === "add");
-      document.getElementById("optModeList")?.classList.toggle("active", which === "list");
-      (which === "add" ? document.getElementById("modeAddCard") : document.getElementById("modeListCard"))?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    function focusMatchSection(which) {
-      document.getElementById("optMatchCreate")?.classList.toggle("active", which === "create");
-      document.getElementById("optMatchList")?.classList.toggle("active", which === "list");
-      (which === "create" ? document.getElementById("matchCreateCard") : document.getElementById("adminMatchesList"))?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    function focusResultSection(which) {
-      document.getElementById("optResRules")?.classList.toggle("active", which === "rules");
-      document.getElementById("optResOcr")?.classList.toggle("active", which === "ocr");
-      document.getElementById("optResPub")?.classList.toggle("active", which === "pub");
-      const map = { rules: "resRulesCard", ocr: "resOcrCard", pub: "resPubCard" };
-      document.getElementById(map[which])?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    function focusNoticeSection(which) {
-      document.getElementById("optNoticeBoard")?.classList.toggle("active", which === "board");
-      document.getElementById("optNoticeAnn")?.classList.toggle("active", which === "ann");
-      (which === "board" ? document.getElementById("noticeBoardCard") : document.getElementById("noticeAnnCard"))?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-    function focusSettingSection(which) {
-      document.getElementById("optSetPass")?.classList.toggle("active", which === "pass");
-      document.getElementById("optSetLogo")?.classList.toggle("active", which === "logo");
-      document.getElementById("optSetApp")?.classList.toggle("active", which === "app");
-      const map = { pass: "setPassBox", logo: "setLogoBox", app: "setAppBox" };
-      document.getElementById(map[which])?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function updateGlobalLivePreview() {
-      const logo = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
-      const lpLogo = document.getElementById("lpLogoImg");
-      if (lpLogo) { lpLogo.src = logo; lpLogo.onerror = () => { lpLogo.src = ASSETS_BASE + "/logo.jpg"; }; }
-      const lpApp = document.getElementById("lpAppName");
-      if (lpApp) lpApp.textContent = state.appName || "Royal Bengal tour";
-      const lpMaint = document.getElementById("lpMaintStatus");
-      if (lpMaint) lpMaint.textContent = state.maintenanceMode ? "Status: Maintenance ON" : "Status: Active";
-      const theme = getActiveThemeObj();
-      const sw = document.getElementById("lpThemeSwatch");
-      if (sw) sw.style.background = theme.grad;
-      const lpTheme = document.getElementById("lpThemeName");
-      if (lpTheme) lpTheme.textContent = theme.name;
-      const lpFx = document.getElementById("lpFxMode");
-      if (lpFx) lpFx.textContent = state.themeFx?.touchMode === "auto" ? theme.fx : (state.themeFx?.touchMode || theme.fx);
-      const nb = state.noticeBoard || {};
-      const lpNT = document.getElementById("lpNoticeTitle");
-      if (lpNT) lpNT.textContent = nb.enabled === false ? "Notice OFF" : (nb.title || "গুরুত্বপূর্ণ নোটিশ");
-      const lpNB = document.getElementById("lpNoticeBody");
-      if (lpNB) lpNB.textContent = nb.body || state.telegramText || "কোনো নোটিশ সেট করা নেই";
+      (Array.isArray(remoteLogs) ? remoteLogs : []).forEach(l => { if (l && l.id) map.set(String(l.id), l); });
+      (Array.isArray(localLogs) ? localLogs : []).forEach(l => { if (l && l.id) map.set(String(l.id), l); });
+      return Array.from(map.values()).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 500);
     }
 
     function getMaxKills() {
@@ -785,6 +692,7 @@
       state.rankBonuses = getRankBonusArray();
       state.maxKills = getMaxKills();
       state.squadBonusMode = document.getElementById("rSquadBonusMode")?.value === "split" ? "split" : "per_player";
+      recordAuditLog("SAVE_BONUS_RULES", { maxKills: state.maxKills, squadBonusMode: state.squadBonusMode, rankBonuses: state.rankBonuses });
       await pushState(`Rules সেভ হয়েছে (Max Kill: ${state.maxKills})`);
     }
 
@@ -814,7 +722,7 @@
     }
 
     function computeOcrRowsWithPayout() {
-      const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
+      const mode = document.getElementById("rSquadBonusMode")?.value || "per_player";
       const perKill = getSelectedMatchPerKill();
       const deduped = dedupeOcrRows(ocrRows);
       const rankCounts = {};
@@ -852,20 +760,17 @@
       const perKill = getSelectedMatchPerKill();
       const rb = getRankBonusArray();
       const maxKills = getMaxKills();
-      const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
       const lines = (document.getElementById("rRowsInput")?.value || "").split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) { el.textContent = `Preview: Per Kill ৳${perKill} · Max Kill ${maxKills} · Rank Bonus [${rb.join(", ")}]`; renderStandingsLinesList(); return; }
-      const rankCounts = {};
-      lines.forEach(line => { const rk = Math.max(1, Number(line.split(",")[1] || 1)); rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
       let sum = 0;
       lines.forEach(line => {
         const p = line.split(",").map(s => s.trim());
         const rk = Math.max(1, Number(p[1] || 1));
         const rawKl = Math.max(0, Number(p[2] || 0));
         const manualBonus = (p[3] !== undefined && p[3] !== "" && Number.isFinite(Number(p[3]))) ? Number(p[3]) : null;
-        sum += calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: rankCounts[rk] || 1, mode, manualBonus }).total;
+        sum += calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: 1, mode: "per_player", manualBonus }).total;
       });
-      el.textContent = `Preview: ${lines.length} Players · Max Kill ${maxKills} · Per Kill ৳${perKill} · Mode: ${mode} · Total Payout: ৳${sum}`;
+      el.textContent = `Preview: ${lines.length} Players · Max Kill ${maxKills} · Per Kill ৳${perKill} · Total Payout: ৳${sum}`;
       renderStandingsLinesList();
     }
 
@@ -944,21 +849,18 @@
       const box = document.getElementById("standingsLinesList");
       if (!box) return;
       const perKill = getSelectedMatchPerKill();
-      const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
       const lines = (document.getElementById("rRowsInput")?.value || "").split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) {
         box.innerHTML = `<div class="muted">কোনো প্লেয়ার লাইন নেই — Apply to Standings Box চাপুন বা নিচে লিখুন।</div>`;
         return;
       }
-      const rankCounts = {};
-      lines.forEach(line => { const rk = Math.max(1, Number(line.split(",")[1] || 1)); rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
       box.innerHTML = lines.map((line, idx) => {
         const p = line.split(",").map(s => s.trim());
         const name = cleanIgnName(p[0]) || `Player ${idx + 1}`;
         const rk = Math.max(1, Number(p[1] || idx + 1));
         const rawKl = Math.max(0, Number(p[2] || 0));
         const manualBonus = (p[3] !== undefined && p[3] !== "" && Number.isFinite(Number(p[3]))) ? Number(p[3]) : null;
-        const calc = calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: rankCounts[rk] || 1, mode, manualBonus });
+        const calc = calculatePlayerPayout({ rank: rk, kills: rawKl, perKill, squadCount: 1, mode: "per_player", manualBonus });
         return `<div class="standings-line">
           <span><strong>#${rk}</strong> · <strong style="color:#fff;">${esc(name)}</strong></span>
           <span class="muted">Kills: ${calc.countedKills}/${calc.rawKills} · Bonus: ৳${calc.posBonus} · <strong style="color:#4ade80;">৳${calc.total}</strong></span>
@@ -1022,10 +924,12 @@
       const expectedPass = String(state.adminAuth?.adminPass || "rbt2027").trim();
       if (!pass || pass !== expectedPass) return alert("ভুল পাসওয়ার্ড!");
       sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+      recordAuditLog("ADMIN_UNLOCK", {});
       showAdminShell();
     }
 
     function lockAdmin() {
+      recordAuditLog("ADMIN_LOCK", {});
       sessionStorage.removeItem(ADMIN_AUTH_KEY);
       location.reload();
     }
@@ -1055,9 +959,8 @@
             if (localTime > remoteTime) {
               remoteState.adminAuth = state.adminAuth;
               remoteState.modes = state.modes;
-              remoteState.users = mergeArraysById(state.users, remoteState.users, "uid");
-              remoteState.matches = mergeArraysById(state.matches, remoteState.matches, "id");
-              remoteState.transactions = mergeArraysById(state.transactions, remoteState.transactions, "id");
+              remoteState.users = state.users;
+              remoteState.auditLogs = mergeLogsById(state.auditLogs, remoteState.auditLogs);
               remoteState.noticeBoard = state.noticeBoard;
               remoteState.notice = state.notice || state.noticeBoard;
               remoteState.announcements = state.announcements;
@@ -1065,7 +968,9 @@
               remoteState.themeFx = state.themeFx;
               state = remoteState;
             } else {
+              const mergedLogs = mergeLogsById(state.auditLogs, remoteState.auditLogs);
               state = remoteState;
+              state.auditLogs = mergedLogs;
               if (row.logo_url) state.logoUrl = row.logo_url;
               localStorage.setItem(SYNC_KEY, JSON.stringify(state));
               if (row.logo_url) localStorage.setItem(LOGO_KEY, row.logo_url);
@@ -1116,7 +1021,6 @@
     function renderAllAdmin() {
       const logo = state.logoUrl || (ASSETS_BASE + "/logo.jpg");
       document.getElementById("admLogo").innerHTML = `<img src="${esc(logo)}" onerror="this.remove();" />`;
-      updateGlobalLivePreview();
       const pendingDep = state.transactions.filter(t => t.type === "add_money" && t.status === "pending").length;
       const pendingWd = state.transactions.filter(t => t.type === "withdraw" && t.status === "pending").length;
       document.getElementById("kpiGrid").innerHTML = `
@@ -1125,6 +1029,7 @@
         <div class="kpi"><small>Active Matches</small><strong>${state.matches.filter(m => m.status !== "past").length}</strong></div>
         <div class="kpi"><small>Pending Deposits</small><strong>${pendingDep}</strong></div>
         <div class="kpi"><small>Pending Withdraws</small><strong>${pendingWd}</strong></div>
+        <div class="kpi"><small>Audit Logs</small><strong>${(state.auditLogs || []).length}</strong></div>
       `;
       document.getElementById("mMode").innerHTML = state.modes.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
       syncBonusInputsFromState();
@@ -1134,6 +1039,7 @@
       renderPaymentsAdmin();
       renderUsersAdmin();
       renderNoticesAdmin();
+      renderAuditLogsAdmin();
       fillSettingsForm();
       renderThemeFxStudio();
     }
@@ -1159,6 +1065,7 @@
       const img = document.getElementById("newModeImg").value.trim() || (ASSETS_BASE + "/logo.jpg");
       state.modes.push({ id, name, sub, tag, img });
       ["newModeId","newModeName","newModeSub","newModeTag","newModeImg"].forEach(k => document.getElementById(k).value = "");
+      recordAuditLog("ADD_MODE", { id, name });
       await pushState("নতুন Mode যুক্ত হয়েছে");
     }
 
@@ -1169,7 +1076,7 @@
           <div class="row-card">
             <div class="row-top">
               <div style="display:flex;align-items:center;gap:10px;">
-                <img class="mode-thumb-preview" src="${esc(m.img || ASSETS_BASE + "/logo.jpg")}" onerror="this.src=ASSETS_BASE+'/logo.jpg';" />
+                <img class="mode-thumb-preview" src="${esc(m.img || ASSETS_BASE + "/logo.jpg")}" onerror="this.src='${ASSETS_BASE}/logo.jpg';" />
                 <div><strong>${esc(m.name)}</strong> <span class="muted">(${esc(m.id)})</span><div class="muted">${esc(m.sub)} · ${esc(m.tag)}</div></div>
               </div>
               ${!isDefault ? `<button type="button" class="btn bad" onclick="removeCustomMode(${idx})">Remove</button>` : `<span class="pill ok">CORE MODE</span>`}
@@ -1196,6 +1103,7 @@
       try {
         const url = await uploadToStorage(file, `mode_${state.modes[idx].id}`);
         state.modes[idx].img = url;
+        recordAuditLog("UPLOAD_MODE_LOGO", { modeId: state.modes[idx].id, url });
         await pushState("Mode Logo আপডেট হয়েছে");
       } catch { alert("Upload ব্যর্থ।"); }
     }
@@ -1207,6 +1115,7 @@
       m.sub = document.getElementById(`modeSub_${idx}`)?.value.trim() || m.sub;
       m.tag = document.getElementById(`modeTag_${idx}`)?.value.trim() || m.tag;
       m.img = document.getElementById(`modeImg_${idx}`)?.value.trim() || m.img;
+      recordAuditLog("SAVE_MODE", { id: m.id, name: m.name });
       await pushState(`${m.name} সেভ হয়েছে`);
     }
 
@@ -1214,6 +1123,7 @@
       const m = state.modes[idx];
       if (!m || DEFAULT_MODES.some(d => d.id === m.id)) return;
       state.modes.splice(idx, 1);
+      recordAuditLog("REMOVE_MODE", { id: m.id, name: m.name });
       await pushState("Custom Mode রিমুভ হয়েছে");
     }
 
@@ -1231,6 +1141,7 @@
         roomId: "", roomPass: "", status: "upcoming", joinedUsers: []
       };
       state.matches.unshift(m);
+      recordAuditLog("CREATE_MATCH", { id: m.id, matchNo: m.matchNo, title: m.title });
       await pushState("নতুন ম্যাচ যুক্ত হয়েছে");
     }
 
@@ -1260,6 +1171,7 @@
       m.roomId = document.getElementById("roomIdInput").value.trim();
       m.roomPass = document.getElementById("roomPassInput").value.trim();
       closeRoomModal();
+      recordAuditLog("SET_ROOM", { matchId: m.id, matchNo: m.matchNo, hasRoomId: Boolean(m.roomId) });
       await pushState("Room ID & Password সেভ হয়েছে");
     }
 
@@ -1267,6 +1179,7 @@
       const m = state.matches.find(x => String(x.id) === String(id));
       if (!m) return;
       m.status = m.status === "past" ? "upcoming" : "past";
+      recordAuditLog("TOGGLE_MATCH_STATUS", { matchId: m.id, status: m.status });
       await pushState("ম্যাচ স্ট্যাটাস আপডেট হয়েছে");
     }
 
@@ -1280,6 +1193,7 @@
         : `"#${m.matchNo || m.id} · ${m.title}" ম্যাচটি কি ডিলিট করতে চান?`;
       if (!confirm(msg)) return;
       state.matches.splice(idx, 1);
+      recordAuditLog("DELETE_MATCH", { matchId: m.id, matchNo: m.matchNo, joinedCount });
       await pushState("ম্যাচ ডিলিট হয়েছে");
     }
 
@@ -1329,121 +1243,130 @@
       if (isPublishingResult) return toast('রেজাল্ট পাবলিশ হচ্ছে...');
       isPublishingResult = true;
       try {
-        const matchId = document.getElementById("rMatchSelect").value;
-        const m = state.matches.find(x => String(x.id) === String(matchId));
-        if (!m) return alert("ম্যাচ নির্বাচন করুন।");
-        const rb = getRankBonusArray();
-        const maxKills = getMaxKills();
-        const mode = document.getElementById("rSquadBonusMode")?.value || state.squadBonusMode || "per_player";
-        const perKill = Number(m.perKill ?? 10);
-        const joinedSet = new Set((m.joinedUsers || []).map(String));
-        const hasJoinedList = joinedSet.size > 0;
-        const lines = document.getElementById("rRowsInput").value.split("\n").map(l => l.trim()).filter(Boolean);
-        if (!lines.length) return alert("কমপক্ষে ১ জন প্লেয়ারের নাম ও র‍্যাংক দিন।");
+      const matchId = document.getElementById("rMatchSelect").value;
+      const m = state.matches.find(x => String(x.id) === String(matchId));
+      if (!m) return alert("ম্যাচ নির্বাচন করুন।");
+      const rb = getRankBonusArray();
+      const maxKills = getMaxKills();
+      const perKill = Number(m.perKill ?? 10);
+      const joinedSet = new Set((m.joinedUsers || []).map(String));
+      const hasJoinedList = joinedSet.size > 0;
+      const lines = document.getElementById("rRowsInput").value.split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return alert("কমপক্ষে ১ জন প্লেয়ারের নাম ও র‍্যাংক দিন।");
 
-        const existingResult = (state.results || []).find(r => String(r.matchId) === String(m.id));
-        const alreadyCredited = new Set((existingResult?.creditedUids || []).map(String));
+      const allowedUids = [...joinedSet];
+      let creditedCount = 0;
+      let totalCreditedAmt = 0;
+      const players = lines.map((line, i) => {
+        const parts = line.split(",").map(s => s.trim());
+        const name = cleanIgnName(parts[0]) || `Player ${i+1}`;
+        const u = findUserByIgn(name, m);
+        const rank = Math.max(1, Number(parts[1] || (i+1)));
+        const rawKills = Math.max(0, Number(parts[2] || 0));
+        const manualBonus = (parts[3] !== undefined && parts[3] !== "" && Number.isFinite(Number(parts[3]))) ? Number(parts[3]) : null;
+        const calc = calculatePlayerPayout({ rank, kills: rawKills, perKill, squadCount: 1, mode: "per_player", manualBonus });
+        const won = calc.total;
 
-        const rankCounts = {};
-        lines.forEach(line => {
-          const rk = Math.max(1, Number(line.split(",")[1] || 1));
-          rankCounts[rk] = (rankCounts[rk] || 0) + 1;
-        });
-
-        const allowedUids = [...joinedSet];
-        const creditedUids = [...alreadyCredited];
-        const players = lines.map((line, i) => {
-          const parts = line.split(",").map(s => s.trim());
-          const name = cleanIgnName(parts[0]) || `Player ${i+1}`;
-          const u = findUserByIgn(name, m);
-          const rank = Math.max(1, Number(parts[1] || (i+1)));
-          const rawKills = Math.max(0, Number(parts[2] || 0));
-          const manualBonus = (parts[3] !== undefined && parts[3] !== "" && Number.isFinite(Number(parts[3]))) ? Number(parts[3]) : null;
-          const calc = calculatePlayerPayout({ rank, kills: rawKills, perKill, squadCount: rankCounts[rank] || 1, mode, manualBonus });
-          const won = calc.total;
-
-          const isAllowedToCredit = u && (!hasJoinedList || joinedSet.has(String(u.uid))) && !alreadyCredited.has(String(u.uid));
-          if (isAllowedToCredit) {
-            const uidStr = String(u.uid);
-            alreadyCredited.add(uidStr);
-            creditedUids.push(uidStr);
-            if (!allowedUids.includes(uidStr)) allowedUids.push(uidStr);
-            u.winning = Number(u.winning || 0) + won;
-            u.lifetimeWinning = Number(u.lifetimeWinning || 0) + won;
-            u.totalKills = Number(u.totalKills || 0) + calc.countedKills;
-            u.totalWon = Number(u.totalWon || 0) + won;
-            u.playedCount = Number(u.playedCount || 0) + 1;
-            u.notifications = u.notifications || [];
-            u.notifications.unshift({
-              text: `Match #${m.matchNo||m.id} রেজাল্টে আপনি ৳${won} জিতেছেন! (Kills counted: ${calc.countedKills}/${calc.rawKills})`,
-              time: new Date().toLocaleString(),
-              read: false
-            });
-          }
-          return { name, rank, kills: calc.countedKills, rawKills: calc.rawKills, countedKills: calc.countedKills, won };
-        }).sort((a,b) => a.rank - b.rank);
-
-        m.status = "past";
-        state.rankBonuses = rb;
-        state.maxKills = maxKills;
-        state.squadBonusMode = mode;
-        const payload = {
-          id: existingResult?.id || ("R" + Date.now()),
-          matchId: m.id,
-          matchNo: m.matchNo || m.id,
-          modeId: m.modeId,
-          title: m.title,
-          bannerImg: m.bannerImg || "",
-          playedAt: document.getElementById("rPlayedAt").value.trim() || new Date().toISOString().slice(0,16),
-          winPrize: m.winPrize,
-          perKill: m.perKill,
-          entryFee: m.entryFee,
-          maxKills,
-          squadBonusMode: mode,
-          allowedUids,
-          creditedUids,
-          joinedOnly: true,
-          players
-        };
-        if (existingResult) {
-          const idx = state.results.findIndex(r => String(r.id) === String(existingResult.id));
-          state.results[idx] = payload;
-        } else {
-          state.results.unshift(payload);
+        const isAllowedToCredit = u && (!hasJoinedList || joinedSet.has(String(u.uid)));
+        if (isAllowedToCredit) {
+          if (!allowedUids.includes(String(u.uid))) allowedUids.push(String(u.uid));
+          u.winning = Number(u.winning || 0) + won;
+          u.lifetimeWinning = Number(u.lifetimeWinning || 0) + won;
+          u.totalKills = Number(u.totalKills || 0) + calc.countedKills;
+          u.totalWon = Number(u.totalWon || 0) + won;
+          u.playedCount = Number(u.playedCount || 0) + 1;
+          u.notifications = u.notifications || [];
+          u.notifications.unshift({
+            text: `Match #${m.matchNo||m.id} রেজাল্টে আপনি ৳${won} জিতেছেন! (Kills counted: ${calc.countedKills}/${calc.rawKills})`,
+            time: new Date().toLocaleString(),
+            read: false
+          });
+          creditedCount++;
+          totalCreditedAmt += won;
         }
-        await pushState("রেজাল্ট পাবলিশ হয়েছে (শুধু জয়েন করা প্লেয়ারদের জন্য)");
+        return { name, rank, kills: calc.countedKills, rawKills: calc.rawKills, countedKills: calc.countedKills, won };
+      }).sort((a,b) => a.rank - b.rank);
+
+      m.status = "past";
+      state.rankBonuses = rb;
+      state.maxKills = maxKills;
+      state.results.unshift({
+        id: "R" + Date.now(), matchId: m.id, matchNo: m.matchNo || m.id, modeId: m.modeId,
+        title: m.title, bannerImg: m.bannerImg || "",
+        playedAt: document.getElementById("rPlayedAt").value.trim() || new Date().toISOString().slice(0,16),
+        winPrize: m.winPrize, perKill: m.perKill, entryFee: m.entryFee,
+        maxKills, allowedUids, joinedOnly: true, players
+      });
+      recordAuditLog("PUBLISH_RESULT", { matchId: m.id, matchNo: m.matchNo, players: players.length, creditedCount, totalCreditedAmt });
+      await pushState("রেজাল্ট পাবলিশ হয়েছে (শুধু জয়েন করা প্লেয়ারদের জন্য)");
       } finally { isPublishingResult = false; }
     }
 
     function setPayFilter(t) {
       currentPayFilter = t;
-      document.getElementById("payFilterDep").className = t === "add_money" ? "opt-btn active" : "opt-btn";
-      document.getElementById("payFilterWd").className = t === "withdraw" ? "opt-btn active" : "opt-btn";
+      document.getElementById("payFilterDep").className = t === "add_money" ? "btn" : "btn ghost";
+      document.getElementById("payFilterWd").className = t === "withdraw" ? "btn" : "btn ghost";
       renderPaymentsAdmin();
+    }
+
+    function findDuplicateTrxIds(tx) {
+      const norm = normalizeTrxId(tx?.trxId);
+      if (!norm || tx?.type !== "add_money") return [];
+      return (state.transactions || []).filter(other =>
+        other && other.id !== tx.id &&
+        other.type === "add_money" &&
+        normalizeTrxId(other.trxId) === norm &&
+        other.status !== "rejected"
+      );
     }
 
     function renderPaymentsAdmin() {
       const list = state.transactions.filter(t => t.type === currentPayFilter);
-      document.getElementById("adminPaymentsList").innerHTML = list.map(t => `
+      document.getElementById("adminPaymentsList").innerHTML = list.map(t => {
+        const dups = findDuplicateTrxIds(t);
+        const isDup = dups.length > 0;
+        const alreadyCredited = (state.auditLogs || []).some(l => l.action === "APPROVE_TX" && l.details?.txId === t.id);
+        return `
         <div class="row-card">
           <div class="row-top">
             <div>
               <strong>${esc(t.username || t.uid)} (#${esc(t.uid)}) · ৳${Number(t.amount||0)}</strong>
-              <div class="muted">${esc(t.method)} · ${esc(t.trxId)} · ${esc(t.createdAt||"")} · <span class="pill ${t.status==="pending"?"pending":t.status==="rejected"?"bad":"ok"}">${esc(t.status)}</span></div>
+              ${isDup ? `<span class="badge-dup">DUP TRXID (${dups.length})</span>` : ""}
+              <div class="muted">${esc(t.method)} · TrxID: <strong>${esc(t.trxId || "-")}</strong> · ${esc(t.createdAt||"")} · <span class="pill ${t.status==="pending"?"pending":t.status==="rejected"?"bad":"ok"}">${esc(t.status)}</span></div>
             </div>
-            ${t.status === "pending" ? `<div style="display:flex;gap:6px;"><button type="button" class="btn ok" onclick="approveTx('${esc(t.id)}')">Approve</button><button type="button" class="btn bad" onclick="rejectTx('${esc(t.id)}')">Reject</button></div>` : ""}
+            ${t.status === "pending" ? `<div style="display:flex;gap:6px;"><button type="button" class="btn ok" onclick="approveTx('${esc(t.id)}')">Approve</button><button type="button" class="btn bad" onclick="rejectTx('${esc(t.id)}')">Reject</button></div>` : (alreadyCredited ? `<span class="muted">Logged</span>` : "")}
           </div>
         </div>
-      `).join("") || `<div class="muted">কোনো রিকোয়েস্ট নেই।</div>`;
+      `;
+      }).join("") || `<div class="muted">কোনো রিকোয়েস্ট নেই।</div>`;
     }
 
     async function approveTx(txId) {
       const t = state.transactions.find(x => x.id === txId);
       if (!t || t.status !== "pending") return;
+
+      const normTrx = normalizeTrxId(t.trxId);
+      if (t.type === "add_money") {
+        if (!normTrx) return alert("TrxID ছাড়া ডিপোজিট অ্যাপ্রুভ করা যাবে না।");
+        const dups = findDuplicateTrxIds(t);
+        if (dups.length > 0) {
+          const dupInfo = dups.map(d => `#${d.uid} (৳${d.amount}, ${d.status})`).join(", ");
+          const ok = confirm(`⚠️ Duplicate TrxID Alert!\nTrxID "${normTrx}" আগেও ব্যবহৃত হয়েছে: ${dupInfo}\nতবুও কি জোর করে অ্যাপ্রুভ করতে চান?`);
+          recordAuditLog("DUPLICATE_TRXID_WARN", { txId: t.id, uid: t.uid, trxId: normTrx, forced: ok });
+          if (!ok) {
+            await pushState("ডুপ্লিকেট TrxID সতর্কতা লগ হয়েছে");
+            return;
+          }
+        }
+      }
+
       const u = state.users.find(x => String(x.uid) === String(t.uid));
+      const prevDep = Number(u?.deposit || 0);
+      const prevWin = Number(u?.winning || 0);
+
       t.status = t.type === "add_money" ? "credited" : "completed";
       if (u && t.type === "add_money") {
-        u.deposit = Number(u.deposit || 0) + Number(t.amount || 0);
+        u.deposit = prevDep + Number(t.amount || 0);
         u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + Number(t.amount || 0);
         u.notifications = u.notifications || [];
         u.notifications.unshift({ text: `${String(t.method || '')} ডিপোজিট ৳${t.amount} অ্যাপ্রুভ হয়েছে।`, time: new Date().toLocaleString(), read: false });
@@ -1452,6 +1375,11 @@
         u.notifications = u.notifications || [];
         u.notifications.unshift({ text: `${String(t.method || '')} উইথড্র ৳${t.amount} কমপ্লিট হয়েছে।`, time: new Date().toLocaleString(), read: false });
       }
+      recordAuditLog("APPROVE_TX", {
+        txId: t.id, uid: t.uid, type: t.type, method: t.method, trxId: normTrx,
+        amount: Number(t.amount || 0), prevDeposit: prevDep, newDeposit: u ? Number(u.deposit || 0) : null,
+        prevWinning: prevWin, newWinning: u ? Number(u.winning || 0) : null
+      });
       await pushState("ট্রানজেকশন অ্যাপ্রুভ হয়েছে");
     }
 
@@ -1459,8 +1387,13 @@
       const t = state.transactions.find(x => x.id === txId);
       if (!t || t.status !== "pending") return;
       const u = state.users.find(x => String(x.uid) === String(t.uid));
+      const prevWin = Number(u?.winning || 0);
       t.status = "rejected";
-      if (u && t.type === "withdraw") u.winning = Number(u.winning || 0) + Number(t.amount || 0);
+      if (u && t.type === "withdraw") u.winning = prevWin + Number(t.amount || 0);
+      recordAuditLog("REJECT_TX", {
+        txId: t.id, uid: t.uid, type: t.type, trxId: normalizeTrxId(t.trxId),
+        amount: Number(t.amount || 0), refundedWinning: t.type === "withdraw" ? Number(t.amount || 0) : 0
+      });
       await pushState("রিকোয়েস্ট রিজেক্ট হয়েছে");
     }
 
@@ -1497,6 +1430,8 @@
     async function saveUserEdits(uid) {
       const u = state.users.find(x => String(x.uid) === String(uid));
       if (!u) return;
+      const oldDep = Number(u.deposit || 0);
+      const oldWin = Number(u.winning || 0);
       const nextName = document.getElementById(`uName_${uid}`)?.value.trim();
       const nextPass = document.getElementById(`uPass_${uid}`)?.value.trim();
       const nextReason = document.getElementById(`uBanReason_${uid}`)?.value.trim() || "";
@@ -1505,8 +1440,14 @@
       if (nextName) u.username = nextName;
       if (nextPass) u.password = nextPass;
       u.banReason = nextReason;
-      u.deposit = isNaN(nextDep) ? Number(u.deposit || 0) : nextDep;
-      u.winning = isNaN(nextWin) ? Number(u.winning || 0) : nextWin;
+      u.deposit = isNaN(nextDep) ? oldDep : nextDep;
+      u.winning = isNaN(nextWin) ? oldWin : nextWin;
+      recordAuditLog("EDIT_USER", {
+        uid: u.uid, username: u.username,
+        oldDeposit: oldDep, newDeposit: u.deposit,
+        oldWinning: oldWin, newWinning: u.winning,
+        passwordChanged: Boolean(nextPass)
+      });
       await pushState(`${u.username} আপডেট হয়েছে`);
     }
 
@@ -1515,7 +1456,38 @@
       if (!u) return;
       u.banned = !u.banned;
       if (u.banned && !u.banReason) u.banReason = "Banned by Admin";
+      recordAuditLog(u.banned ? "BAN_USER" : "UNBAN_USER", { uid: u.uid, username: u.username, reason: u.banReason || "" });
       await pushState(u.banned ? `${u.username} ব্যান করা হয়েছে` : `${u.username} আনব্যান করা হয়েছে`);
+    }
+
+    function renderAuditLogsAdmin() {
+      const box = document.getElementById("adminAuditLogsList");
+      if (!box) return;
+      const q = String(document.getElementById("auditSearchInput")?.value || "").trim().toLowerCase();
+      const logs = (state.auditLogs || []).filter(l => {
+        if (!q) return true;
+        return JSON.stringify(l).toLowerCase().includes(q);
+      });
+      box.innerHTML = logs.map(l => `
+        <div class="audit-log-item">
+          <div class="row-top">
+            <div><span class="pill ok">${esc(l.action)}</span> <strong>${esc(l.actor || "admin")}</strong></div>
+            <span class="muted">${esc(l.createdAt || "")}</span>
+          </div>
+          <div class="muted" style="margin-top:6px;word-break:break-word;">${esc(JSON.stringify(l.details || {}))}</div>
+        </div>
+      `).join("") || `<div class="muted">কোনো Audit Log নেই।</div>`;
+    }
+
+    function exportAuditLogsJson() {
+      const blob = new Blob([JSON.stringify(state.auditLogs || [], null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rbt-audit-logs-${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast("Audit Logs JSON ডাউনলোড হয়েছে");
     }
 
     function fillSettingsForm() {
@@ -1536,6 +1508,7 @@
       const nextPass = document.getElementById("sAdminPass").value.trim();
       if (!nextPass || nextPass.length < 4) return alert("কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।");
       state.adminAuth = { ...(state.adminAuth || {}), adminPass: nextPass };
+      recordAuditLog("CHANGE_ADMIN_PASSWORD", {});
       await pushState("অ্যাডমিন পাসওয়ার্ড আপডেট হয়েছে");
     }
 
@@ -1544,6 +1517,7 @@
       if (!/^https?:\/\//i.test(url)) return alert("সঠিক HTTPS লোগো URL দিন।");
       state.logoUrl = url;
       if (Array.isArray(state.sliders) && state.sliders[0]) state.sliders[0].img = url;
+      recordAuditLog("CHANGE_LOGO_URL", { url });
       await pushState("Global Logo আপডেট হয়েছে");
     }
 
@@ -1555,6 +1529,7 @@
         const publicUrl = await uploadToStorage(file, "logo");
         state.logoUrl = publicUrl;
         document.getElementById("sLogoUrl").value = publicUrl;
+        recordAuditLog("UPLOAD_LOGO", { url: publicUrl });
         await pushState("নতুন Logo আপলোড ও সিঙ্ক হয়েছে");
       } catch {
         alert("Storage-এ আপলোড করা যায়নি; Direct URL বসিয়ে Apply Logo URL চাপুন।");
@@ -1617,6 +1592,7 @@
       state.noticeBoard = { enabled, type, title, body, link, updatedAt };
       state.notice = { enabled, type, title, body, link, updatedAt };
       if (tgText) state.telegramText = tgText;
+      recordAuditLog("SAVE_NOTICE_BOARD", { enabled, type, title });
       await pushState("নোটিশ বোর্ড সেভ ও সিঙ্ক হয়েছে");
     }
 
@@ -1624,6 +1600,7 @@
       const updatedAt = new Date().toISOString();
       state.noticeBoard = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt };
       state.notice = { enabled: false, type: "info", title: "", body: "", link: "", updatedAt };
+      recordAuditLog("CLEAR_NOTICE_BOARD", {});
       await pushState("নোটিশ ক্লিয়ার করা হয়েছে");
     }
 
@@ -1645,12 +1622,15 @@
       document.getElementById("annTitle").value = "";
       document.getElementById("annLink").value = "";
       document.getElementById("annText").value = "";
+      recordAuditLog("ADD_ANNOUNCEMENT", { title, tag });
       await pushState("নতুন ঘোষণা যুক্ত হয়েছে");
     }
 
     async function removeAnnouncementItem(idx) {
       if (!Array.isArray(state.announcements) || !state.announcements[idx]) return;
+      const removed = state.announcements[idx];
       state.announcements.splice(idx, 1);
+      recordAuditLog("REMOVE_ANNOUNCEMENT", { id: removed.id, title: removed.title });
       await pushState("ঘোষণা মুছে ফেলা হয়েছে");
     }
 
@@ -1666,6 +1646,7 @@
       state.telegramText = document.getElementById("sTgText").value.trim();
       state.rules = { ...(state.rules || {}), br: document.getElementById("sRules").value };
       state.maintenanceMode = Boolean(document.getElementById("sMaintenance")?.checked);
+      recordAuditLog("SAVE_SETTINGS", { appName: state.appName, minWithdraw: state.minWithdraw, maintenanceMode: state.maintenanceMode });
       await pushState("সেটিংস সেভ হয়েছে");
     }
 
@@ -1703,7 +1684,6 @@
       const descEl = document.getElementById("activeThemeDesc");
       if (titleEl) titleEl.textContent = `${t.name} (${t.fx.replace("_", " ").toUpperCase()})`;
       if (descEl) descEl.textContent = t.desc;
-      updateGlobalLivePreview();
     }
 
     function renderThemeFxStudio() {
@@ -1747,6 +1727,7 @@
 
     async function saveThemeFxToCloud() {
       updateFxSettingsFromUI();
+      recordAuditLog("SAVE_THEME_FX", state.themeFx);
       await pushState("Theme & Gyro FX সেভ ও সিঙ্ক হয়েছে");
     }
 
