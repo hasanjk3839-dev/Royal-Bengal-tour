@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RBT Admin Panel — Royal Bengal tour</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #0c0f16; --surface: #141923; --surface-2: #1c2331; --text: #f3f6fb; --muted: #9aa6b8;
@@ -32,6 +33,7 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(90px, 1fr)); gap: 8px; }
     label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin: 0 0 5px; text-transform: uppercase; }
     input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none; }
     textarea { min-height: 82px; resize: vertical; }
@@ -49,6 +51,11 @@
     .pill.bad { background: rgba(239,68,68,0.18); color: #f87171; }
     .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #111827; color: #fff; border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px; font-weight: 800; display: none; z-index: 999; }
     .muted { color: var(--muted); font-size: 12px; }
+    .ocr-table-wrap { overflow-x: auto; margin-top: 10px; }
+    .ocr-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ocr-table th, .ocr-table td { border: 1px solid var(--border); padding: 6px; text-align: left; }
+    .ocr-table th { background: var(--surface-2); color: var(--muted); }
+    .ocr-table input { margin-bottom: 0; padding: 6px 8px; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -140,13 +147,56 @@
 
     <section id="tab-results" class="panel">
       <div class="card">
+        <h3 style="margin:0 0 6px;">Position Bonus Rules (ডিফল্ট: 90, 70, 40, 30, 20)</h3>
+        <p class="muted" style="margin:0 0 10px;">মোট টাকা = Position Bonus + (Kills × ম্যাচের Per Kill)। স্কোয়াড হলে বোনাস ভাগ হবে কি না তাও বেছে নিন।</p>
+        <div class="grid-5">
+          <div><label>#1 (৳)</label><input id="rb1" type="number" value="90" onchange="recalcOcrRows()" /></div>
+          <div><label>#2 (৳)</label><input id="rb2" type="number" value="70" onchange="recalcOcrRows()" /></div>
+          <div><label>#3 (৳)</label><input id="rb3" type="number" value="40" onchange="recalcOcrRows()" /></div>
+          <div><label>#4 (৳)</label><input id="rb4" type="number" value="30" onchange="recalcOcrRows()" /></div>
+          <div><label>#5 (৳)</label><input id="rb5" type="number" value="20" onchange="recalcOcrRows()" /></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Squad Position Bonus Mode</label>
+            <select id="rSquadBonusMode" onchange="recalcOcrRows()">
+              <option value="split">Split Across Squad (ভাগ করে দেওয়া)</option>
+              <option value="per_player">Per Player (প্রত্যেক প্লেয়ারকে আলাদা)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" class="btn ghost" style="width:100%;margin-bottom:10px;" onclick="saveRankBonusRules()">Save Bonus Rules</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">📸 Screenshot Scoreboard Reader (Auto Points &amp; Standings)</h3>
+        <p class="muted" style="margin:0 0 10px;">Free Fire স্কোরবোর্ডের ১ বা একাধিক ছবি দিন (Rank 1–11)। পড়ার পর টেবিলে নাম/UID/কিল ঠিক করে নিচে বসান।</p>
+        <input id="rScreenshotFiles" type="file" accept="image/*" multiple onchange="runScreenshotOcr(event)" />
+        <div class="muted" id="ocrStatusText" style="margin-bottom:8px;">Ready for screenshot upload</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="btn ghost" onclick="addOcrRow()">+ Row যোগ করুন</button>
+          <button type="button" class="btn" onclick="applyOcrToTextarea()">Apply to Standings Box ↓</button>
+        </div>
+        <div class="ocr-table-wrap">
+          <table class="ocr-table">
+            <thead>
+              <tr><th>Rank</th><th>IGN (Screenshot)</th><th>Matched UID</th><th>Kills</th><th>Bonus</th><th>Total (৳)</th><th></th></tr>
+            </thead>
+            <tbody id="ocrRowsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
         <h3 style="margin:0 0 10px;">রেজাল্ট পাবলিশ (Auto Prize &amp; Standings)</h3>
         <div class="grid-2">
-          <div><label>Select Match</label><select id="rMatchSelect"></select></div>
+          <div><label>Select Match</label><select id="rMatchSelect" onchange="recalcOcrRows()"></select></div>
           <div><label>Played Date/Time</label><input id="rPlayedAt" placeholder="2027-01-01 03:20 PM" /></div>
         </div>
         <label>Player Standings (প্রতি লাইনে: UID, Name, Rank, Kills, ExtraBonus)</label>
-        <textarea id="rRowsInput" placeholder="345560, meiusis, 1, 5, 500&#10;123456, Player2, 2, 3, 200"></textarea>
+        <textarea id="rRowsInput" placeholder="345560, meiusis, 1, 5, 90&#10;123456, Player2, 2, 3, 70"></textarea>
         <button type="button" class="btn ok" onclick="publishResultAuto()">Publish &amp; Auto-Credit Winners</button>
       </div>
       <div id="adminResultsList"></div>
@@ -215,6 +265,7 @@
     const SUPABASE_STORAGE_BUCKET = "rbt-images";
     const RBT_ROW_ID = "main";
     const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets";
+    const DEFAULT_RANK_BONUSES = [90, 70, 40, 30, 20];
 
     const DEFAULT_MODES = [
       { id: "br", name: "BR MATCH", sub: "Bermuda · Full Map", tag: "FULL MAP", img: ASSETS_BASE + "/br.jpg" },
@@ -241,6 +292,7 @@
         supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
         minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
+        rankBonuses: DEFAULT_RANK_BONUSES, squadBonusMode: "split",
         adminAuth: { adminId: "rbt_admin", adminPass: "rbt2027" },
         rules: { br: "‼️ ম্যাচের রুল ভালোভাবে পড়ে জয়েন করবেন।" },
         developer: { about: "Royal Bengal tour", email: "developer@example.com", whatsapp: "https://wa.me/" }
@@ -252,8 +304,11 @@
         return f ? { ...dm, ...f, img: f.img || dm.img } : dm;
       });
       const extraModes = incomingModes.filter(m => !DEFAULT_MODES.some(dm => dm.id === m.id));
+      const rb = Array.isArray(p.rankBonuses) && p.rankBonuses.length === 5 ? p.rankBonuses.map(n => Number(n || 0)) : DEFAULT_RANK_BONUSES;
       return {
         ...b, ...p,
+        rankBonuses: rb,
+        squadBonusMode: p.squadBonusMode === "per_player" ? "per_player" : "split",
         paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
         adminAuth: { adminId: p.adminAuth?.adminId || b.adminAuth.adminId, adminPass: p.adminAuth?.adminPass || b.adminAuth.adminPass },
         rules: { ...b.rules, ...(p.rules || {}) },
@@ -268,6 +323,149 @@
 
     let state = normalizeState(JSON.parse(localStorage.getItem(SYNC_KEY) || "null"));
     let currentPayFilter = "add_money";
+    let ocrRows = [];
+    let bonusInputsInitialized = false;
+
+    function getRankBonusList() {
+      const ids = ["rb1","rb2","rb3","rb4","rb5"];
+      const vals = ids.map((id, i) => {
+        const el = document.getElementById(id);
+        return el && el.value !== "" ? Number(el.value) : (state.rankBonuses?.[i] ?? DEFAULT_RANK_BONUSES[i]);
+      });
+      return vals;
+    }
+
+    function syncBonusInputsFromState() {
+      if (bonusInputsInitialized) return;
+      const rb = state.rankBonuses || DEFAULT_RANK_BONUSES;
+      ["rb1","rb2","rb3","rb4","rb5"].forEach((id, i) => { const el = document.getElementById(id); if (el) el.value = rb[i] ?? DEFAULT_RANK_BONUSES[i]; });
+      const sel = document.getElementById("rSquadBonusMode");
+      if (sel) sel.value = state.squadBonusMode || "split";
+      bonusInputsInitialized = true;
+    }
+
+    async function saveRankBonusRules() {
+      state.rankBonuses = getRankBonusList();
+      state.squadBonusMode = document.getElementById("rSquadBonusMode")?.value === "per_player" ? "per_player" : "split";
+      await pushState("Position Bonus Rules সেভ হয়েছে");
+    }
+
+    function matchUserByIgn(ign, matchObj) {
+      const clean = String(ign || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!clean) return "";
+      const entries = matchObj?.playerEntries || {};
+      for (const [uid, info] of Object.entries(entries)) {
+        const names = Array.isArray(info?.players) ? info.players : [];
+        if (names.some(n => String(n || "").toLowerCase().replace(/[^a-z0-9]/g, "") === clean)) return String(uid);
+      }
+      const u = (state.users || []).find(x => {
+        const un = String(x.username || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        return un && (un === clean || un.includes(clean) || clean.includes(un));
+      });
+      return u ? String(u.uid) : "";
+    }
+
+    function computeRowBonusesAndTotals() {
+      const rb = getRankBonusList();
+      const mode = document.getElementById("rSquadBonusMode")?.value || "split";
+      const matchId = document.getElementById("rMatchSelect")?.value;
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      const perKill = Number(m?.perKill ?? 10);
+
+      const rankCounts = {};
+      ocrRows.forEach(r => { const rk = Number(r.rank || 0); if (rk >= 1 && rk <= 5) rankCounts[rk] = (rankCounts[rk] || 0) + 1; });
+
+      return ocrRows.map(r => {
+        const rk = Number(r.rank || 0);
+        const kills = Number(r.kills || 0);
+        const rawPos = (rk >= 1 && rk <= 5) ? Number(rb[rk - 1] || 0) : 0;
+        const cnt = Math.max(1, rankCounts[rk] || 1);
+        const bonus = mode === "split" ? Math.round(rawPos / cnt) : rawPos;
+        const total = kills * perKill + bonus;
+        return { ...r, bonus, total };
+      });
+    }
+
+    function renderOcrRows() {
+      const computed = computeRowBonusesAndTotals();
+      const tb = document.getElementById("ocrRowsBody");
+      if (!tb) return;
+      tb.innerHTML = computed.map((r, i) => `
+        <tr>
+          <td style="width:62px;"><input type="number" min="1" value="${esc(r.rank)}" onchange="ocrRows[${i}].rank=Number(this.value||1);renderOcrRows();" /></td>
+          <td><input value="${esc(r.name)}" onchange="ocrRows[${i}].name=this.value;" /></td>
+          <td style="width:105px;"><input value="${esc(r.uid)}" placeholder="UID" onchange="ocrRows[${i}].uid=this.value.trim();" /></td>
+          <td style="width:68px;"><input type="number" min="0" value="${esc(r.kills)}" onchange="ocrRows[${i}].kills=Number(this.value||0);renderOcrRows();" /></td>
+          <td style="width:66px;">৳${r.bonus}</td>
+          <td style="width:74px;"><strong style="color:#4ade80;">৳${r.total}</strong></td>
+          <td style="width:42px;"><button type="button" class="btn bad" style="padding:5px 8px;" onclick="ocrRows.splice(${i},1);renderOcrRows();">✕</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="muted" style="text-align:center;">কোনো রো নেই — স্ক্রিনশট আপলোড করুন বা + Row চাপুন।</td></tr>`;
+    }
+
+    function recalcOcrRows() { renderOcrRows(); }
+    function addOcrRow() { ocrRows.push({ rank: 1, name: "", uid: "", kills: 0 }); renderOcrRows(); }
+
+    function applyOcrToTextarea() {
+      const computed = computeRowBonusesAndTotals();
+      if (!computed.length) return alert("আগে রো বা স্ক্রিনশট যোগ করুন।");
+      document.getElementById("rRowsInput").value = computed
+        .map(r => `${r.uid || ""}, ${r.name || "Player"}, ${r.rank || 1}, ${r.kills || 0}, ${r.bonus || 0}`)
+        .join("\n");
+      toast("Standings Box-এ সাজানো হয়েছে");
+    }
+
+    function parseScoreboardText(rawText, matchObj) {
+      const lines = String(rawText || "").split("\n").map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let curRank = 1;
+      for (const line of lines) {
+        const rankMatch = line.match(/^(?:rank\s*#?|#)?\s*(1[0-5]|[1-9])\b/i);
+        if (rankMatch && !/eliminat/i.test(line) && line.length < 18) {
+          curRank = Number(rankMatch[1]);
+          continue;
+        }
+        const killMatch = line.match(/(\d+)\s*(?:eliminat|elim|kill|k\b)/i);
+        if (killMatch) {
+          const kills = Number(killMatch[1] || 0);
+          const name = line.slice(0, killMatch.index).replace(/^[\d#.\-•|:\s]+/, "").trim();
+          if (name.length >= 2) {
+            parsed.push({ rank: curRank, name, uid: matchUserByIgn(name, matchObj), kills });
+          }
+        }
+      }
+      return parsed;
+    }
+
+    async function runScreenshotOcr(ev) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      if (typeof Tesseract === "undefined") return alert("OCR লাইব্রেরি লোড হয়নি; ম্যানুয়ালি রো যোগ করুন।");
+      const matchId = document.getElementById("rMatchSelect")?.value;
+      const m = (state.matches || []).find(x => String(x.id) === String(matchId));
+      const statusEl = document.getElementById("ocrStatusText");
+      const collected = [];
+
+      for (let idx = 0; idx < files.length; idx++) {
+        const f = files[idx];
+        statusEl.textContent = `OCR চলছে (${idx + 1}/${files.length}): ${f.name}...`;
+        try {
+          const res = await Tesseract.recognize(f, "eng");
+          const rows = parseScoreboardText(res?.data?.text || "", m);
+          collected.push(...rows);
+        } catch {}
+      }
+
+      if (collected.length) {
+        ocrRows = collected;
+        renderOcrRows();
+        applyOcrToTextarea();
+        statusEl.textContent = `${collected.length}টি প্লেয়ার রো পাওয়া গেছে — যাচাই করে Publish করুন।`;
+        toast("স্ক্রিনশট থেকে পয়েন্ট সাজানো হয়েছে");
+      } else {
+        statusEl.textContent = "ছবি থেকে পরিষ্কার লেখা পড়া যায়নি; + Row চাপুন বা নিচে ম্যানুয়ালি লিখুন।";
+      }
+    }
 
     function unlockAdmin() {
       const pass = document.getElementById("adminPinInput").value.trim();
@@ -369,6 +567,7 @@
         <div class="kpi"><small>Pending Withdraws</small><strong>${pendingWd}</strong></div>
       `;
       document.getElementById("mMode").innerHTML = state.modes.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+      syncBonusInputsFromState();
       renderModesAdmin();
       renderMatchesAdmin();
       renderResultsAdmin();
@@ -509,7 +708,11 @@
     }
 
     function renderResultsAdmin() {
-      document.getElementById("rMatchSelect").innerHTML = state.matches.map(m => `<option value="${esc(m.id)}">#${esc(m.matchNo||m.id)} - ${esc(m.title)}</option>`).join("");
+      const sel = document.getElementById("rMatchSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = state.matches.map(m => `<option value="${esc(m.id)}">#${esc(m.matchNo||m.id)} - ${esc(m.title)}</option>`).join("");
+      if (prevVal && state.matches.some(m => String(m.id) === String(prevVal))) sel.value = prevVal;
+      renderOcrRows();
       document.getElementById("adminResultsList").innerHTML = state.results.map(r => `
         <div class="row-card"><div class="row-top"><div><strong>#${esc(r.matchNo||r.matchId)} · ${esc(r.title)}</strong><div class="muted">Players: ${(r.players||[]).length} · ${esc(r.playedAt||"")}</div></div><span class="pill ok">Published</span></div></div>
       `).join("") || `<div class="muted">কোনো রেজাল্ট নেই।</div>`;
@@ -519,6 +722,7 @@
       const matchId = document.getElementById("rMatchSelect").value;
       const m = state.matches.find(x => String(x.id) === String(matchId));
       if (!m) return alert("ম্যাচ নির্বাচন করুন।");
+      const rb = getRankBonusList();
       const lines = document.getElementById("rRowsInput").value.split("\n").map(l => l.trim()).filter(Boolean);
       const players = lines.map((line, i) => {
         const parts = line.split(",").map(s => s.trim());
@@ -527,7 +731,8 @@
         const name = parts[1] || u?.username || `Player ${i+1}`;
         const rank = Number(parts[2] || (i+1));
         const kills = Number(parts[3] || 0);
-        const bonus = Number(parts[4] || (rank === 1 ? m.winPrize : 0));
+        const defaultBonus = (rank >= 1 && rank <= 5) ? Number(rb[rank - 1] || 0) : 0;
+        const bonus = (parts[4] !== undefined && parts[4] !== "") ? Number(parts[4]) : defaultBonus;
         const won = kills * Number(m.perKill || 0) + bonus;
         if (u) {
           u.winning = Number(u.winning || 0) + won;
@@ -542,6 +747,7 @@
       }).sort((a,b) => a.rank - b.rank);
 
       m.status = "past";
+      state.rankBonuses = rb;
       state.results.unshift({
         id: "R" + Date.now(), matchId: m.id, matchNo: m.matchNo || m.id, modeId: m.modeId,
         title: m.title, bannerImg: m.bannerImg || "", playedAt: document.getElementById("rPlayedAt").value.trim() || new Date().toISOString().slice(0,16),
