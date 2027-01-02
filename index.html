@@ -347,7 +347,6 @@
     @keyframes rbtFxRing { 0% { opacity: .95; transform: translate(-50%,-50%) scale(.3); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(4.6); } }
     @keyframes rbtFxShard { 0% { opacity: 1; transform: translate(-50%,-50%) rotate(0deg) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 36px)), calc(-50% + var(--dy, -32px))) rotate(var(--rot, 140deg)) scale(.25); } }
     @keyframes rbtFxSpark { 0% { opacity: 1; transform: translate(-50%,-50%) scale(1.2); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -60px))) scale(.1); } }
-
   </style>
 </head>
 <body>
@@ -645,7 +644,7 @@
       if (!win) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; document.body.appendChild(a); a.click(); a.remove(); }
     }
 
-    let isPushingCloud = false, isUploadingPhoto = false, toastTimer = null, countdownTimer = null, exitBackTimer = null, backArmed = false;
+    let isPushingCloud = false, isUploadingPhoto = false, isVerifyingPayment = false, toastTimer = null, countdownTimer = null, exitBackTimer = null, backArmed = false;
     const isHttpsUrl = v => /^https?:\/\//i.test(String(v || "").trim());
     const isDataUrl = v => /^data:image\//i.test(String(v || "").trim());
     const isValidImg = v => isHttpsUrl(v) || isDataUrl(v);
@@ -818,6 +817,83 @@
       const ok = await pushCloudState(state);
       if (msg) showToast(ok ? msg : (msg + " (লোকালি সেভ হয়েছে)"));
       return ok;
+    }
+
+    /* Payment Validation & Matching against verified_payments */
+    function normalizeMethodKey(method) {
+      const m = String(method || "").trim().toLowerCase();
+      if (m.includes("bkash") || m.includes("বিকাশ")) return "bkash";
+      if (m.includes("nagad") || m.includes("নগদ")) return "nagad";
+      if (m.includes("rocket") || m.includes("রকেট")) return "rocket";
+      return m;
+    }
+    function isTrxAlreadyUsedInState(trxId) {
+      const target = String(trxId || "").trim().toUpperCase();
+      if (!target) return false;
+      return (state.transactions || []).some(tx => {
+        if (!tx || tx.type !== "add_money") return false;
+        const st = String(tx.status || "").trim().toLowerCase();
+        if (st === "rejected" || st === "failed" || st === "cancelled") return false;
+        return String(tx.trxId || "").trim().toUpperCase() === target;
+      });
+    }
+    async function verifyPaymentWithSupabase(method, amount, trxId) {
+      const cleanTrx = String(trxId || "").trim().toUpperCase();
+      const targetMethod = normalizeMethodKey(method);
+      const reqAmount = Number(amount || 0);
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/verified_payments?trx_id=ilike.${encodeURIComponent(cleanTrx)}&select=*&limit=5`,
+          { headers: getAuthHeaders() }
+        );
+        if (!res.ok) {
+          return { mode: "fallback_pending", status: res.status };
+        }
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) {
+          return { ok: false, reason: "এই TrxID এখনো আমাদের সিস্টেমে পাওয়া যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন বা সঠিক TrxID দিন।" };
+        }
+        const matched = rows.find(r => {
+          const rTrx = String(r.trx_id || r.trxId || "").trim().toUpperCase();
+          const rMethod = normalizeMethodKey(r.method || r.provider || "");
+          return rTrx === cleanTrx && (!targetMethod || !rMethod || rMethod === targetMethod);
+        }) || rows[0];
+
+        const isUsed = Boolean(matched.used || matched.is_used || matched.used_by_uid || matched.used_at);
+        if (isUsed) {
+          return { ok: false, reason: "এই TrxID ইতিমধ্যে ব্যবহার করা হয়েছে। ডুপ্লিকেট ট্রানজেকশন গ্রহণযোগ্য নয়।" };
+        }
+
+        const verifiedAmount = Number(matched.amount ?? 0);
+        if (verifiedAmount > 0 && reqAmount < verifiedAmount) {
+          return { ok: false, reason: `টাকার পরিমাণ মিলছে না। এই TrxID-এ ৳${verifiedAmount} এসেছে, কিন্তু আপনি ৳${reqAmount} দিয়েছেন।` };
+        }
+        if (verifiedAmount > 0 && reqAmount > verifiedAmount) {
+          return { ok: false, reason: `এই TrxID-এ ৳${verifiedAmount} এসেছে; ৳${reqAmount} দাবি করা যাবে না।` };
+        }
+
+        const rMethod = normalizeMethodKey(matched.method || matched.provider || "");
+        if (targetMethod && rMethod && targetMethod !== rMethod) {
+          return { ok: false, reason: `পেমেন্ট মাধ্যম মিলছে না। SMS অনুযায়ী মাধ্যম ${rMethod.toUpperCase()}।` };
+        }
+
+        return { ok: true, row: matched, creditAmount: verifiedAmount > 0 ? verifiedAmount : reqAmount };
+      } catch {
+        return { mode: "fallback_pending" };
+      }
+    }
+    async function markVerifiedPaymentUsed(row, uid, txId) {
+      if (!row) return;
+      const filter = row.id !== undefined && row.id !== null
+        ? `id=eq.${encodeURIComponent(String(row.id))}`
+        : `trx_id=eq.${encodeURIComponent(String(row.trx_id || "").trim())}`;
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/verified_payments?${filter}`, {
+          method: "PATCH",
+          headers: getAuthHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+          body: JSON.stringify({ used: true, used_by_uid: String(uid), used_at: new Date().toISOString(), tx_id: String(txId) })
+        });
+      } catch {}
     }
 
     function compressImageToDataUrl(file, maxSize = 360, quality = 0.75) {
@@ -1833,7 +1909,7 @@
             <input id="manualTrx" class="input-light" style="margin-bottom:0;padding-right:74px;" placeholder="যেমন: 8K92M4LPQ1" />
             <button type="button" class="pay-paste-btn" onclick="pasteTrxId()">পেস্ট</button>
           </div>
-          <button type="button" class="btn-grad" style="background:#dc2626;color:#fff;" onclick="submitManualAddMoney('${esc(method)}')">যাচাই করুন</button>
+          <button type="button" id="verifyManualBtn" class="btn-grad" style="background:#dc2626;color:#fff;" onclick="submitManualAddMoney('${esc(method)}')">যাচাই করুন</button>
         </div>
         <div class="pay-steps-card">
           <strong style="font-size:14px;display:block;margin-bottom:10px;">নির্দেশনা (How to pay)</strong>
@@ -1852,14 +1928,48 @@
       } catch { showToast("ক্লিপবোর্ড অনুমতি নেই"); }
     }
     async function submitManualAddMoney(method="bKash") {
+      if (isVerifyingPayment) return;
       const amount = Number(document.getElementById("manualAmt")?.value || 0);
-      const trxId = String(document.getElementById("manualTrx")?.value || "").trim();
-      if (!amount || !trxId) return alert("সব তথ্য দিন।");
-      await pullCloudState(true);
-      const now = new Date(), stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
-      state.transactions.unshift({ id: "TX"+Date.now(), uid: currentUser.uid, username: currentUser.username, type: "add_money", method, amount, trxId, status: "pending", createdAt: stamp });
-      await saveState(state, "রিকোয়েস্ট পাঠানো হয়েছে!");
-      switchNav("profile");
+      const trxId = String(document.getElementById("manualTrx")?.value || "").trim().toUpperCase();
+      if (!amount || amount <= 0 || !trxId) return alert("সব তথ্য দিন।");
+      isVerifyingPayment = true;
+      const btn = document.getElementById("verifyManualBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "যাচাই হচ্ছে..."; }
+      try {
+        await pullCloudState(true);
+        if (isTrxAlreadyUsedInState(trxId)) {
+          return alert("এই TrxID ইতিমধ্যে ব্যবহার করা হয়েছে। ডুপ্লিকেট TrxID গ্রহণযোগ্য নয়।");
+        }
+        const check = await verifyPaymentWithSupabase(method, amount, trxId);
+        if (check && check.ok === false) {
+          return alert(check.reason || "ভুয়া বা অমিল TrxID। টাকা না পাঠিয়ে থাকলে ভেরিফাই হবে না।");
+        }
+        const now = new Date(), stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+        const txId = "TX" + Date.now();
+        const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
+
+        if (check && check.ok === true) {
+          const creditAmt = Number(check.creditAmount || amount);
+          if (u) {
+            u.deposit = Number(u.deposit || 0) + creditAmt;
+            u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + creditAmt;
+            currentUser = u;
+          }
+          state.transactions.unshift({ id: txId, uid: currentUser.uid, username: currentUser.username, type: "add_money", method, amount: creditAmt, trxId, status: "credited", createdAt: stamp });
+          await markVerifiedPaymentUsed(check.row, currentUser.uid, txId);
+          await saveState(state, `৳${creditAmt} সফলভাবে ভেরিফাই ও যোগ হয়েছে!`);
+          switchNav("profile");
+          renderAll();
+          return;
+        }
+
+        state.transactions.unshift({ id: txId, uid: currentUser.uid, username: currentUser.username, type: "add_money", method, amount, trxId, status: "pending", createdAt: stamp });
+        await saveState(state, "রিকোয়েস্ট পাঠানো হয়েছে!");
+        switchNav("profile");
+      } finally {
+        isVerifyingPayment = false;
+        if (btn) { btn.disabled = false; btn.textContent = "যাচাই করুন"; }
+      }
     }
 
     let withdrawDraft = { method: "bKash" };
