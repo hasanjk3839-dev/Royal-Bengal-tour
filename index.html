@@ -568,6 +568,7 @@
     const SUPABASE_URL = "https://sutrkmnfbsfjlnfgizgr.supabase.co", SUPABASE_KEY = "sb_publishable_8Hp9RxiKmlr6hZx6j__ruw_l-vxYZOV";
     const SUPABASE_STORAGE_BUCKET = "rbt-images", RBT_ROW_ID = "main", LOCAL_UPDATED_KEY = "rbt_local_updated_at_v1";
     const ASSETS_BASE = "https://hasanjk3839-dev.github.io/Royal-Bengal-tour/assets", IMG_CACHE_NAME = "rbt-img-cache-v1";
+    const FIXED_PAYMENT_NUMBERS = { bkash: "01616815511", nagad: "01621316192", rocket: "01900000000" };
     const imgMemoryCache = new Map();
 
     const getAuthHeaders = (extra = {}) => {
@@ -651,7 +652,7 @@
       return {
         appName: "Royal Bengal tour", logoUrl: ASSETS_BASE + "/logo.jpg",
         telegramUrl: "https://t.me/RoyalBengaltour", telegramText: "প্রয়োজনে টেলিগ্রাম চ্যানেলে জয়েন করুন।",
-        supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { bkash: "01700000000", nagad: "01356704476", rocket: "01900000000" },
+        supportUrl: "https://t.me/RoyalBengaltour", paymentNumbers: { ...FIXED_PAYMENT_NUMBERS },
         minWithdraw: 100, sliders: [{ title: "কিভাবে টাকা এড করবেন", youtubeUrl: "https://youtube.com", img: ASSETS_BASE + "/logo.jpg" }],
         modes: DEFAULT_MODES, matches: [], results: [], users: [], transactions: [],
         notice: { enabled: true, title: "Notice & Updates", body: "WELCOME TO ROYAL BENGAL TOUR 💖\n\n➡️ ফ্রি-ফায়ার আইডির নাম গেম থেকে কপি করে দিবেন ⬅️\n➡️ ক্লাসিক ম্যাচ এ গাড়ি চালানো যাবে না। ⬅️\n\n⚠️ সময় দেখে জয়েন করবেন। সময় মত না আসলে টাকা রিফান্ড দেওয়া হবে না!\n🟣 রুল দেখে ম্যাচ এ জয়েন করবেন!\n🔴 উইথড্র প্রতিদিন রাতে দেওয়া হয়!\n👉 ১ দিনে সর্বনিম্ন ১০০ এবং সর্বোচ্চ ২০০ টাকা উইথড্র দিতে পারবেন!\n👈 ১ দিনে ১ বার এর বেশি উইথড্র দেওয়া যাবে না!" },
@@ -666,9 +667,14 @@
       const mergedDefault = b.modes.map(dm => { const f = incomingModes.find(x => x && x.id === dm.id); return f ? { ...dm, ...f, img: isValidImg(f.img) ? f.img : dm.img } : dm; });
       const extraModes = incomingModes.filter(m => !b.modes.some(dm => dm.id === m.id));
       const sliders = Array.isArray(p.sliders) && p.sliders.length ? p.sliders.map(s => ({ ...(s || {}), img: isValidImg(s?.img) ? s.img : b.sliders[0].img })) : b.sliders;
+      const incomingPay = p.paymentNumbers && typeof p.paymentNumbers === "object" ? p.paymentNumbers : {};
       return {
         ...b, ...p, telegramUrl: normalizeTelegramUrl(p.telegramUrl || b.telegramUrl), supportUrl: normalizeTelegramUrl(p.supportUrl || b.supportUrl),
-        paymentNumbers: { ...b.paymentNumbers, ...(p.paymentNumbers || {}) },
+        paymentNumbers: {
+          bkash: String(incomingPay.bkash || FIXED_PAYMENT_NUMBERS.bkash).trim(),
+          nagad: String(incomingPay.nagad || FIXED_PAYMENT_NUMBERS.nagad).trim(),
+          rocket: String(incomingPay.rocket || FIXED_PAYMENT_NUMBERS.rocket).trim()
+        },
         noticeBoard: { ...(p.noticeBoard || {}) },
         notice: (p.noticeBoard && typeof p.noticeBoard === "object" && (String(p.noticeBoard.body || "").trim() || p.noticeBoard.enabled === false))
           ? { ...b.notice, ...(p.notice || {}), ...p.noticeBoard }
@@ -771,7 +777,7 @@
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rbt_state?on_conflict=id`, {
           method: "POST",
           headers: getAuthHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=representation" }),
-          body: JSON.stringify([{ id: RBT_ROW_ID, data: { ...(stateObj || {}), logoUrl: safeLogoUrl }, logo_url: safeLogoUrl, updated_at: updatedAt }])
+          body: JSON.stringify([{ id: RBT_ROW_ID, data: { ...(stateObj || {}), paymentNumbers: { ...FIXED_PAYMENT_NUMBERS, ...(stateObj?.paymentNumbers || {}) }, logoUrl: safeLogoUrl }, logo_url: safeLogoUrl, updated_at: updatedAt }])
         });
         return res.ok;
       } catch { return false; } finally { isPushingCloud = false; }
@@ -1526,7 +1532,7 @@
     function openAddMoneyStep2(method = "bKash") {
       payDraft.method = method;
       const key = String(method || "bkash").toLowerCase();
-      const recvNum = String(state.paymentNumbers?.[key] || state.paymentNumbers?.bkash || "01700000000").trim();
+      const recvNum = String(state.paymentNumbers?.[key] || FIXED_PAYMENT_NUMBERS[key] || FIXED_PAYMENT_NUMBERS.bkash).trim();
       const chips = [50, 100, 200, 500, 1000];
       subView = "add_money_step2"; subReturnNav = "add_money_step1";
       ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
@@ -1631,24 +1637,26 @@
         await pullCloudState(true);
         const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
         if (u) {
-          if (!data.alreadyCredited) {
+          if (!data.alreadyCredited && !isTrxAlreadyUsedInState(trxId)) {
             u.deposit = Number(u.deposit || 0) + creditAmt;
             u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + creditAmt;
           }
           currentUser = u;
         }
-        state.transactions.unshift({
-          id: "TX" + Date.now(),
-          uid: currentUser.uid,
-          username: currentUser.username,
-          type: "add_money",
-          method,
-          amount: creditAmt,
-          trxId,
-          senderNumber,
-          status: "credited",
-          createdAt: stamp
-        });
+        if (!isTrxAlreadyUsedInState(trxId)) {
+          state.transactions.unshift({
+            id: "TX" + Date.now(),
+            uid: currentUser.uid,
+            username: currentUser.username,
+            type: "add_money",
+            method,
+            amount: creditAmt,
+            trxId,
+            senderNumber,
+            status: "credited",
+            createdAt: stamp
+          });
+        }
         payDraft = { method: "bKash", amount: 100, senderNumber: "", trxId: "" };
         await saveState(state, `৳${creditAmt} সফলভাবে ব্যালেন্সে যোগ হয়েছে!`);
         switchNav("profile");
