@@ -1718,8 +1718,27 @@
       document.getElementById("confirmPassInp").value = "";
     }
 
-    // Strict Supabase TrxID Verification (blocks fake/invalid/duplicate TrxIDs)
+    // Strict Supabase TrxID Verification + Edge Function Sync
     let isVerifyingPayment = false;
+    const VERIFY_PAYMENT_URL = `${SUPABASE_URL}/functions/v1/verify-payment`;
+
+    function mapPaymentReasonToMessage(codeOrReason, fallbackMsg = "") {
+      const raw = String(codeOrReason || "").trim();
+      const upper = raw.toUpperCase();
+      const messages = {
+        INVALID_PAYLOAD: "পেমেন্টের তথ্য সঠিক নয়। আবার চেষ্টা করুন।",
+        INVALID_TRX: "সঠিক ট্রানজেকশন আইডি (TrxID) দিন। উল্টাপাল্টা কোড গ্রহণযোগ্য নয়।",
+        NOT_FOUND: "এই TrxID পাওয়া যায়নি। সঠিক ট্রানজেকশন আইডি দিয়ে আবার চেষ্টা করুন।",
+        ALREADY_USED: "এই TrxID ইতিমধ্যে ব্যবহার করা হয়েছে।",
+        METHOD_MISMATCH: "এই TrxID অন্য পেমেন্ট মাধ্যমের। সঠিক মাধ্যম নির্বাচন করুন।",
+        AMOUNT_MISMATCH: "টাকার পরিমাণ মিলছে না। সঠিক অ্যামাউন্ট দিয়ে যাচাই করুন।",
+        UNAUTHORIZED: "সার্ভার ভেরিফিকেশন অনুমোদিত নয়। অ্যাডমিনের সাথে যোগাযোগ করুন।"
+      };
+      if (messages[upper]) return messages[upper];
+      if (/[\u0980-\u09FF]/.test(raw)) return raw;
+      return fallbackMsg || "TrxID ভেরিফাই করা যায়নি। সঠিক ট্রানজেকশন আইডি দিন।";
+    }
+
     function isTrxAlreadyUsedInState(trxId) {
       const norm = String(trxId || "").trim().toUpperCase();
       if (!norm) return false;
@@ -1729,6 +1748,39 @@
         ["credited", "completed", "approved", "pending"].includes(String(t.status || "").toLowerCase())
       );
     }
+
+    async function verifyPaymentViaEdgeFunction(method, amount, trxId, uid) {
+      try {
+        const res = await fetch(VERIFY_PAYMENT_URL, {
+          method: "POST",
+          headers: getAuthHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            mode: "user_verify",
+            method: String(method || "").trim().toLowerCase(),
+            amount: Number(amount || 0),
+            trx_id: String(trxId || "").trim().toUpperCase(),
+            user_id: String(uid || "")
+          })
+        });
+        if (res.status === 404) return { transportError: true };
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data?.ok === false) {
+          return {
+            ok: false,
+            reason: mapPaymentReasonToMessage(data?.code || data?.error || data?.reason)
+          };
+        }
+        return {
+          ok: true,
+          alreadyCredited: Boolean(data?.credited || data?.already_credited),
+          creditAmount: Number(data?.credit_amount ?? data?.amount ?? amount),
+          row: data?.row || null
+        };
+      } catch {
+        return { transportError: true };
+      }
+    }
+
     async function verifyPaymentWithSupabase(method, amount, trxId) {
       const normTrx = String(trxId || "").trim().toUpperCase();
       const normMethod = String(method || "").trim().toLowerCase();
@@ -1737,7 +1789,7 @@
         return { ok: false, reason: "সঠিক টাকার পরিমাণ ও ট্রানজেকশন আইডি দিন।" };
       }
       if (!/^[A-Z0-9]{6,25}$/.test(normTrx)) {
-        return { ok: false, reason: "সঠিক ট্রানজেকশন আইডি (TrxID) দিন। উল্টাপাল্টা কোড গ্রহণযোগ্য নয়।" };
+        return { ok: false, reason: mapPaymentReasonToMessage("INVALID_TRX") };
       }
       try {
         const res = await fetch(
@@ -1749,11 +1801,9 @@
         }
         const rows = await res.json();
         const row = Array.isArray(rows) ? rows[0] : null;
-        if (!row) {
-          return { ok: false, reason: "এই TrxID পাওয়া যায়নি। সঠিক ট্রানজেকশন আইডি দিয়ে আবার চেষ্টা করুন।" };
-        }
+        if (!row) return { ok: false, reason: mapPaymentReasonToMessage("NOT_FOUND") };
         if (row.used === true || String(row.used).toLowerCase() === "true") {
-          return { ok: false, reason: "এই TrxID ইতিমধ্যে ব্যবহার করা হয়েছে।" };
+          return { ok: false, reason: mapPaymentReasonToMessage("ALREADY_USED") };
         }
         const rowMethod = String(row.method || "").trim().toLowerCase();
         if (rowMethod && rowMethod !== normMethod) {
@@ -1764,10 +1814,11 @@
           return { ok: false, reason: `টাকার পরিমাণ মিলছে না! এই TrxID তে ৳${rowAmt} পাওয়া গেছে।` };
         }
         return { ok: true, row, creditAmount: rowAmt > 0 ? rowAmt : wantAmt };
-      } catch (e) {
+      } catch {
         return { ok: false, reason: "ইন্টারনেট বা সার্ভার সমস্যার কারণে TrxID যাচাই করা যায়নি।" };
       }
     }
+
     async function markVerifiedPaymentUsed(row, uid, txId) {
       if (!row || row.id === undefined || row.id === null) return false;
       try {
@@ -1776,148 +1827,25 @@
           {
             method: "PATCH",
             headers: getAuthHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
-            body: JSON.stringify({ used: true, used_by: String(uid || ""), used_tx_id: String(txId || ""), used_at: new Date().toISOString() })
+            body: JSON.stringify({
+              used: true,
+              used_by: String(uid || ""),
+              used_tx_id: String(txId || ""),
+              used_at: new Date().toISOString()
+            })
           }
         );
         return res.ok;
       } catch { return false; }
     }
 
-    let addMoneyDraft = { method: "bkash", amount: 100 };
-    function openAddMoneyModal() {
-      subView = "add_money_step1"; subReturnNav = "profile";
-      ["play","matches","results","profile"].forEach(p => document.getElementById("page-"+p).classList.remove("active"));
-      document.getElementById("page-sub").classList.add("active");
-      updateTopBackBtn();
-      subTitle.textContent = "টাকা যোগ করুন";
-      subSubtitle.style.display = "none";
-      subRightBadge.style.display = "inline-block";
-      subRightBadge.className = "pay-step-pill";
-      subRightBadge.textContent = "1 / 2";
-      subContent.innerHTML = `
-        <h3 style="margin:0 0 4px;">পেমেন্টের মাধ্যম নির্বাচন করুন</h3>
-        <div class="brand-sub" style="margin-bottom:14px;">তাৎক্ষণিক টাকা যোগ করতে আপনার মোবাইল ব্যাংকিং মাধ্যম বেছে নিন।</div>
-        <div class="pay-hero-grid">
-          <button type="button" class="pay-tile bkash" onclick="openBkashMethodSheet()">
-            <div class="pay-tile-top"><span class="pay-tile-logo-bkash">bKash</span></div>
-            <div class="pay-tile-bottom"><strong style="font-size:16px;display:block;">বিকাশ</strong><span style="font-size:12px;opacity:0.92;">Auto · Payment</span><span class="pay-tile-pill">Instant</span></div>
-          </button>
-          <button type="button" class="pay-tile nagad" onclick="openManualPayStep('nagad')">
-            <div class="pay-tile-top"><span class="pay-tile-logo-nagad">নগদ</span></div>
-            <div class="pay-tile-bottom"><strong style="font-size:16px;display:block;">নগদ</strong><span style="font-size:12px;opacity:0.92;">Send Money</span><span class="pay-tile-pill">Instant</span></div>
-          </button>
-        </div>
-        <button type="button" class="pay-rocket-card" onclick="openManualPayStep('rocket')">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span class="pay-rocket-badge">ROCKET</span>
-            <div><strong style="font-size:16px;display:block;">রকেট</strong><span style="font-size:12px;opacity:0.92;">Send Money</span></div>
-          </div>
-          <span class="pay-tile-pill" style="margin:0;">Instant</span>
-        </button>
-        <div class="pay-guide-card" onclick="openSliderLink()">
-          <div><strong style="font-size:14px;display:block;">কিভাবে টাকা অ্যাড করবেন?</strong><span class="brand-sub">Watch video tutorial</span></div>
-          <span class="pay-guide-tag">Watch</span>
-        </div>
-      `;
-    }
-    function openBkashMethodSheet() {
-      addMoneyDraft.method = "bkash";
-      openModal(`
-        <h3 style="margin:0 0 4px;">বিকাশে কীভাবে টাকা পাঠাবেন?</h3>
-        <div class="brand-sub" style="margin-bottom:12px;">যে মাধ্যমে টাকা পাঠাবেন, সেটি নির্বাচন করুন।</div>
-        <button type="button" class="btn-grad" style="background:linear-gradient(135deg,#e2136e,#be185d);color:#fff;margin-bottom:10px;" onclick="closeModal();openBkashAutoAmountSheet();">
-          অটো পেমেন্ট (EPS) · TrxID লাগবে না
-        </button>
-        <button type="button" class="arena-sec-btn" style="width:100%;" onclick="closeModal();openManualPayStep('bkash');">
-          বিকাশ পেমেন্ট (Manual Send Money)
-        </button>
-      `);
-    }
-    function openBkashAutoAmountSheet() {
-      const presets = [50, 100, 200, 500, 1000];
-      const curAmt = Number(addMoneyDraft.amount || 100);
-      openModal(`
-        <h3 style="margin:0 0 4px;">বিকাশ অনলাইন পেমেন্ট</h3>
-        <div class="brand-sub" style="margin-bottom:12px;">সর্বনিম্ন ৳5 · সর্বোচ্চ ৳25000 · কোনো চার্জ নেই</div>
-        <div class="pay-amt-chips">
-          ${presets.map(p => `<button type="button" class="pay-amt-chip ${curAmt===p?"active":""}" onclick="selectBkashPreset(${p},this)">৳${p}</button>`).join("")}
-        </div>
-        <input id="bkashAutoAmt" type="number" class="input-light" min="5" max="25000" value="${curAmt}" placeholder="টাকার পরিমাণ লিখুন (যেমন 100)" oninput="updateBkashCalc()" />
-        <div class="brand-sub" id="bkashCalcText" style="margin-bottom:12px;font-weight:700;">ওয়ালেটে যোগ হবে: ৳${curAmt} · মোট পরিশোধ: ৳${curAmt}</div>
-        <button type="button" class="btn-grad" style="background:linear-gradient(135deg,#e2136e,#be185d);color:#fff;" onclick="submitBkashAutoPayment()">পেমেন্ট করুন</button>
-      `);
-    }
-    function selectBkashPreset(val, btn) {
-      addMoneyDraft.amount = val;
-      document.querySelectorAll(".pay-amt-chip").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      const inp = document.getElementById("bkashAutoAmt");
-      if (inp) inp.value = val;
-      updateBkashCalc();
-    }
-    function updateBkashCalc() {
-      const v = Math.max(0, Number(document.getElementById("bkashAutoAmt")?.value || 0));
-      addMoneyDraft.amount = v;
-      const el = document.getElementById("bkashCalcText");
-      if (el) el.textContent = `ওয়ালেটে যোগ হবে: ৳${v} · মোট পরিশোধ: ৳${v}`;
-    }
-    async function submitBkashAutoPayment() {
-      const amount = Number(document.getElementById("bkashAutoAmt")?.value || 0);
-      if (amount < 5 || amount > 25000) return alert("সর্বনিম্ন ৳5 এবং সর্বোচ্চ ৳25000 দিন।");
-      closeModal();
-      openManualPayStep("bkash");
-      showToast("অনুগ্রহ করে বিকাশ Send Money করে সঠিক TrxID দিন।");
-    }
-    function openManualPayStep(method) {
-      addMoneyDraft.method = method;
-      const num = state.paymentNumbers?.[method] || "01356704476";
-      const label = method === "nagad" ? "নগদ সেন্ড মানি" : (method === "rocket" ? "রকেট সেন্ড মানি" : "বিকাশ সেন্ড মানি");
-      const ussd = method === "rocket" ? "*322#" : "*167#";
-      subView = "add_money_step2"; subReturnNav = "add_money_step1";
-      subTitle.textContent = "টাকা যোগ করুন";
-      subRightBadge.style.display = "inline-block";
-      subRightBadge.className = "pay-step-pill";
-      subRightBadge.textContent = "2 / 2";
-      subContent.innerHTML = `
-        <div class="profile-top" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;">
-          <div><strong style="font-size:15px;display:block;">${esc(label)}</strong><span class="brand-sub">Personal Number</span></div>
-          <button type="button" class="chip-btn" onclick="openAddMoneyModal()">পরিবর্তন</button>
-        </div>
-        <div class="pay-recv-box">
-          <div><small style="font-size:11px;font-weight:800;color:#be123c;display:block;">প্রাপক নম্বর</small><strong style="font-size:20px;letter-spacing:0.4px;">${esc(num)}</strong></div>
-          <button type="button" class="pay-copy-btn" onclick="copyText('${esc(num)}','নম্বর কপি হয়েছে!')">কপি করুন</button>
-        </div>
-        <div class="profile-top">
-          <label class="field-label">টাকার পরিমাণ</label>
-          <input id="manualAmt" type="number" class="input-light" value="${Number(addMoneyDraft.amount || 100)}" placeholder="Amount (e.g. 100)" />
-          <label class="field-label">ট্রান্সজেকশন আইডি দিন</label>
-          <div class="pay-trx-wrap">
-            <input id="manualTrx" class="input-light" style="margin-bottom:0;padding-right:74px;text-transform:uppercase;" placeholder="যেমন: 8K92M4LPQ1" />
-            <button type="button" class="pay-paste-btn" onclick="pasteTrxId()">পেস্ট</button>
-          </div>
-          <button type="button" id="verifyManualBtn" class="btn-grad" style="background:#dc2626;color:#fff;" onclick="submitManualAddMoney('${esc(method)}')">যাচাই করুন</button>
-        </div>
-        <div class="pay-steps-card">
-          <strong style="font-size:14px;display:block;margin-bottom:10px;">নির্দেশনা (How to pay)</strong>
-          <div class="pay-step-row"><span class="pay-step-num">1</span><span>${esc(ussd)} ডায়াল করে আপনার মোবাইল মেনুতে যান অথবা অ্যাপে লগইন করুন।</span></div>
-          <div class="pay-step-row"><span class="pay-step-num">2</span><span>সেন্ড মানি (Send Money) অপশনে ক্লিক করুন।</span></div>
-          <div class="pay-step-row"><span class="pay-step-num">3</span><span>প্রাপক নম্বর হিসেবে উপরের ${esc(num)} নম্বরটি লিখে পিন দিয়ে টাকা পাঠান।</span></div>
-          <div class="pay-step-row"><span class="pay-step-num">4</span><span>এসএমএস থেকে পাওয়া ট্রান্সজেকশন আইডি উপরের বক্সে দিয়ে যাচাই করুন বাটনে ক্লিক করুন।</span></div>
-        </div>
-      `;
-    }
-    async function pasteTrxId() {
-      try {
-        const txt = (await navigator.clipboard.readText()).trim().toUpperCase();
-        const inp = document.getElementById("manualTrx");
-        if (inp && txt) { inp.value = txt; showToast("পেস্ট হয়েছে!"); }
-      } catch { showToast("ক্লিপবোর্ড অনুমতি নেই"); }
-    }
     async function submitManualAddMoney(method = "bKash") {
       if (isVerifyingPayment) return;
       const amount = Number(document.getElementById("manualAmt")?.value || 0);
       const trxId = String(document.getElementById("manualTrx")?.value || "").trim().toUpperCase();
-      if (!amount || amount <= 0 || !trxId) return alert("সব তথ্য দিন।");
+      if (!amount || amount <= 0) return alert("সঠিক টাকার পরিমাণ লিখুন।");
+      if (!trxId) return alert("ট্রানজেকশন আইডি (TrxID) লিখুন।");
+      if (!/^[A-Z0-9]{6,25}$/.test(trxId)) return alert(mapPaymentReasonToMessage("INVALID_TRX"));
 
       isVerifyingPayment = true;
       const btn = document.getElementById("verifyManualBtn");
@@ -1926,26 +1854,31 @@
       try {
         await pullCloudState(true);
         if (isTrxAlreadyUsedInState(trxId)) {
-          return alert("এই TrxID ইতিমধ্যে ব্যবহার করা হয়েছে।");
+          return alert(mapPaymentReasonToMessage("ALREADY_USED"));
         }
 
-        const check = await verifyPaymentWithSupabase(method, amount, trxId);
-        // Strict mode: verified_payments এ সঠিক TrxID না মিললে কোনো pending রিকোয়েস্টও যাবে না
+        let check = await verifyPaymentViaEdgeFunction(method, amount, trxId, currentUser.uid);
+        if (check?.transportError) {
+          check = await verifyPaymentWithSupabase(method, amount, trxId);
+        }
         if (!check || check.ok !== true) {
-          return alert(check?.reason || "TrxID ভেরিফাই করা যায়নি। সঠিক ট্রানজেকশন আইডি দিন।");
+          return alert(check?.reason || mapPaymentReasonToMessage("NOT_FOUND"));
         }
 
         const now = new Date();
         const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
         const txId = "TX" + Date.now();
-        const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
         const creditAmt = Number(check.creditAmount || amount);
 
-        if (u) {
+        await pullCloudState(true);
+        const u = state.users.find(x => String(x.uid) === String(currentUser.uid));
+        if (!u) return alert("ইউজার প্রোফাইল পাওয়া যায়নি। আবার লগইন করুন।");
+
+        if (!check.alreadyCredited) {
           u.deposit = Number(u.deposit || 0) + creditAmt;
           u.lifetimeDeposit = Number(u.lifetimeDeposit || 0) + creditAmt;
-          currentUser = u;
         }
+        currentUser = u;
 
         state.transactions.unshift({
           id: txId,
@@ -1959,8 +1892,10 @@
           createdAt: stamp
         });
 
-        await markVerifiedPaymentUsed(check.row, currentUser.uid, txId);
-        await saveState(state, `৳${creditAmt} সফলভাবে ভেরিফাই ও যোগ হয়েছে!`);
+        if (check.row) {
+          await markVerifiedPaymentUsed(check.row, currentUser.uid, txId);
+        }
+        await saveState(state, `৳${creditAmt} সফলভাবে ভেরিফাই ও ব্যালেন্সে যোগ হয়েছে!`);
         switchNav("profile");
         renderAll();
       } finally {
